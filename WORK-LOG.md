@@ -126,3 +126,31 @@ OSError EINVAL at the stdout write, not BrokenPipeError. Six injected-error case
 were added first (three failed). Output handling now accepts Windows EINVAL or
 BrokenPipeError only at output write/close; other errors and non-Windows EINVAL
 still propagate. The Windows job explicitly disables setup-uv cache handling.
+
+## 2026-11-29: palette Option-digit rows
+
+Branch `feat/palette-option-rows`. Checked current main, all open/recent PRs and
+branches before building; no overlapping palette implementation. Cmd+K remains
+the same palette. Add outlined Enter/Option2..9 row pills and physical Option-digit
+activation of the current filtered rows before search text insertion. Disabled
+rows keep their positions but do not run; repeats and missing rows are consumed.
+Other modifier chords and IME composition are left alone. Existing selection,
+arrow navigation, Enter and editor shortcuts remain unchanged outside the palette.
+
+Consumer trace and own adversarial review: paletteCommands/searchCommands produce
+the exact rendered order; disabled state is checked again at execution; capture
+handler cancels default text and stops the event reaching App's window listener.
+App already suppresses editor shortcuts while any palette is open. No native-menu
+or global shortcut matcher changes. Six interaction tests failed first, seven
+pass after the change. Full frontend suite: 404 passed. Lint: zero errors, 19
+existing warnings; typecheck and production build passed. Actual Chromium editor
+smoke: filtered Option2 saved a project, Option8 added text, no page exceptions;
+full and filtered palette screenshots inspected. Mac physical keyboard, native
+webview and packaged DMG were not tested. No claim of full CONTRIBUTING matrix.
+
+Clean npm ci also reproduced an existing main lockfile defect: the optional native
+TypeScript peer now resolved by the lint dependency was missing. Lock-only npm
+install adds just that optional peer subtree, leaving direct ranges and all
+existing resolved versions intact. Clean npm ci then passes without legacy flags;
+lint, typecheck and focused 64 tests pass after that clean install. Version bump
+is a separate PR; this feature is not authorized for merge without a fresh yes.
