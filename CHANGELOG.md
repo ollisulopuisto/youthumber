@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.11.29.1] - 2026-11-29
+
+- The command palette shows outlined Enter and Option-digit row shortcuts. Option2 through Option9 activate the corresponding visible result without typing a layout-specific character in search. Disabled rows do not run.
+
 ## [26.11.26.1] - 2026-11-26
 
 - Version bump for a fresh signed Mac build. No code changes since 26.11.25.1.
