@@ -39,6 +39,17 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
   }
 
   const handleKeyDown = (e) => {
+    if (e.nativeEvent.isComposing) return
+    // Use the physical digit: Option2 is @ on a Finnish keyboard. Cancel
+    // before the input's default text insertion and the editor's window keys.
+    const digit = /^Digit([2-9])$/.exec(e.code)
+    if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && digit) {
+      e.preventDefault()
+      e.stopPropagation()
+      const command = results[Number(digit[1]) - 1]
+      if (!e.repeat && command) run(command)
+      return
+    }
     // Escape and ⌘K close it; the page's keys stay quiet while it's open.
     if (e.key === 'Escape' || e.key === 'Tab' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
       e.preventDefault()
@@ -63,6 +74,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
         aria-label="Find a command"
         className="w-full max-w-md bg-gray-900 border border-gray-700 rounded-xl shadow-2xl flex flex-col max-h-[70vh]"
         onClick={(e) => e.stopPropagation()}
+        onKeyDownCapture={handleKeyDown}
       >
         <input
           ref={inputRef}
@@ -77,7 +89,6 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
             setQuery(e.target.value)
             setActive(0)
           }}
-          onKeyDown={handleKeyDown}
           placeholder="Type a command…"
           className="w-full px-4 py-3 bg-transparent border-b border-gray-800 text-sm text-gray-100 placeholder-gray-500 outline-none"
         />
@@ -92,7 +103,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
                 role="option"
                 aria-selected={isActive}
                 aria-disabled={!enabled}
-                aria-keyshortcuts={command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : undefined}
+                aria-keyshortcuts={[index === highlighted ? 'Enter' : '', index > 0 && index < 9 ? `Alt+${index + 1}` : '', command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : ''].filter(Boolean).join(' ') || undefined}
                 onMouseMove={() => setActive(index)}
                 onClick={() => run(command)}
                 className={`flex items-center justify-between gap-6 px-3 py-2 rounded-md text-xs cursor-pointer ${
@@ -100,11 +111,14 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
                 } ${!enabled ? 'opacity-40 cursor-not-allowed' : ''} ${command.danger ? 'text-red-300' : ''}`}
               >
                 <span>{command.label}</span>
-                {command.shortcutId && (
-                  <span className="flex gap-0.5 text-gray-500 shrink-0">
-                    <ShortcutKeys id={command.shortcutId} small />
-                  </span>
-                )}
+                <span className="flex items-center gap-2 text-gray-500 shrink-0">
+                  {index < 9 && (
+                    <kbd data-palette-row-key className="inline-flex items-center justify-center rounded-full border border-gray-500 px-2 py-0.5 font-mono text-[10px] text-gray-300">
+                      {index === 0 ? 'Enter' : `⌥${index + 1}`}
+                    </kbd>
+                  )}
+                  {command.shortcutId && <ShortcutKeys id={command.shortcutId} small />}
+                </span>
               </li>
             )
           })}
