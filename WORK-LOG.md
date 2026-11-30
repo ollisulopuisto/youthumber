@@ -154,3 +154,11 @@ install adds just that optional peer subtree, leaving direct ranges and all
 existing resolved versions intact. Clean npm ci then passes without legacy flags;
 lint, typecheck and focused 64 tests pass after that clean install. Version bump
 is a separate PR; this feature is not authorized for merge without a fresh yes.
+
+
+## 2026-11-29: separate version bump
+
+Branch `chore/bump-26.11.29.1`, stacked on the palette feature PR. Align the
+frontend/Python/lock version metadata to 26.11.29.1 and add the matching release
+notes. No tag, release or packaged build created. Merge only after the feature
+and with user approval; retarget to main after the feature merges.
