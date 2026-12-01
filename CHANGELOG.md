@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.1.2] - 2026-12-01
+
+- Security: cross-spawn updated to 7.1.2 (GHSA-ghv9-86vm-4v8m). (#150)
+
 ## [26.12.1.1] - 2026-12-01
 
 - Version bump for a fresh signed Mac build. No code changes since 26.11.29.1; dependency updates only (#145, #147).
