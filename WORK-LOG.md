@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-01: Bump to 26.12.1.2
+
+Branch `chore/bump-26.12.1.2`. Align version metadata to 26.12.1.2 and add the
+release changelog heading. Covers the cross-spawn 7.1.2 security update (#150,
+GHSA-ghv9-86vm-4v8m); no other changes.
+
+
 ## 2026-12-01: Bump to 26.12.1.1
 
 Branch `chore/bump-26.12.1.1`. Align the frontend/Python/lock version metadata
