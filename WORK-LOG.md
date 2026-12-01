@@ -1,5 +1,13 @@
 # Work log
 
+## 2026-12-01: Bump to 26.12.1.1
+
+Branch `chore/bump-26.12.1.1`. Align the frontend/Python/lock version metadata
+to 26.12.1.1 and add the matching release changelog heading so the morning
+workflow accepts the build. No code changes; dependency-only merges since
+26.11.29.1 (#145, #147).
+
+
 ## 2026-11-25: Mac shortcut modifier ownership
 
 Prepared a separate PR for kb-audit-youthumber. Existing SHORTCUTS remains the
