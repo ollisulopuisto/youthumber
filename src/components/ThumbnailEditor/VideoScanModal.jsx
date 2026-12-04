@@ -50,6 +50,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
   const closeRef = useRef(null)
 
   const people = scan?.people ?? []
+  const autoStarted = useRef(false)
 
   const startScan = async () => {
     setError(null)
@@ -76,6 +77,17 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
       setPhase('error')
     }
   }
+
+  // A dropped (or menu-imported) video starts scanning on the spot: the click would only
+  // repeat what the drop already said. Cached results for the same file are shown as they are.
+  // The ref keeps a development double-mount from starting the scan twice.
+  useEffect(() => {
+    if (!initialPath || phase !== 'setup' || autoStarted.current) return
+    autoStarted.current = true
+    startScan()
+    // Only on opening: later phase changes ("Scan another video") must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const assign = async (speakerId, frame) => {
     setPendingSpeakerId(speakerId)
@@ -245,6 +257,9 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             >
               <div className="h-full bg-accent-500 transition-all" style={{ width: `${progress * 100}%` }} />
             </div>
+            {selectedPath && (
+              <p className="text-xs text-gray-300 max-w-sm text-center break-all">{fileName(selectedPath)}</p>
+            )}
             <p className="text-xs text-gray-300 tabular-nums">{Math.round(progress * 100)}%</p>
             <p className="text-xs text-gray-400 text-center max-w-md">
               Looking at a frame every 5 seconds for faces, expressions and hands — roughly 5

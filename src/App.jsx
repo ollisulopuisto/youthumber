@@ -26,6 +26,7 @@ import { installNativeMenusWhenReady } from './services/nativeMenu'
 import { isDesktopVideoScanAvailable } from './services/videoScan'
 import CommandPalette from './components/ThumbnailEditor/CommandPalette'
 import ExportPromptModal from './components/ThumbnailEditor/ExportPromptModal'
+import VideoDropFeedback from './components/ThumbnailEditor/VideoDropFeedback'
 import SelectionActionBar from './components/ThumbnailEditor/SelectionActionBar'
 import ContextMenu from './components/ThumbnailEditor/ContextMenu'
 
@@ -999,6 +1000,7 @@ function Editor({ initialProject }) {
 
       {showShortcuts && <ShortcutsModal onClose={closeShortcuts} />}
 
+      <VideoDropFeedback opened={videoScan} />
       {videoScan !== undefined && (
         <VideoScanModal
           key={`${videoScan.targetSpeakerId ?? 'all'}:${videoScan.initialPath ?? ''}`}

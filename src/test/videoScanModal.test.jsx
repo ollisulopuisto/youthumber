@@ -60,20 +60,28 @@ function scanButton() {
 }
 
 describe('VideoScanModal with a pre-chosen path', () => {
-  it('names the dropped file instead of asking to choose one', () => {
-    renderModal({ initialPath: '/Movies/talk.mp4' })
+  // A dropped video starts scanning at once: no second click, and the progress view is up
+  // while the scan runs. The scan below never finishes, so the modal stays on that view.
+  const neverFinishes = () => scanVideoForSpeakers.mockImplementationOnce(() => new Promise(() => {}))
+
+  it('starts scanning the dropped file at once and names it', async () => {
+    neverFinishes()
+    await act(async () => renderModal({ initialPath: '/Movies/talk.mp4' }))
+    expect(container.querySelector('[role="progressbar"]')).not.toBeNull()
     expect(container.textContent).toContain('talk.mp4')
   })
 
   it('scans the dropped file in place without opening the picker', async () => {
-    renderModal({ initialPath: '/Movies/talk.mp4' })
-    await act(async () => scanButton().click())
+    neverFinishes()
+    await act(async () => renderModal({ initialPath: '/Movies/talk.mp4' }))
     expect(pickVideoFile).not.toHaveBeenCalled()
+    expect(scanVideoForSpeakers).toHaveBeenCalledTimes(1)
     expect(scanVideoForSpeakers).toHaveBeenCalledWith('/Movies/talk.mp4', expect.anything())
   })
 
-  it('still opens the picker when no path was dropped', async () => {
+  it('waits for a click and opens the picker when no path was dropped', async () => {
     renderModal()
+    expect(scanVideoForSpeakers).not.toHaveBeenCalled()
     await act(async () => scanButton().click())
     expect(pickVideoFile).toHaveBeenCalled()
     expect(scanVideoForSpeakers).toHaveBeenCalledWith('/picked/from-dialog.mp4', expect.anything())
@@ -84,13 +92,26 @@ describe('VideoScanModal with a pre-chosen path', () => {
 // another video" must let the user pick a different file instead of rescanning
 // the dropped one.
 describe('VideoScanModal scan-session interplay', () => {
-  it('opens setup for a dropped video even when a previous scan is cached', () => {
-    renderModal({
-      initialPath: '/Movies/b.mp4',
-      scan: { path: '/Movies/a.mp4', people: [{ frames: [] }] },
-    })
+  it('scans a dropped video even when a previous scan is cached', async () => {
+    scanVideoForSpeakers.mockImplementationOnce(() => new Promise(() => {}))
+    await act(async () =>
+      renderModal({
+        initialPath: '/Movies/b.mp4',
+        scan: { path: '/Movies/a.mp4', people: [{ frames: [] }] },
+      })
+    )
+    expect(scanVideoForSpeakers).toHaveBeenCalledWith('/Movies/b.mp4', expect.anything())
     expect(container.textContent).toContain('b.mp4')
-    expect(scanButton().textContent).toMatch(/scan video/i)
+  })
+
+  it('shows the cached results when the dropped path is the cached scan', async () => {
+    await act(async () =>
+      renderModal({
+        initialPath: '/Movies/a.mp4',
+        scan: { path: '/Movies/a.mp4', people: [{ frames: [] }] },
+      })
+    )
+    expect(scanVideoForSpeakers).not.toHaveBeenCalled()
   })
 
   it('still reuses the cached scan when reopened without a new path', () => {
@@ -120,8 +141,11 @@ describe('VideoScanModal scan-session interplay', () => {
           onClose: () => {},
         })
       )
-    act(render)
-    await act(async () => scanButton().click())
+    await act(async () => render())
+    // Let the auto-started scan finish and the parent hand the result back.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0))
+    })
     expect(container.textContent).not.toContain('Scan video')
     const another = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Scan another video')
     act(() => another.click())
