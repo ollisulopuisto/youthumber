@@ -1,0 +1,46 @@
+name: macOS nightly
+
+# The macOS-only tests (Vision, AVFoundation, Core Image) skip on Linux. They run in the DMG
+# build, so a backend-only change would otherwise wait for the next release build. This
+# runs them once a night and on demand, without adding a macOS job to pushes or pull
+# requests (the shared macOS runner queue was about 30 minutes when measured).
+on:
+  schedule:
+    - cron: "43 2 * * *" # 02:43 UTC, about 04:43 in Finland
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: macos-nightly
+  cancel-in-progress: false
+
+jobs:
+  macos-tests:
+    name: macOS tests (nightly)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      YOUTHUMBER_REQUIRE_MACOS: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          version: "latest"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Run the full suite with the macOS-only tests required
+        run: uv run pytest -rs
