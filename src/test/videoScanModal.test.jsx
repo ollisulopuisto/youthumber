@@ -142,6 +142,10 @@ describe('VideoScanModal scan-session interplay', () => {
         })
       )
     await act(async () => render())
+    // Let the auto-started scan finish and the parent hand the result back.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0))
+    })
     expect(container.textContent).not.toContain('Scan video')
     const another = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Scan another video')
     act(() => another.click())
