@@ -2,6 +2,12 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.4.1] - 2026-12-04
+
+- A calmer, more consistent look: one blue accent instead of five competing colors, softer corners, clearer secondary text, and no emoji icons. Export is the single filled action, and dialogs blur the page behind them.
+- Keyboard shortcuts: Redo now reads ⇧⌘Z everywhere on a Mac (tooltips, the shortcuts sheet and the menu bar), and the menu shows Delete and Esc like the tooltips do. The command palette's Option2 to Option9 result keys are now part of the shortcut list, and Ctrl/⌘N (new project) is documented.
+- The command palette closes with whichever key the shortcut list gives it.
+
 ## [26.12.1.2] - 2026-12-01
 
 - Security: cross-spawn updated to 7.1.2 (GHSA-ghv9-86vm-4v8m). (#150)

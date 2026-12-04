@@ -194,3 +194,9 @@ Branch `chore/bump-26.11.29.1`, stacked on the palette feature PR. Align the
 frontend/Python/lock version metadata to 26.11.29.1 and add the matching release
 notes. No tag, release or packaged build created. Merge only after the feature
 and with user approval; retarget to main after the feature merges.
+
+## 2026-12-04: version bump for a signed Mac build
+
+Bump to 26.12.4.1 (pyproject, package.json and lock, uv.lock) with release notes for the
+design pass and the shortcut registry work that landed after v26.12.1.2. Tag v26.12.4.1
+only after this merges, on the merge commit, and only on the owner's word.
