@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { closestWeight, findStudioFont, fontsByCategory } from '../../data/studioFonts'
 
 const WEIGHT_BUTTONS = [
@@ -14,18 +14,69 @@ const WEIGHT_BUTTONS = [
 const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }) {
   const current = findStudioFont(fontFamily)
   const currentWeight = current ? closestWeight(current, fontWeight) : 700
+  // Closed it is one line; open it is a short scrolling list, not the whole catalogue.
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef(null)
+  const triggerRef = useRef(null)
+  const listRef = useRef(null)
 
-  const pickFont = (font) =>
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    return () => document.removeEventListener('mousedown', onPointerDown)
+  }, [open])
+
+  // Opening shows the current font, not the top of the list.
+  useEffect(() => {
+    if (!open) return
+    const selected = listRef.current?.querySelector('[aria-selected="true"]')
+    if (selected && typeof selected.scrollIntoView === 'function') selected.scrollIntoView({ block: 'center' })
+  }, [open])
+
+  const pickFont = (font) => {
     // Keep the weight if the new font has it; otherwise its nearest real one, so the
     // browser never has to fake a bold that isn't loaded.
     onChange({ fontFamily: font.family, fontWeight: String(closestWeight(font, fontWeight)) })
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+
+  const onListKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      // Closes the list only: the page's Escape (deselect) stays quiet.
+      e.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+  }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div ref={rootRef} className="flex flex-col gap-2">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Font: ${fontFamily}`}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-2 rounded border border-gray-700 bg-gray-800 px-2.5 py-1.5 text-left text-sm text-gray-100 hover:bg-gray-750 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+        style={{ fontFamily: `"${fontFamily}"`, fontWeight: currentWeight }}
+      >
+        <span className="truncate">{fontFamily}</span>
+        <span aria-hidden="true" className={`text-[10px] text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>
+          ▾
+        </span>
+      </button>
+      {open && (
       <div
-        className="rounded border border-gray-700 bg-gray-950/60"
+        ref={listRef}
+        className="max-h-64 overflow-y-auto rounded border border-gray-700 bg-gray-950/90"
         role="listbox"
         aria-label="Font"
+        onKeyDown={onListKeyDown}
       >
         {fontsByCategory().map((group) => (
           <div key={group.category}>
@@ -55,6 +106,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
           </div>
         ))}
       </div>
+      )}
 
       <div className="grid grid-cols-3 gap-1" role="group" aria-label="Font weight">
         {WEIGHT_BUTTONS.map(({ weight, label }) => {
