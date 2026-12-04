@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-05: version 26.12.4.3
+
+Bump for a fresh signed Mac build with #165 to #169 (drop feedback and auto-scan, drop on a
+speaker card, duplicate headline, compact font list, show presets keep logos and texts). The
+tag `v26.12.4.3` is created by hand; the proxy blocks tag creation from the session.
+
 ## 2026-12-04: version 26.12.4.2 (hand-painted mask layer)
 
 Bump for a fresh signed Mac build with #161 (hdiutil detach retry), #162 (nightly macOS

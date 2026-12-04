@@ -2,6 +2,13 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.4.3] - 2026-12-05
+
+- Drop a video on the window and you see it at once: a drop target while dragging, "Opening…" on drop, and the scan starts right away. Drop it on a speaker card and the frames you pick go to that position, without a left-or-right question.
+- The headline layer can be duplicated, like the other texts.
+- The headline font list is one line that opens a short scrolling list instead of filling the panel.
+- Show presets now keep logos (image, size, place, opacity) and extra texts with their words, and the headline's words and full look.
+
 ## [26.12.4.2] - 2026-12-04
 
 - Edit a cutout by hand: Mask Refinement has a new "Edit mask by hand…" button. Erase takes parts away (a microphone the automatic mask kept) and Restore brings them back, with brush size and Undo/Redo, over the original photo. The edits are a separate layer, so running background removal again keeps them, and "Use hand edits" switches them off and on.
