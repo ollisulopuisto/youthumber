@@ -68,12 +68,12 @@ describe('commandsFor', () => {
   const p = fullProject()
   const [host, guest] = p.speakers
 
-  it('lets the headline be edited and moved, but not deleted or duplicated', () => {
+  it('lets the headline be edited, moved and duplicated, but not deleted', () => {
     const list = ids(commandsFor('text', p))
     expect(list).toContain('editText')
     expect(list).toContain('bringForward')
+    expect(list).toContain('duplicate')
     expect(list).not.toContain('delete')
-    expect(list).not.toContain('duplicate')
   })
 
   it('offers edit, duplicate and delete on an extra text', () => {
@@ -154,7 +154,7 @@ describe('barCommands', () => {
   })
 
   it('picks the commands for each kind of layer', () => {
-    expect(ids(barCommands('text', p))).toEqual(['editText', 'properties'])
+    expect(ids(barCommands('text', p))).toEqual(['editText', 'duplicate', 'properties'])
     expect(ids(barCommands('txt_a', p))).toEqual(['editText', 'duplicate', 'delete', 'properties'])
     expect(ids(barCommands('bug_a', p))).toEqual(['duplicate', 'delete', 'flip', 'properties'])
     expect(ids(barCommands('stk_fit', p))).toEqual(['duplicate', 'delete', 'fitToHeadline', 'inFrontOfText', 'properties'])

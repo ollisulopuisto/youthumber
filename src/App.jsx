@@ -57,6 +57,7 @@ import {
   updateTextLayer,
   createTextLayer,
   addTextLayer,
+  duplicateTextLayer,
   removeTextLayer,
   nudgeLayer,
   newTextLayerId,
@@ -474,20 +475,9 @@ function Editor({ initialProject }) {
   }
 
   const handleDuplicateText = (layerId) => {
-    const original = project.textLayers?.find((t) => t.id === layerId)
-    if (!original) return
-    const copy = {
-      ...original,
-      id: newTextLayerId(),
-      transform: { ...original.transform, x: original.transform.x + 30, y: original.transform.y + 30 },
-    }
-    setProject((prev) => {
-      const next = addTextLayer(prev, copy)
-      const order = next.layerOrder.filter((id) => id !== copy.id)
-      order.splice(order.indexOf(layerId) + 1, 0, copy.id)
-      return reorderLayers(next, order)
-    })
-    setSelectedLayer(copy.id)
+    const id = newTextLayerId()
+    setProject((prev) => duplicateTextLayer(prev, layerId, id))
+    setSelectedLayer(id)
   }
 
   const handleRemoveText = (layerId) => {
@@ -660,7 +650,7 @@ function Editor({ initialProject }) {
   }
 
   const handleDuplicateSelected = (layerId) => {
-    if (isExtraTextLayer(layerId)) handleDuplicateText(layerId)
+    if (isTextLayer(layerId)) handleDuplicateText(layerId)
     else if (isBugLayer(layerId)) handleDuplicateBug(layerId)
     else if (isStickerLayer(layerId)) handleDuplicateSticker(layerId)
   }
