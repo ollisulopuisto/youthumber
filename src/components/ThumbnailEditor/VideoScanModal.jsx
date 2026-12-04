@@ -145,12 +145,12 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             onClick={() => assign(speaker.id, frame)}
             disabled={pendingSpeakerId !== null}
             className={`rounded border transition-colors disabled:opacity-50 ${
-              size === 'lg' ? 'text-xs px-3 py-1.5' : 'text-[11px] px-2 py-1'
+              size === 'lg' ? 'text-xs px-3 py-1.5' : 'text-[12px] px-2 py-1'
             } ${
               isAssignedHere
                 ? 'bg-emerald-700/40 border-emerald-500 text-emerald-200'
                 : isTarget
-                  ? 'bg-amber-600 hover:bg-amber-500 border-amber-500 text-white'
+                  ? 'bg-accent-600 hover:bg-accent-500 border-accent-500 text-white'
                   : 'bg-gray-800 hover:bg-gray-700 border-gray-700 text-gray-200'
             }`}
           >
@@ -165,7 +165,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -192,7 +192,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             <button
               ref={closeRef}
               onClick={onClose}
-              className="text-gray-400 hover:text-white text-xs font-medium rounded px-1.5 py-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+              className="text-gray-400 hover:text-white text-xs font-medium rounded px-1.5 py-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
               aria-label="Close"
             >
               ✕ Close
@@ -215,7 +215,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                 className="w-14 bg-gray-800 border border-gray-700 rounded px-2 py-1 text-gray-100"
               />
             </label>
-            <p className="text-[11px] text-gray-500 max-w-sm text-center">
+            <p className="text-[12px] text-gray-500 max-w-sm text-center">
               Count everyone who is on camera, even people you will leave off the thumbnail.
             </p>
             {selectedPath && (
@@ -225,7 +225,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             )}
             <button
               onClick={startScan}
-              className="px-4 py-2 rounded bg-amber-600 hover:bg-amber-500 text-sm font-bold"
+              className="px-4 py-2 rounded bg-accent-600 hover:bg-accent-500 text-sm font-bold"
             >
               {selectedPath ? 'Scan video' : 'Choose video…'}
             </button>
@@ -234,7 +234,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
 
         {phase === 'scanning' && (
           <div className="flex flex-col items-center justify-center gap-3 py-16">
-            <div className="w-8 h-8 border-2 border-gray-700 border-t-amber-500 rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-gray-700 border-t-accent-500 rounded-full animate-spin" />
             <div
               className="w-64 h-1.5 bg-gray-800 rounded-full overflow-hidden"
               role="progressbar"
@@ -243,7 +243,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               aria-valuemax={100}
               aria-valuenow={Math.round(progress * 100)}
             >
-              <div className="h-full bg-amber-500 transition-all" style={{ width: `${progress * 100}%` }} />
+              <div className="h-full bg-accent-500 transition-all" style={{ width: `${progress * 100}%` }} />
             </div>
             <p className="text-xs text-gray-300 tabular-nums">{Math.round(progress * 100)}%</p>
             <p className="text-xs text-gray-400 text-center max-w-md">
@@ -269,12 +269,12 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
         {phase === 'results' && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-2 -mt-1">
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[12px] text-gray-500">
                 {fileName(scan.path)} · {people.length} {people.length === 1 ? 'person' : 'people'},
                 most-seen first. Click a frame to see it large.
               </p>
               <div
-                className="flex rounded border border-gray-700 overflow-hidden text-[11px]"
+                className="flex rounded border border-gray-700 overflow-hidden text-[12px]"
                 role="group"
                 aria-label="Sort frames by"
               >
@@ -286,7 +286,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                     title={mode.hint}
                     className={`px-2.5 py-1 transition-colors ${
                       sortMode === mode.id
-                        ? 'bg-amber-600 text-white'
+                        ? 'bg-accent-600 text-white'
                         : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
                     }`}
                   >
@@ -303,7 +303,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                   <span className="font-normal text-gray-500">· seen in {person.frameCount} frames</span>
                   {sortMode !== 'quality' &&
                     !person.frames.some((f) => (f.scores?.[sortMode] ?? 0) > 0) && (
-                      <span className="font-normal text-amber-400/80">
+                      <span className="font-normal text-accent-400/80">
                         {' '}
                         · no {sortMode === 'gesture' ? 'gestures' : 'expressions'} found — showing
                         frames unranked
@@ -320,7 +320,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                         key={frame.timestampSeconds}
                         onClick={() => setViewing({ personIndex, frameIndex })}
                         className={`group relative rounded-lg overflow-hidden border bg-gray-950 text-left ${
-                          assignedTo.length ? 'border-emerald-500' : 'border-gray-800 hover:border-amber-500'
+                          assignedTo.length ? 'border-emerald-500' : 'border-gray-800 hover:border-accent-500'
                         }`}
                         title="Click to view large"
                       >
@@ -331,7 +331,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                         </div>
-                        <div className="flex justify-between px-1.5 py-1 text-[10px] font-mono text-gray-400">
+                        <div className="flex justify-between px-1.5 py-1 text-[11px] tabular-nums text-gray-400">
                           <span>{formatTimestamp(frame.timestampSeconds)}</span>
                           {assignedTo.length > 0 && <span className="text-emerald-400">✓</span>}
                         </div>
@@ -379,7 +379,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             </button>
           </div>
           <div className="flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
-            <p className="text-xs text-gray-400 font-mono">
+            <p className="text-xs text-gray-400 tabular-nums">
               Person {viewing.personIndex + 1} · {formatTimestamp(viewedFrame.timestampSeconds)} ·{' '}
               {viewing.frameIndex + 1}/{viewedFrames.length} · ← → to browse, Esc to close
             </p>

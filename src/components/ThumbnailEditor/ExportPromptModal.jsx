@@ -36,11 +36,11 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
 
   const name = path ? path.split(/[\\/]/).pop() : ''
   const button =
-    'px-3 py-1.5 rounded text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500'
+    'px-3 py-1.5 rounded text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500'
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       ref={dialogRef}
       role="alertdialog"
       aria-modal="true"
@@ -70,7 +70,7 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
               </button>
             </>
           ) : (
-            <button ref={safeRef} className={`${button} bg-amber-600 text-black hover:bg-amber-500`} onClick={() => onChoose('cancel')}>
+            <button ref={safeRef} className={`${button} bg-accent-600 text-black hover:bg-accent-500`} onClick={() => onChoose('cancel')}>
               OK
             </button>
           )}

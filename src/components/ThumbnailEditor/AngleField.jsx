@@ -21,7 +21,7 @@ function AngleField({ value, onChange, label }) {
         }
       }}
       onBlur={() => setDraft(null)}
-      className="w-16 bg-gray-950 border border-gray-700 rounded px-1.5 py-0.5 text-gray-200 font-mono text-[11px]"
+      className="w-16 bg-gray-950 border border-gray-700 rounded px-1.5 py-0.5 text-gray-200 tabular-nums text-[12px]"
     />
   )
 }

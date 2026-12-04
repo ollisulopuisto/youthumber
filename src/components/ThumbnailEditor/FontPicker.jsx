@@ -29,7 +29,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
       >
         {fontsByCategory().map((group) => (
           <div key={group.category}>
-            <div className="sticky top-0 bg-gray-900 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-gray-500">
+            <div className="sticky top-0 bg-gray-900 px-2 py-1 text-[11px] font-bold text-gray-500">
               {group.category}
             </div>
             {group.fonts.map((font) => {
@@ -40,8 +40,8 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
                   role="option"
                   aria-selected={selected}
                   onClick={() => pickFont(font)}
-                  className={`w-full text-left px-2 py-1 text-sm truncate transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${
-                    selected ? 'bg-amber-500/20 text-amber-200' : 'text-gray-200 hover:bg-gray-800'
+                  className={`w-full text-left px-2 py-1 text-sm truncate transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500 ${
+                    selected ? 'bg-accent-500/20 text-accent-200' : 'text-gray-200 hover:bg-gray-800'
                   }`}
                   style={{
                     fontFamily: `"${font.family}"`,
@@ -66,9 +66,9 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
               disabled={!available}
               aria-pressed={currentWeight === weight}
               title={available ? undefined : `${fontFamily} has no ${label.toLowerCase()} weight`}
-              className={`py-1 rounded text-[11px] transition-colors disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${
+              className={`py-1 rounded text-[12px] transition-colors disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500 ${
                 currentWeight === weight
-                  ? 'bg-amber-500 text-gray-950 font-bold'
+                  ? 'bg-accent-500 text-gray-950 font-bold'
                   : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
               }`}
               style={{ fontWeight: weight }}

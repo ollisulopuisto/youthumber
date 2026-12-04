@@ -87,7 +87,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -112,7 +112,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
             <button
               ref={closeRef}
               onClick={onClose}
-              className="text-gray-400 hover:text-white text-sm font-bold w-6 h-6 flex items-center justify-center rounded hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+              className="text-gray-400 hover:text-white text-sm font-bold w-6 h-6 flex items-center justify-center rounded hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
               aria-label="Close"
             >
               ✕
@@ -141,13 +141,13 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                 onClick={() => handleSelect(item.id)}
                 className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                   item.id === currentProjectId
-                    ? 'bg-amber-500/15 border-amber-500/60 text-white'
+                    ? 'bg-accent-500/15 border-accent-500/60 text-white'
                     : 'bg-gray-800/50 hover:bg-gray-800 border-gray-700/60 text-gray-300'
                 }`}
               >
                 <div className="flex flex-col gap-0.5">
                   <span className="font-bold text-sm">{item.name}</span>
-                  <span className="text-[10px] text-gray-500">
+                  <span className="text-[11px] text-gray-500">
                     Updated {new Date(item.updatedAt).toLocaleString()}
                   </span>
                 </div>
@@ -162,7 +162,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                   </button>
                   <button
                     onClick={(e) => handleDelete(e, item.id)}
-                    className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+                    className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
                     title="Delete Project"
                     aria-label={`Delete ${item.name}`}
                   >

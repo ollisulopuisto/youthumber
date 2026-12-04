@@ -37,7 +37,7 @@ function WhatsNewModal({ version, entries, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -54,7 +54,7 @@ function WhatsNewModal({ version, entries, onClose }) {
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
             aria-label="Close"
           >
             ✕
@@ -80,7 +80,7 @@ function WhatsNewModal({ version, entries, onClose }) {
         <div className="px-5 py-3 border-t border-gray-800 flex justify-end">
           <button
             onClick={onClose}
-            className="px-3 py-1.5 text-sm font-medium rounded bg-blue-600 hover:bg-blue-500 text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+            className="px-3 py-1.5 text-sm font-medium rounded bg-accent-600 hover:bg-accent-500 text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
           >
             Close
           </button>
