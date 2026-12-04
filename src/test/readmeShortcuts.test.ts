@@ -21,7 +21,8 @@ function readmeText(binding: KeyBinding): string | null {
 
 it('lists every non-arrow binding of the registry in the README shortcut table', () => {
   const missing: string[] = []
-  for (const shortcut of SHORTCUTS) {
+  // Palette-scoped shortcuts (Option+digit) are documented in one prose row, not per binding.
+  for (const shortcut of SHORTCUTS.filter((s) => !s.scope)) {
     for (const binding of shortcut.bindings) {
       const text = readmeText(binding)
       if (text && !table.includes(text)) missing.push(`${shortcut.id}: ${text}`)

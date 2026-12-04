@@ -3,6 +3,7 @@ import {
   SHORTCUTS,
   SHORTCUT_GROUPS,
   matchShortcut,
+  matchPaletteRow,
   formatBinding,
   shortcutTitle,
   ariaKeyShortcuts,
@@ -160,13 +161,43 @@ describe('registry', () => {
   it('gives each key combination to one shortcut only, and every shortcut a listed group', () => {
     const seen = new Set<string>()
     for (const shortcut of SHORTCUTS) {
-      expect(SHORTCUT_GROUPS).toContain(shortcut.group)
+      // Palette-scoped shortcuts are listed by the palette itself, not on the shortcuts sheet.
+      if (shortcut.scope === 'palette') expect(shortcut.group).toBe('Command palette')
+      else expect(SHORTCUT_GROUPS).toContain(shortcut.group)
       for (const b of shortcut.bindings) {
         const combo = formatBinding(b, false)
         expect(seen.has(combo)).toBe(false)
         seen.add(combo)
       }
     }
+  })
+})
+
+describe('palette-scoped shortcuts', () => {
+  const row = (digit: number, mods: Partial<KeyboardEventInit> = {}) =>
+    ({ ...key('@', { alt: true }), code: `Digit${digit}`, ...mods }) as Parameters<typeof matchPaletteRow>[0]
+
+  it('map Option+physical digit 2 to 9 to rows 2 to 9, whatever character the layout types', () => {
+    for (let n = 2; n <= 9; n++) expect(matchPaletteRow(row(n))).toBe(n)
+    expect(matchPaletteRow(row(1))).toBeNull()
+  })
+
+  it('need Option alone: no Command, Control or Shift, and a plain digit does nothing', () => {
+    expect(matchPaletteRow(row(2, { metaKey: true }))).toBeNull()
+    expect(matchPaletteRow(row(2, { ctrlKey: true }))).toBeNull()
+    expect(matchPaletteRow(row(2, { shiftKey: true }))).toBeNull()
+    expect(matchPaletteRow(row(2, { altKey: false }))).toBeNull()
+  })
+
+  it('never fire as editor shortcuts', () => {
+    expect(matchShortcut(row(2) as Parameters<typeof matchShortcut>[0])).toBeNull()
+  })
+
+  it('show as Option+number on a Mac and Alt+number elsewhere', () => {
+    const binding = SHORTCUTS.find((s) => s.id === 'paletteRow2')!.bindings[0]
+    expect(formatBinding(binding, true)).toBe('⌥2')
+    expect(formatBinding(binding, false)).toBe('Alt+2')
+    expect(ariaKeyShortcuts('paletteRow2')).toBe('Alt+2')
   })
 })
 
