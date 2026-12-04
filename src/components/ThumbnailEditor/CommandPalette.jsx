@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ariaKeyShortcuts } from '../../modules/shortcuts/shortcuts'
+import { ariaKeyShortcuts, matchShortcut } from '../../modules/shortcuts/shortcuts'
 import { nextEnabledIndex, paletteCommands, searchCommands } from '../../modules/commands/commands'
 import { ShortcutKeys } from './Kbd'
 
@@ -50,8 +50,8 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
       if (!e.repeat && command) run(command)
       return
     }
-    // Escape and ⌘K close it; the page's keys stay quiet while it's open.
-    if (e.key === 'Escape' || e.key === 'Tab' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+    // Escape, Tab and the palette's own shortcut close it; the page's keys stay quiet while it's open.
+    if (e.key === 'Escape' || e.key === 'Tab' || matchShortcut(e) === 'palette') {
       e.preventDefault()
       onClose()
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
