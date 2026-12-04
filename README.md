@@ -41,6 +41,7 @@ Ctrl and ⌘ both work on every platform, so the shortcuts below are the same ev
 | Action | Keys |
 | --- | --- |
 | Undo / redo | Ctrl/⌘ Z, Ctrl/⌘ Shift Z, Ctrl/⌘ Y |
+| New project | Ctrl/⌘ N |
 | Save project | Ctrl/⌘ S |
 | Export thumbnail | Ctrl/⌘ E |
 | Open projects | Ctrl/⌘ O |
@@ -50,6 +51,7 @@ Ctrl and ⌘ both work on every platform, so the shortcuts below are the same ev
 | Bring forward / send backward | Ctrl/⌘ ] / Ctrl/⌘ [ |
 | Deselect | Esc |
 | Command palette | Ctrl/⌘ K |
+| Run the numbered palette result | Alt/⌥ 2 to Alt/⌥ 9 (physical number keys, any layout) |
 | Keyboard shortcuts sheet | ? |
 
 ### Export and projects
