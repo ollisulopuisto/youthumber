@@ -1,5 +1,6 @@
 """Packaging scope must never hide unclassified application/build changes."""
 
+import hashlib
 import importlib.util
 import os
 import subprocess
@@ -18,7 +19,19 @@ SPEC.loader.exec_module(SCOPE)
 class ScopeTests(unittest.TestCase):
     def test_reviewed_credential_paths_skip(self):
         self.assertFalse(SCOPE.needs_package(list(SCOPE.SAFE)))
-        for workflow in SCOPE.REVIEWED_WORKFLOWS:
+
+    def test_reviewed_workflow_bytes_skip(self):
+        # Hermetic: the pinned hash covers one exact historical file, so the live
+        # workflow (bumped by Dependabot and others) must not decide this test.
+        reviewed = b"reviewed credential-fix workflow bytes"
+        workflow = ".github/workflows/build-binaries.yml"
+        with (
+            patch.dict(
+                SCOPE.REVIEWED_WORKFLOWS,
+                {workflow: hashlib.sha256(reviewed).hexdigest()},
+            ),
+            patch.object(Path, "read_bytes", return_value=reviewed),
+        ):
             self.assertFalse(SCOPE.needs_package([workflow]))
 
     def test_future_workflow_edit_builds(self):
