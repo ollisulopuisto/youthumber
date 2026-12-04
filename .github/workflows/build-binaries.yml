@@ -93,6 +93,13 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --all-groups
 
+      - name: Run macOS-only tests before packaging
+        # Vision, AVFoundation and Core Image tests skip on Linux CI; run them here
+        # before the certificate is imported, so a broken app is never signed.
+        env:
+          YOUTHUMBER_REQUIRE_MACOS: "1"
+        run: uv run pytest -rs
+
       - name: Import Developer ID certificate
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
