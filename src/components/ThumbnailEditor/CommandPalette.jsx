@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ariaKeyShortcuts, matchShortcut } from '../../modules/shortcuts/shortcuts'
+import { ariaKeyShortcuts, formatBinding, getShortcut, matchPaletteRow, matchShortcut } from '../../modules/shortcuts/shortcuts'
 import { nextEnabledIndex, paletteCommands, searchCommands } from '../../modules/commands/commands'
 import { ShortcutKeys } from './Kbd'
 
@@ -40,13 +40,13 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
 
   const handleKeyDown = (e) => {
     if (e.nativeEvent.isComposing) return
-    // Use the physical digit: Option2 is @ on a Finnish keyboard. Cancel
+    // The registry binds the physical digit (Option2 is @ on a Finnish keyboard). Cancel
     // before the input's default text insertion and the editor's window keys.
-    const digit = /^Digit([2-9])$/.exec(e.code)
-    if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && digit) {
+    const rowNumber = matchPaletteRow(e)
+    if (rowNumber) {
       e.preventDefault()
       e.stopPropagation()
-      const command = results[Number(digit[1]) - 1]
+      const command = results[rowNumber - 1]
       if (!e.repeat && command) run(command)
       return
     }
@@ -103,7 +103,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
                 role="option"
                 aria-selected={isActive}
                 aria-disabled={!enabled}
-                aria-keyshortcuts={[index === highlighted ? 'Enter' : '', index > 0 && index < 9 ? `Alt+${index + 1}` : '', command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : ''].filter(Boolean).join(' ') || undefined}
+                aria-keyshortcuts={[index === highlighted ? 'Enter' : '', index > 0 && index < 9 ? ariaKeyShortcuts(`paletteRow${index + 1}`) : '', command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : ''].filter(Boolean).join(' ') || undefined}
                 onMouseMove={() => setActive(index)}
                 onClick={() => run(command)}
                 className={`flex items-center justify-between gap-6 px-3 py-2 rounded-md text-xs cursor-pointer ${
@@ -114,7 +114,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
                 <span className="flex items-center gap-2 text-gray-500 shrink-0">
                   {index < 9 && (
                     <kbd data-palette-row-key className="inline-flex items-center justify-center rounded-full border border-gray-500 px-2 py-0.5 font-mono text-[10px] text-gray-300">
-                      {index === 0 ? 'Enter' : `⌥${index + 1}`}
+                      {index === 0 ? 'Enter' : formatBinding(getShortcut(`paletteRow${index + 1}`).bindings[0], true)}
                     </kbd>
                   )}
                   {command.shortcutId && <ShortcutKeys id={command.shortcutId} small />}
