@@ -1,0 +1,346 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { activeMaskUrl } from '../../modules/thumbnail/thumbnailState'
+import { createStrokeHistory } from '../../modules/thumbnail/maskStrokes'
+import { applyManualEdits } from '../../services/background-removal/composite'
+import { matchShortcut, formatBinding, getShortcut } from '../../modules/shortcuts/shortcuts'
+
+const PREVIEW_MAX = 1100
+const HARDNESS = 0.6
+
+const loadImage = (url) =>
+  new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = url
+  })
+
+/** Stamps soft round dots along a stroke; `value` is the mask value painted (0 erase, 255 restore). */
+function paintStroke(ctx, stroke, from = 0) {
+  const value = stroke.mode === 'erase' ? 0 : 255
+  const r = stroke.size / 2
+  const step = Math.max(1, r * 0.25)
+  const stamp = (x, y) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, `rgba(${value},${value},${value},1)`)
+    g.addColorStop(HARDNESS, `rgba(${value},${value},${value},1)`)
+    g.addColorStop(1, `rgba(${value},${value},${value},0)`)
+    ctx.fillStyle = g
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  const pts = stroke.points
+  if (pts.length === 1 || from === 0) stamp(pts[0].x, pts[0].y)
+  for (let i = Math.max(1, from); i < pts.length; i++) {
+    const a = pts[i - 1]
+    const b = pts[i]
+    const dist = Math.hypot(b.x - a.x, b.y - a.y)
+    const n = Math.max(1, Math.ceil(dist / step))
+    for (let k = 1; k <= n; k++) stamp(a.x + ((b.x - a.x) * k) / n, a.y + ((b.y - a.y) * k) / n)
+  }
+}
+
+/**
+ * Paints corrections onto a speaker's cutout mask: Erase takes parts away (a microphone the
+ * automatic mask kept), Restore brings parts back. The result is a separate layer, so
+ * running background removal again does not lose it.
+ */
+function MaskBrushModal({ speaker, onApply, onClose }) {
+  const displayRef = useRef(null)
+  const closeRef = useRef(null)
+  const workRef = useRef(null) // canvases and pixel data, set once the images have loaded
+  const historyRef = useRef(createStrokeHistory())
+  const liveRef = useRef(null) // the stroke being drawn
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [mode, setMode] = useState('erase')
+  const [size, setSize] = useState(40)
+  const [cursor, setCursor] = useState(null)
+  const [canStep, setCanStep] = useState({ undo: false, redo: false })
+  const syncSteps = () =>
+    setCanStep({ undo: historyRef.current.canUndo(), redo: historyRef.current.canRedo() })
+
+  const render = useCallback(() => {
+    const w = workRef.current
+    if (!w) return
+    const { pw, ph, editPrevCtx, edit, srcData, baseData, display } = w
+    editPrevCtx.clearRect(0, 0, pw, ph)
+    editPrevCtx.drawImage(edit, 0, 0, pw, ph)
+    const effective = applyManualEdits(baseData, editPrevCtx.getImageData(0, 0, pw, ph).data)
+    const out = display.createImageData(pw, ph)
+    for (let i = 0; i < out.data.length; i += 4) {
+      const cut = (1 - effective[i] / 255) * 0.65
+      const keep = 1 - cut
+      out.data[i] = srcData[i] * keep + 255 * cut
+      out.data[i + 1] = srcData[i + 1] * keep
+      out.data[i + 2] = srcData[i + 2] * keep
+      out.data[i + 3] = 255
+    }
+    display.putImageData(out, 0, 0)
+  }, [])
+
+  const redrawEdit = useCallback(() => {
+    const w = workRef.current
+    if (!w) return
+    w.editCtx.clearRect(0, 0, w.W, w.H)
+    if (w.initial) w.editCtx.drawImage(w.initial, 0, 0, w.W, w.H)
+    for (const s of historyRef.current.strokes()) paintStroke(w.editCtx, s)
+    render()
+  }, [render])
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const [src, mask, initial] = await Promise.all([
+          loadImage(speaker.sourceImageUrl),
+          loadImage(activeMaskUrl(speaker)),
+          speaker.manualMaskUrl ? loadImage(speaker.manualMaskUrl) : Promise.resolve(null),
+        ])
+        if (cancelled) return
+        const W = src.naturalWidth
+        const H = src.naturalHeight
+        const scale = Math.min(1, PREVIEW_MAX / Math.max(W, H))
+        const pw = Math.max(1, Math.round(W * scale))
+        const ph = Math.max(1, Math.round(H * scale))
+        const canvasOf = (cw, ch) => {
+          const c = document.createElement('canvas')
+          c.width = cw
+          c.height = ch
+          return c
+        }
+        const edit = canvasOf(W, H)
+        const editPrev = canvasOf(pw, ph)
+        const small = (img) => {
+          const c = canvasOf(pw, ph)
+          const ctx = c.getContext('2d', { willReadFrequently: true })
+          ctx.drawImage(img, 0, 0, pw, ph)
+          return ctx.getImageData(0, 0, pw, ph).data
+        }
+        // Sized before the context is used: changing a canvas's size later would wipe it.
+        displayRef.current.width = pw
+        displayRef.current.height = ph
+        const display = displayRef.current.getContext('2d')
+        workRef.current = {
+          W,
+          H,
+          pw,
+          ph,
+          edit,
+          editCtx: edit.getContext('2d'),
+          editPrev,
+          editPrevCtx: editPrev.getContext('2d', { willReadFrequently: true }),
+          srcData: small(src),
+          baseData: small(mask),
+          initial,
+          display,
+        }
+        redrawEdit()
+        setReady(true)
+      } catch {
+        if (!cancelled) setFailed(true)
+      }
+    })()
+    return () => {
+      cancelled = true
+      workRef.current = null
+    }
+  }, [speaker, redrawEdit])
+
+  const undo = useCallback(() => {
+    historyRef.current.undo()
+    redrawEdit()
+    syncSteps()
+  }, [redrawEdit])
+  const redo = useCallback(() => {
+    historyRef.current.redo()
+    redrawEdit()
+    syncSteps()
+  }, [redrawEdit])
+
+  useEffect(() => {
+    const opener = document.activeElement
+    closeRef.current?.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
+      const id = matchShortcut(e)
+      if (id === 'undo') {
+        e.preventDefault()
+        undo()
+      } else if (id === 'redo') {
+        e.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (opener instanceof HTMLElement) opener.focus()
+    }
+  }, [onClose, undo, redo])
+
+  const toPhoto = (e) => {
+    const rect = displayRef.current.getBoundingClientRect()
+    const k = workRef.current.W / rect.width
+    return { x: (e.clientX - rect.left) * k, y: (e.clientY - rect.top) * k, k }
+  }
+
+  const onPointerDown = (e) => {
+    if (!workRef.current || e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const { x, y, k } = toPhoto(e)
+    liveRef.current = { mode, size: size * k, points: [{ x, y }], drawn: 0 }
+    paintStroke(workRef.current.editCtx, liveRef.current)
+    liveRef.current.drawn = 1
+    render()
+  }
+
+  const onPointerMove = (e) => {
+    if (!workRef.current) return
+    const rect = displayRef.current.getBoundingClientRect()
+    setCursor({ x: e.clientX - rect.left, y: e.clientY - rect.top })
+    if (!liveRef.current) return
+    const { x, y } = toPhoto(e)
+    liveRef.current.points.push({ x, y })
+    paintStroke(workRef.current.editCtx, liveRef.current, liveRef.current.drawn)
+    liveRef.current.drawn = liveRef.current.points.length
+    render()
+  }
+
+  const endStroke = () => {
+    if (!liveRef.current) return
+    const { mode: m, size: s, points } = liveRef.current
+    liveRef.current = null
+    historyRef.current.push({ mode: m, size: s, points })
+    syncSteps()
+  }
+
+  const done = () => {
+    const w = workRef.current
+    if (!w) return onClose()
+    const changed = historyRef.current.strokes().length > 0
+    // Nothing painted: keep what was there rather than rewriting an identical layer.
+    if (!changed) return onClose()
+    onApply(w.edit.toDataURL('image/png'))
+  }
+
+  const toolClass = (active) =>
+    `px-3 py-1.5 rounded-md text-[12px] font-medium border transition-colors ${
+      active
+        ? 'bg-accent-600 border-accent-500 text-white'
+        : 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
+    }`
+  const pill =
+    'px-3 py-1.5 rounded-md text-[12px] border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 disabled:opacity-40 disabled:hover:bg-gray-800'
+  const hint = (id) => formatBinding(getShortcut(id).bindings[0])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit mask by hand"
+    >
+      <div
+        className="bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
+          <h2 className="text-sm font-bold text-gray-100">Edit mask by hand</h2>
+          <button
+            ref={closeRef}
+            onClick={onClose}
+            className="text-gray-400 hover:text-white text-sm rounded px-1"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-gray-800">
+          <div className="flex gap-1.5" role="group" aria-label="Brush">
+            <button className={toolClass(mode === 'erase')} aria-pressed={mode === 'erase'} onClick={() => setMode('erase')}>
+              Erase
+            </button>
+            <button className={toolClass(mode === 'restore')} aria-pressed={mode === 'restore'} onClick={() => setMode('restore')}>
+              Restore
+            </button>
+          </div>
+          <label className="flex items-center gap-2 text-[12px] text-gray-300">
+            Size
+            <input
+              type="range"
+              min="4"
+              max="160"
+              value={size}
+              onChange={(e) => setSize(Number(e.target.value))}
+              aria-label="Brush size"
+              className="accent-accent-500 w-36"
+            />
+            <span className="tabular-nums text-gray-400 w-10">{size}px</span>
+          </label>
+          <div className="flex gap-1.5 ml-auto">
+            <button className={pill} onClick={undo} disabled={!canStep.undo} title={`Undo ${hint('undo')}`}>
+              Undo
+            </button>
+            <button className={pill} onClick={redo} disabled={!canStep.redo} title={`Redo ${hint('redo')}`}>
+              Redo
+            </button>
+          </div>
+        </div>
+
+        <div className="relative flex-1 min-h-0 overflow-auto p-4 flex items-center justify-center bg-gray-950">
+          {failed && <p className="text-[12px] text-gray-300">The photo or its mask could not be loaded.</p>}
+          <div className="relative inline-block" style={failed ? { display: 'none' } : undefined}>
+            <canvas
+              ref={displayRef}
+              className="block max-w-full max-h-[62vh] touch-none rounded"
+              style={{ cursor: 'none', opacity: ready ? 1 : 0 }}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endStroke}
+              onPointerCancel={endStroke}
+              onPointerLeave={() => setCursor(null)}
+              aria-label="Mask canvas"
+            />
+            {cursor && ready && (
+              <div
+                className="pointer-events-none absolute rounded-full border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
+                style={{
+                  width: size,
+                  height: size,
+                  left: cursor.x - size / 2,
+                  top: cursor.y - size / 2,
+                }}
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-800">
+          <p className="text-[11px] text-gray-500">Red shows what is cut away. Edits stay when background removal runs again.</p>
+          <div className="flex gap-1.5">
+            {speaker.manualMaskUrl && (
+              <button className={pill} onClick={() => onApply(null)}>
+                Remove all edits
+              </button>
+            )}
+            <button className={pill} onClick={onClose}>
+              Cancel
+            </button>
+            <button className={toolClass(true)} onClick={done} disabled={!ready}>
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default MaskBrushModal

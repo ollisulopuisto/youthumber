@@ -121,6 +121,8 @@ function PropertiesPanel({
   onUpdateBackground,
   onResetSpeakerTransform,
   onUpdateSpeakerMaskOptions,
+  onEditMask,
+  onToggleManualMask,
   onUpdateDecor,
   onUpdateSticker,
   onRemoveSticker,
@@ -650,6 +652,28 @@ function PropertiesPanel({
                 Reset Mask
               </button>
             </div>
+
+            {speaker.maskUrl && speaker.sourceImageUrl && (
+              <div className="flex flex-col gap-1.5">
+                <button
+                  onClick={() => onEditMask?.(selectedLayer)}
+                  className="w-full py-1.5 rounded-md text-[12px] font-medium border bg-gray-800 border-gray-700 text-gray-200 hover:bg-gray-700"
+                >
+                  {speaker.manualMaskUrl ? 'Edit hand-painted mask…' : 'Edit mask by hand…'}
+                </button>
+                {speaker.manualMaskUrl && (
+                  <label className="flex items-center gap-2 text-[12px] text-gray-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={speaker.manualMaskEnabled !== false}
+                      onChange={(e) => onToggleManualMask?.(selectedLayer, e.target.checked)}
+                      className="accent-accent-500"
+                    />
+                    Use hand edits (kept when background removal runs again)
+                  </label>
+                )}
+              </div>
+            )}
 
             {speaker.objectsMaskUrl && (
               <label className="flex items-center gap-2 text-[12px] text-gray-300 cursor-pointer">

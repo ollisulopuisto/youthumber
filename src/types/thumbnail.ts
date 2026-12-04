@@ -28,6 +28,14 @@ export interface SpeakerState {
   /** BiRefNet mask including objects around the person; null without the matting model. */
   objectsMaskUrl?: string | null
   cutoutUrl: string | null
+  /**
+   * Hand-painted corrections, kept apart from the automatic mask so a new removal run
+   * does not discard them. RGBA PNG at photo size: alpha is how much a pixel was painted,
+   * red is the painted value (255 restore, 0 erase).
+   */
+  manualMaskUrl?: string | null
+  /** Missing means on. Lets the hand edits be compared against the plain automatic cutout. */
+  manualMaskEnabled?: boolean
   isProcessing: boolean
   processingProgress: number
   processingStatus?: string
