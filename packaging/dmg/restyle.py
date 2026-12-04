@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 # Finder owns both real icons and their labels. None are painted into welcome.png.
@@ -55,6 +56,41 @@ def run(*args: str) -> bytes:
     command = [executables[args[0]], *args[1:]]
     # Fixed system executable, owned flags and paths, never a shell command.
     return subprocess.check_output(command, stderr=subprocess.STDOUT)
+
+
+DETACH_ATTEMPTS = 5
+DETACH_DELAY_SECONDS = 3
+
+
+def detach(mounted: Path) -> None:
+    """Detach the styling volume. A busy disk is never forced, but a short-lived refusal
+    is retried, and a volume that is already gone counts as detached.
+
+    CI once failed here with "hdiutil: detach failed - No such file or directory" on a
+    run whose identical tag build passed. The layout was already saved and synced before
+    this point, so a volume that is no longer mounted needs nothing more.
+    """
+    for attempt in range(1, DETACH_ATTEMPTS + 1):
+        try:
+            run("hdiutil", "detach", str(mounted))
+            return
+        except subprocess.CalledProcessError as exc:
+            detail = exc.output.decode(errors="replace").strip()
+            if not os.path.ismount(mounted):
+                print(f"hdiutil detach said {detail!r}; {mounted} is no longer mounted")
+                return
+            if attempt == DETACH_ATTEMPTS:
+                # Make the cause visible next time: which images and volumes exist now.
+                try:
+                    print(run("hdiutil", "info").decode(errors="replace"))
+                except (OSError, subprocess.SubprocessError):
+                    pass
+                raise
+            print(
+                f"hdiutil detach attempt {attempt}/{DETACH_ATTEMPTS} failed "
+                f"({detail!r}); retrying in {DETACH_DELAY_SECONDS}s"
+            )
+            time.sleep(DETACH_DELAY_SECONDS)
 
 
 def restyle(image: Path, app_name: str, background: Path) -> None:
@@ -134,7 +170,7 @@ def restyle(image: Path, app_name: str, background: Path) -> None:
             if not ds_store.is_file() or ds_store.stat().st_size == 0:
                 raise RuntimeError("Finder did not save the layout")
             run("sync")
-            run("hdiutil", "detach", str(mounted))
+            detach(mounted)
             attached = False
             final = work / "styled.dmg"
             print(
@@ -155,7 +191,7 @@ def restyle(image: Path, app_name: str, background: Path) -> None:
         finally:
             if attached:
                 # Do not force-detach a possibly busy disk. Failure is visible.
-                run("hdiutil", "detach", str(mounted))
+                detach(mounted)
     print(f"DMG welcome layout saved: {image.name}; sign/notarize only after this step")
     if (
         os.environ.get("DMG_WELCOME_CAPTURE_LOG") == "1"
