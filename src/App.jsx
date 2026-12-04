@@ -11,6 +11,7 @@ import SpeakerSlotsPanel from './components/ThumbnailEditor/SpeakerSlotsPanel'
 const ProjectGalleryModal = lazy(() => import('./components/ThumbnailEditor/ProjectGalleryModal'))
 const ShowPresetModal = lazy(() => import('./components/ThumbnailEditor/ShowPresetModal'))
 const ElementPickerModal = lazy(() => import('./components/ThumbnailEditor/ElementPickerModal'))
+const MaskBrushModal = lazy(() => import('./components/ThumbnailEditor/MaskBrushModal'))
 const ShortcutsModal = lazy(() => import('./components/ThumbnailEditor/ShortcutsModal'))
 const WhatsNewModal = lazy(() => import('./components/ThumbnailEditor/WhatsNewModal'))
 const VideoScanModal = lazy(() => import('./components/ThumbnailEditor/VideoScanModal'))
@@ -41,6 +42,9 @@ import {
   updateSpeakerTransform,
   setSpeakerCrop,
   updateSpeakerMaskOptions,
+  setSpeakerManualMask,
+  setSpeakerManualMaskEnabled,
+  activeManualMaskUrl,
   toggleSpeakerVisibility,
   clearSpeakerImage,
   renameSpeaker,
@@ -146,6 +150,7 @@ function Editor({ initialProject }) {
   const [showProjectsModal, setShowProjectsModal] = useState(false)
   const [showShowsModal, setShowShowsModal] = useState(false)
   const [showElementPicker, setShowElementPicker] = useState(false)
+  const [maskBrushSlot, setMaskBrushSlot] = useState(null)
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [whatsNew, setWhatsNew] = useState(null) // { version, entries } while the sheet is open
   const [showPalette, setShowPalette] = useState(false)
@@ -299,14 +304,16 @@ function Editor({ initialProject }) {
       let cutoutUrl = await blobToDataUrl(result.image)
       const maskUrl = await blobToDataUrl(result.mask)
       const objectsMaskUrl = result.objectsMask ?? null
-      if (speaker.maskOptions?.keepObjects && objectsMaskUrl) {
-        cutoutUrl = await compositeFromDataUrls(speaker.sourceImageUrl, objectsMaskUrl, {
-          feather: 0,
-          threshold: 0,
-          opacity: 1,
-          invert: false,
-          ...speaker.maskOptions,
-        })
+      const manualMaskUrl = activeManualMaskUrl(speaker)
+      const useObjects = speaker.maskOptions?.keepObjects && objectsMaskUrl
+      if (useObjects || manualMaskUrl) {
+        // Hand-painted corrections survive a new run, so the fresh mask gets them laid over it.
+        cutoutUrl = await compositeFromDataUrls(
+          speaker.sourceImageUrl,
+          useObjects ? objectsMaskUrl : maskUrl,
+          { feather: 0, threshold: 0, opacity: 1, invert: false, ...speaker.maskOptions },
+          manualMaskUrl
+        )
       }
 
       setProject((prev) =>
@@ -387,11 +394,13 @@ function Editor({ initialProject }) {
             const newCutoutUrl = await compositeFromDataUrls(
               speaker.sourceImageUrl,
               activeMaskUrl({ ...speaker, maskOptions: options }),
-              options
+              options,
+              activeManualMaskUrl(speaker)
             )
             // Skip it if the photo or mask was replaced while compositing.
             const latest = getSpeaker(getProject(), slotId)
             if (latest?.sourceImageUrl !== speaker.sourceImageUrl || latest?.maskUrl !== speaker.maskUrl) continue
+            if (activeManualMaskUrl(latest) !== activeManualMaskUrl(speaker)) continue
             setProject((prev) => setSpeakerCutout(prev, slotId, newCutoutUrl, speaker.maskUrl, speaker.removerId))
           } catch (err) {
             console.warn('Live mask recompositing error:', err)
@@ -407,6 +416,23 @@ function Editor({ initialProject }) {
   const handleUpdateSpeakerMaskOptions = useCallback(
     (slotId, newOptions) => {
       setProject((prev) => updateSpeakerMaskOptions(prev, slotId, newOptions))
+      recompositeSpeakerCutout(slotId)
+    },
+    [setProject, recompositeSpeakerCutout]
+  )
+
+  const handleApplyManualMask = useCallback(
+    (slotId, url) => {
+      setProject((prev) => setSpeakerManualMask(prev, slotId, url))
+      setMaskBrushSlot(null)
+      recompositeSpeakerCutout(slotId)
+    },
+    [setProject, recompositeSpeakerCutout]
+  )
+
+  const handleToggleManualMask = useCallback(
+    (slotId, enabled) => {
+      setProject((prev) => setSpeakerManualMaskEnabled(prev, slotId, enabled))
       recompositeSpeakerCutout(slotId)
     },
     [setProject, recompositeSpeakerCutout]
@@ -622,7 +648,7 @@ function Editor({ initialProject }) {
 
   // Commands (modules/commands) are what the keys, the selection bar, the right-click menu
   // and the command palette run; the keys themselves live in modules/shortcuts.
-  const anyModalOpen = showProjectsModal || showShowsModal || showElementPicker || showShortcuts || whatsNew !== null || exportPrompt !== null
+  const anyModalOpen = showProjectsModal || showShowsModal || showElementPicker || maskBrushSlot !== null || showShortcuts || whatsNew !== null || exportPrompt !== null
 
   const handleDeleteSelected = (layerId) => {
     if (isExtraTextLayer(layerId)) handleRemoveText(layerId)
@@ -930,6 +956,8 @@ function Editor({ initialProject }) {
             onUpdateBackground={handleUpdateBackground}
             onResetSpeakerTransform={handleResetSpeakerTransform}
             onUpdateSpeakerMaskOptions={handleUpdateSpeakerMaskOptions}
+            onEditMask={setMaskBrushSlot}
+            onToggleManualMask={handleToggleManualMask}
           />
           </div>
         </div>
@@ -956,6 +984,15 @@ function Editor({ initialProject }) {
         />
       )}
 
+      {maskBrushSlot !== null && getSpeaker(project, maskBrushSlot) && (
+        <Suspense fallback={null}>
+          <MaskBrushModal
+            speaker={getSpeaker(project, maskBrushSlot)}
+            onApply={(url) => handleApplyManualMask(maskBrushSlot, url)}
+            onClose={() => setMaskBrushSlot(null)}
+          />
+        </Suspense>
+      )}
       {showElementPicker && (
         <ElementPickerModal onPick={handleAddElement} onClose={() => setShowElementPicker(false)} />
       )}

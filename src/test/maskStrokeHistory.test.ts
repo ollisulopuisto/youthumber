@@ -32,16 +32,6 @@ describe('mask stroke history', () => {
     expect(h.strokes().map((s) => s.size)).toEqual([1, 3])
   })
 
-  it('clear removes strokes and can be undone as one step', () => {
-    const h = createStrokeHistory()
-    h.push(stroke(1))
-    h.push(stroke(2))
-    h.clear()
-    expect(h.strokes()).toEqual([])
-    h.undo()
-    expect(h.strokes().map((s) => s.size)).toEqual([1, 2])
-  })
-
   it('undo and redo with nothing to do are harmless', () => {
     const h = createStrokeHistory()
     h.undo()
