@@ -65,7 +65,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-start justify-center px-4 pt-[12vh]"
       onClick={onClose}
     >
       <div
@@ -113,7 +113,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
                 <span>{command.label}</span>
                 <span className="flex items-center gap-2 text-gray-500 shrink-0">
                   {index < 9 && (
-                    <kbd data-palette-row-key className="inline-flex items-center justify-center rounded-full border border-gray-500 px-2 py-0.5 font-mono text-[10px] text-gray-300">
+                    <kbd data-palette-row-key className="inline-flex items-center justify-center rounded-full border border-gray-500 px-2 py-0.5 tabular-nums text-[11px] text-gray-300">
                       {index === 0 ? 'Enter' : `⌥${index + 1}`}
                     </kbd>
                   )}

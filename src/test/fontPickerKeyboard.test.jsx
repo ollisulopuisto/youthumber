@@ -34,7 +34,7 @@ describe('FontPicker keyboard accessibility', () => {
     for (const opt of options) {
       expect(opt.className).toContain('focus-visible:outline')
       expect(opt.className).toContain('focus-visible:outline-2')
-      expect(opt.className).toContain('focus-visible:outline-amber-500')
+      expect(opt.className).toContain('focus-visible:outline-accent-500')
     }
   })
 
@@ -54,7 +54,7 @@ describe('FontPicker keyboard accessibility', () => {
     for (const btn of weightButtons) {
       expect(btn.className).toContain('focus-visible:outline')
       expect(btn.className).toContain('focus-visible:outline-2')
-      expect(btn.className).toContain('focus-visible:outline-amber-500')
+      expect(btn.className).toContain('focus-visible:outline-accent-500')
     }
   })
 })

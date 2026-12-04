@@ -452,7 +452,7 @@ function ThumbnailStudioCanvas(
           cornerColor: '#38BDF8',
           cornerSize: 12,
           transparentCorners: false,
-          borderColor: '#0284C7',
+          borderColor: '#0A84FF',
           borderScaleFactor: 2,
           hasRotatingPoint: true,
         })
@@ -531,10 +531,11 @@ function ThumbnailStudioCanvas(
         angle: textState.transform.rotation,
         originX: 'center',
         originY: 'center',
-        cornerColor: '#F59E0B',
+        cornerColor: '#0A84FF',
+        cornerStrokeColor: '#FFFFFF',
         cornerSize: 12,
         transparentCorners: false,
-        borderColor: '#D97706',
+        borderColor: '#0A84FF',
       })
       applyTextColorEffects(textObj, textState)
 
@@ -645,7 +646,7 @@ function ThumbnailStudioCanvas(
           cornerColor: '#38BDF8',
           cornerSize: 12,
           transparentCorners: false,
-          borderColor: '#0284C7',
+          borderColor: '#0A84FF',
           lockUniScaling: false,
         })
         place(img)

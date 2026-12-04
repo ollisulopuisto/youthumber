@@ -33,7 +33,7 @@ function ElementPickerModal({ onPick, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -48,7 +48,7 @@ function ElementPickerModal({ onPick, onClose }) {
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
             aria-label="Close"
           >
             ✕
@@ -57,14 +57,14 @@ function ElementPickerModal({ onPick, onClose }) {
         <div className="overflow-y-auto p-4 flex flex-col gap-4">
           {elementsByCategory().map((category) => (
             <section key={category.id}>
-              <h3 className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">{category.name}</h3>
+              <h3 className="text-[11px] font-bold text-gray-500 mb-2">{category.name}</h3>
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                 {category.elements.map((element) => (
                   <button
                     key={element.id}
                     onClick={() => onPick(element.id)}
                     title={element.fit ? `${element.name}: ${FIT_HINTS[element.fit.mode]}` : element.name}
-                    className="flex flex-col items-center gap-1 p-2 rounded-lg bg-gray-800/70 hover:bg-gray-700 border border-gray-700/60 hover:border-pink-500/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+                    className="flex flex-col items-center gap-1 p-2 rounded-lg bg-gray-800/70 hover:bg-gray-700 border border-gray-700/60 hover:border-accent-500/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
                   >
                     <div
                       className="w-full h-14 flex items-center justify-center rounded"
@@ -72,7 +72,7 @@ function ElementPickerModal({ onPick, onClose }) {
                     >
                       <ElementPreview elementId={element.id} className="max-w-[90%] max-h-[90%]" />
                     </div>
-                    <span className="text-[10px] text-gray-300 leading-tight text-center">{element.name}</span>
+                    <span className="text-[11px] text-gray-300 leading-tight text-center">{element.name}</span>
                   </button>
                 ))}
               </div>

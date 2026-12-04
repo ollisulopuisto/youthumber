@@ -3,6 +3,27 @@ import { useDesktopVideoScanAvailable } from '../../services/videoScan'
 import { positionLabels } from '../../modules/thumbnail/layouts'
 import MattingModelBanner from './MattingModelBanner'
 
+
+// Monochrome line icon (follows the current text color), instead of an emoji.
+function PhotoIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4.5" width="18" height="15" rx="3" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 17 5-5 4 4 2.5-2.5L20 17" />
+    </svg>
+  )
+}
+
 function readFileAsDataUrl(e, callback) {
   const file = e.target.files?.[0]
   if (!file) return
@@ -37,7 +58,7 @@ const SpeakerCard = memo(function SpeakerCard({
       {/* Header: position, editable name, move left/right, clear */}
       <div className="flex items-center justify-between gap-2 border-b border-gray-800 pb-1.5">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-sky-400 shrink-0">
+          <span className="text-[11px] font-bold text-accent-400 shrink-0">
             {position}
           </span>
           <span className="text-gray-600" aria-hidden="true">
@@ -49,7 +70,7 @@ const SpeakerCard = memo(function SpeakerCard({
             onChange={(e) => onRenameSpeaker(speaker.id, e.target.value)}
             placeholder="Name"
             aria-label={`${position} speaker name`}
-            className="min-w-0 flex-1 bg-transparent hover:bg-gray-800 focus:bg-gray-800 rounded px-1 py-0.5 text-xs font-bold text-gray-200 outline-none border border-transparent focus:border-amber-500"
+            className="min-w-0 flex-1 bg-transparent hover:bg-gray-800 focus:bg-gray-800 rounded px-1 py-0.5 text-xs font-bold text-gray-200 outline-none border border-transparent focus:border-accent-500"
           />
         </div>
 
@@ -59,7 +80,7 @@ const SpeakerCard = memo(function SpeakerCard({
               <button
                 onClick={() => onMoveSpeaker(speaker.id, -1)}
                 disabled={index === 0}
-                className="w-5 h-5 rounded text-[11px] bg-gray-800 hover:bg-gray-700 disabled:opacity-30 text-gray-300"
+                className="w-5 h-5 rounded text-[12px] bg-gray-800 hover:bg-gray-700 disabled:opacity-30 text-gray-300"
                 title="Move left"
                 aria-label={`Move ${speaker.name} left`}
               >
@@ -68,7 +89,7 @@ const SpeakerCard = memo(function SpeakerCard({
               <button
                 onClick={() => onMoveSpeaker(speaker.id, 1)}
                 disabled={index === count - 1}
-                className="w-5 h-5 rounded text-[11px] bg-gray-800 hover:bg-gray-700 disabled:opacity-30 text-gray-300"
+                className="w-5 h-5 rounded text-[12px] bg-gray-800 hover:bg-gray-700 disabled:opacity-30 text-gray-300"
                 title="Move right"
                 aria-label={`Move ${speaker.name} right`}
               >
@@ -79,7 +100,7 @@ const SpeakerCard = memo(function SpeakerCard({
           {hasSource && (
             <button
               onClick={() => onRemoveSpeaker(speaker.id)}
-              className="text-[10px] text-red-400 hover:text-red-300 font-medium px-1.5 py-0.5 rounded hover:bg-red-500/10 transition-colors"
+              className="text-[11px] text-red-400 hover:text-red-300 font-medium px-1.5 py-0.5 rounded hover:bg-red-500/10 transition-colors"
             >
               Clear
             </button>
@@ -93,14 +114,14 @@ const SpeakerCard = memo(function SpeakerCard({
             onClick={() => inputRef.current?.click()}
             className="border-2 border-dashed border-gray-700 hover:border-gray-500 rounded-lg p-4 flex flex-col items-center justify-center gap-1.5 bg-gray-800/30 hover:bg-gray-800/60 transition-all text-center group"
           >
-            <span className="text-2xl group-hover:scale-110 transition-transform">📸</span>
+            <PhotoIcon className="w-7 h-7 text-gray-400 group-hover:text-accent-400 transition-colors" />
             <span className="text-xs font-medium text-gray-300">Upload 1920×1080 Photo</span>
-            <span className="text-[10px] text-gray-500">JPG, PNG, WebP supported</span>
+            <span className="text-[11px] text-gray-500">JPG, PNG, WebP supported</span>
           </button>
           {videoScanAvailable && (
             <button
               onClick={() => onOpenVideoScan(speaker.id)}
-              className="text-xs py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 transition-colors"
+              className="text-xs py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700 transition-colors"
             >
               🎬 Pick a frame from a video
             </button>
@@ -113,14 +134,14 @@ const SpeakerCard = memo(function SpeakerCard({
               <div className="w-full h-16 rounded bg-gray-950 border border-gray-800 overflow-hidden">
                 <img src={speaker.sourceImageUrl} alt="Original" className="w-full h-full object-cover" />
               </div>
-              <span className="text-[9px] text-gray-500 font-medium">Original</span>
+              <span className="text-[11px] text-gray-500 font-medium">Original</span>
             </div>
             {speaker.maskUrl && (
               <div className="flex-1 flex flex-col items-center gap-1">
                 <div className="w-full h-16 rounded bg-gray-950 border border-gray-800 overflow-hidden">
                   <img src={speaker.maskUrl} alt="Alpha mask" className="w-full h-full object-cover invert" />
                 </div>
-                <span className="text-[9px] text-gray-500 font-medium">Alpha Mask</span>
+                <span className="text-[11px] text-gray-500 font-medium">Alpha Mask</span>
               </div>
             )}
             <div className="flex-1 flex flex-col items-center gap-1">
@@ -128,22 +149,22 @@ const SpeakerCard = memo(function SpeakerCard({
                 {hasCutout ? (
                   <img src={speaker.cutoutUrl} alt="Cutout" className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-[10px] text-gray-500">Not Cut Out</span>
+                  <span className="text-[11px] text-gray-500">Not Cut Out</span>
                 )}
               </div>
-              <span className="text-[9px] text-gray-500 font-medium">Cutout</span>
+              <span className="text-[11px] text-gray-500 font-medium">Cutout</span>
             </div>
           </div>
 
           {speaker.isProcessing ? (
             <div className="flex flex-col gap-1 mt-1">
-              <div className="flex justify-between text-[10px] text-amber-400 font-medium">
+              <div className="flex justify-between text-[11px] text-accent-400 font-medium">
                 <span>{speaker.processingStatus || 'Removing background...'}</span>
                 <span>{speaker.processingProgress}%</span>
               </div>
               <div className="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-amber-500 to-red-500 h-full transition-all duration-200"
+                  className="bg-gradient-to-r from-accent-500 to-red-500 h-full transition-all duration-200"
                   style={{ width: `${speaker.processingProgress}%` }}
                 />
               </div>
@@ -155,7 +176,7 @@ const SpeakerCard = memo(function SpeakerCard({
                 className={`flex-1 py-1.5 rounded text-xs font-bold transition-all shadow-xs ${
                   hasCutout
                     ? 'bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700'
-                    : 'bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white'
+                    : 'bg-gradient-to-r from-accent-600 to-indigo-600 hover:from-accent-500 hover:to-indigo-500 text-white'
                 }`}
               >
                 ✨ {hasCutout ? 'Re-run Remover' : 'Remove Background'}
@@ -179,7 +200,7 @@ const SpeakerCard = memo(function SpeakerCard({
               {videoScanAvailable && (
                 <button
                   onClick={() => onOpenVideoScan(speaker.id)}
-                  className="px-2 py-1.5 rounded text-xs bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700"
+                  className="px-2 py-1.5 rounded text-xs bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700"
                   title="Pick a different frame from a video"
                 >
                   🎬 Video
@@ -223,7 +244,7 @@ function SpeakerSlotsPanel({
         {videoScanAvailable && (
           <button
             onClick={() => onOpenVideoScan(null)}
-            className="text-xs px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 transition-colors"
+            className="text-xs px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700 transition-colors"
             title="Scan one video and pick frames for every speaker"
           >
             🎬 Pick speaker frames from a video
@@ -256,7 +277,7 @@ function SpeakerSlotsPanel({
             {project.background.imageUrl && (
               <button
                 onClick={onClearBackgroundImage}
-                className="text-[10px] text-red-400 hover:text-red-300 font-medium px-1.5 py-0.5 rounded hover:bg-red-500/10 transition-colors"
+                className="text-[11px] text-red-400 hover:text-red-300 font-medium px-1.5 py-0.5 rounded hover:bg-red-500/10 transition-colors"
               >
                 Clear Image
               </button>
@@ -280,9 +301,9 @@ function SpeakerSlotsPanel({
               onClick={() => bgInputRef.current?.click()}
               className="border-2 border-dashed border-gray-700 hover:border-gray-500 rounded-lg p-3 flex flex-col items-center justify-center gap-1 bg-gray-800/30 hover:bg-gray-800/60 transition-all text-center group"
             >
-              <span className="text-xl group-hover:scale-110 transition-transform">🌄</span>
+              <PhotoIcon className="w-6 h-6 text-gray-400 group-hover:text-accent-400 transition-colors" />
               <span className="text-xs font-medium text-gray-300">Upload Background Photo</span>
-              <span className="text-[10px] text-gray-500">Auto-fits 1280×720 canvas</span>
+              <span className="text-[11px] text-gray-500">Auto-fits 1280×720 canvas</span>
             </button>
           )}
 

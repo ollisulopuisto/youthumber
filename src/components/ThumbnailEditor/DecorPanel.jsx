@@ -14,18 +14,18 @@ function DecorPanel({ decor, onUpdateDecor }) {
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-xl p-3.5 flex flex-col gap-3 shadow-lg text-xs text-gray-200">
       <div className="flex items-center justify-between border-b border-gray-800 pb-1.5">
-        <h3 className="font-bold uppercase tracking-wider text-pink-400 text-[11px]">Graphics</h3>
+        <h3 className="font-bold text-accent-400 text-[12px]">Graphics</h3>
         <div className="flex gap-1.5">
           <button
             onClick={() => onUpdateDecor({ seed: newSplashSeed() })}
-            className="text-[10px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
+            className="text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
             title="Same graphics, new random shapes"
           >
             Shuffle
           </button>
           <button
             onClick={() => onUpdateDecor(randomDecor(LOUD_COLORS))}
-            className="text-[10px] px-2 py-1 rounded bg-pink-600 hover:bg-pink-500 text-white font-bold"
+            className="text-[11px] px-2 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white font-bold"
             title="A random loud combination"
           >
             Surprise me
@@ -33,7 +33,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
         </div>
       </div>
 
-      <p className="text-[10px] text-gray-500 -mt-1">
+      <p className="text-[11px] text-gray-500 -mt-1">
         Drawn above the background. Move the Graphics layer up in Layers to put it in front of the speakers.
       </p>
 
@@ -42,12 +42,12 @@ function DecorPanel({ decor, onUpdateDecor }) {
         const settings = element ?? { ...spec.defaults, ...(current.elements?.[spec.id] ?? {}) }
         return (
           <div key={spec.id} className="flex flex-col gap-1.5 border-t border-gray-800 pt-2">
-            <label className="flex items-center gap-2 text-[11px] font-medium cursor-pointer">
+            <label className="flex items-center gap-2 text-[12px] font-medium cursor-pointer">
               <input
                 type="checkbox"
                 checked={!!element}
                 onChange={(e) => setElement(spec.id, { on: e.target.checked })}
-                className="accent-pink-500"
+                className="accent-accent-500"
               />
               {spec.label}
             </label>
@@ -74,7 +74,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex rounded border border-gray-700 overflow-hidden text-[10px]" role="group" aria-label={`${spec.label} position`}>
+                  <div className="flex rounded border border-gray-700 overflow-hidden text-[11px]" role="group" aria-label={`${spec.label} position`}>
                     {DECOR_POSITIONS.map((position) => (
                       <button
                         key={position.id}
@@ -82,7 +82,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                         aria-pressed={settings.position === position.id}
                         className={`px-2 py-0.5 ${
                           settings.position === position.id
-                            ? 'bg-pink-600 text-white'
+                            ? 'bg-accent-600 text-white'
                             : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
                         }`}
                       >
@@ -98,9 +98,9 @@ function DecorPanel({ decor, onUpdateDecor }) {
                     value={settings.opacity}
                     onChange={(e) => setElement(spec.id, { opacity: Number(e.target.value) })}
                     aria-label={`${spec.label} opacity`}
-                    className="flex-1 accent-pink-500"
+                    className="flex-1 accent-accent-500"
                   />
-                  <span className="font-mono w-8 text-right text-[10px] text-gray-400">
+                  <span className="tabular-nums w-8 text-right text-[11px] text-gray-400">
                     {Math.round(settings.opacity * 100)}%
                   </span>
                 </div>

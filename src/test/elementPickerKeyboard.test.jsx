@@ -68,7 +68,7 @@ describe('ElementPickerModal keyboard accessibility', () => {
     for (const btn of elementButtons) {
       expect(btn.className).toContain('focus-visible:outline')
       expect(btn.className).toContain('focus-visible:outline-2')
-      expect(btn.className).toContain('focus-visible:outline-amber-500')
+      expect(btn.className).toContain('focus-visible:outline-accent-500')
     }
   })
 })

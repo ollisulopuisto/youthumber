@@ -53,7 +53,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
       aria-label={`Actions for ${label}`}
       onKeyDown={handleKeyDown}
       data-placement={at?.placement}
-      className="fixed z-40 flex items-center gap-0.5 p-1 rounded-lg bg-gray-900/95 border border-gray-700 shadow-xl text-[11px] text-gray-200"
+      className="fixed z-40 flex items-center gap-0.5 p-1 rounded-lg bg-gray-900/95 border border-gray-700 shadow-xl text-[12px] text-gray-200"
       style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
     >
       {commands.map((command) => {
@@ -68,7 +68,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
             disabled={!enabled}
             title={command.shortcutId ? shortcutTitle(command.shortcutId, command.label) : more ? 'Show all properties' : command.label}
             aria-keyshortcuts={command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : undefined}
-            className={`group relative px-2 py-1 rounded whitespace-nowrap font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${
+            className={`group relative px-2 py-1 rounded whitespace-nowrap font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500 ${
               command.danger ? 'text-red-300 hover:bg-red-900/60' : more ? 'text-gray-400 hover:bg-gray-800 hover:text-white' : 'hover:bg-gray-800'
             } ${more ? 'border-l border-gray-700 rounded-l-none ml-0.5' : ''}`}
           >

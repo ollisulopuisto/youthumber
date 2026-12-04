@@ -96,7 +96,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -111,7 +111,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             <span className="text-xl">📺</span>
             <div>
               <h2 className="text-base font-bold text-gray-100">Per-Show Saved Preferences</h2>
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[12px] text-gray-400">
                 Preset styles (speaker count, background, typography) for recurring shows
               </p>
             </div>
@@ -119,7 +119,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm font-bold w-6 h-6 flex items-center justify-center rounded hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+            className="text-gray-400 hover:text-white text-sm font-bold w-6 h-6 flex items-center justify-center rounded hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
             aria-label="Close"
           >
             ✕
@@ -133,7 +133,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
         {!showSaveDialog ? (
           <button
             onClick={() => setShowSaveDialog(true)}
-            className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+            className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-accent-600 to-red-600 hover:from-accent-500 hover:to-red-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
           >
             <span>💾 Save Current Style as New Show Preset</span>
           </button>
@@ -150,11 +150,11 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 onChange={(e) => setNewShowName(e.target.value)}
                 placeholder="e.g., Weekly Tech Breakdown"
                 autoFocus
-                className="flex-1 bg-gray-950 border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white outline-none focus:border-amber-500"
+                className="flex-1 bg-gray-950 border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white outline-none focus:border-accent-500"
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs rounded transition-colors"
+                className="px-3 py-1.5 bg-accent-500 hover:bg-accent-400 text-gray-950 font-bold text-xs rounded transition-colors"
               >
                 Save
               </button>
@@ -179,16 +179,16 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             >
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-gray-100 group-hover:text-amber-400 transition-colors">
+                  <span className="font-bold text-sm text-gray-100 group-hover:text-accent-400 transition-colors">
                     {item.name}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 font-mono border border-gray-700">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 tabular-nums border border-gray-700">
                     {item.speakerCount} {item.speakerCount === 1 ? 'Speaker' : 'Speakers'}
                   </span>
                 </div>
 
                 {/* Preferences badge overview */}
-                <div className="flex items-center gap-2 text-[11px] text-gray-400 font-mono">
+                <div className="flex items-center gap-2 text-[12px] text-gray-400 tabular-nums">
                   <span className="flex items-center gap-1">
                     <span
                       className="w-3 h-3 rounded-full border border-gray-600"
@@ -216,7 +216,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 {!item.id.startsWith('preset_') && (
                   <button
                     onClick={(e) => handleUpdateShow(e, item)}
-                    className="px-2.5 py-1 text-xs font-semibold bg-amber-700/60 hover:bg-amber-600 rounded text-amber-100 transition-colors"
+                    className="px-2.5 py-1 text-xs font-semibold bg-accent-700/60 hover:bg-accent-600 rounded text-accent-100 transition-colors"
                     title="Replace this preset with the current style"
                   >
                     Update
@@ -226,7 +226,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 {!item.id.startsWith('preset_') && (
                   <button
                     onClick={(e) => handleDelete(e, item.id)}
-                    className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+                    className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
                     title="Delete Show Preset"
                     aria-label={`Delete ${item.name}`}
                   >

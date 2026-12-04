@@ -1,34 +1,150 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
-/* Custom styles for the app */
+/*
+ * Design tokens. One system accent (Apple system blue) for selection, focus and primary
+ * actions; red only for destructive actions; green only for success. Neutrals follow the
+ * dark system grays. Components use the stock Tailwind class names, so redefining the
+ * scales here restyles the whole app consistently.
+ */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Neutrals: gray-400/500 keep at least 4.5:1 on gray-900 for body-size text. */
+  --color-gray-50: #f5f5f7;
+  --color-gray-100: #ececf0;
+  --color-gray-200: #d8d8de;
+  --color-gray-300: #c0c0c7;
+  --color-gray-400: #a8a8af;
+  --color-gray-500: #92929a;
+  --color-gray-600: #5a5a61;
+  --color-gray-700: #3d3d42;
+  --color-gray-750: #333338;
+  --color-gray-800: #2a2a2e;
+  --color-gray-850: #232326;
+  --color-gray-900: #1a1a1d;
+  --color-gray-950: #0e0e10;
+
+  /* Accent scale (system blue). 600 is the filled-button color: white on it is >= 4.5:1. */
+  --color-accent-50: #eaf3ff;
+  --color-accent-100: #d6e8ff;
+  --color-accent-200: #b3d4ff;
+  --color-accent-300: #85baff;
+  --color-accent-400: #4da0ff;
+  --color-accent-500: #2b8cff;
+  --color-accent-600: #0071e3;
+  --color-accent-700: #0062c4;
+  --color-accent-800: #004e9c;
+  --color-accent-900: #003b75;
+  --color-accent-950: #00264d;
+
+  /* Softer corners across stock rounded / rounded-lg / rounded-xl / rounded-2xl. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Montserrat', sans-serif;
-  background-color: #030712;
-  color: #ECF0F1;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.003em;
+  background-color: var(--color-gray-950);
+  color: var(--color-gray-100);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* Scrollbar styling */
+::selection {
+  background: color-mix(in srgb, var(--color-accent-500) 40%, transparent);
+}
+
+/* One consistent keyboard focus ring (system-style 2px accent ring with offset). */
+:where(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* Pointer interactions should not flash a ring; keyboard ones keep it. */
+:where(button, [role="button"]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Controls: smooth, brief state changes. */
+:where(button, select, input, textarea, [role="button"]) {
+  transition:
+    background-color 0.15s var(--ease-standard),
+    border-color 0.15s var(--ease-standard),
+    color 0.15s var(--ease-standard),
+    opacity 0.15s var(--ease-standard);
+}
+
+:where(button:not(:disabled), [role="button"]):active {
+  opacity: 0.8;
+}
+
+:where(button:disabled) {
+  cursor: default;
+}
+
+/* Overlay-style scrollbars: thin, neutral, hidden until needed. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #2a2a2a;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E67E22;
-  border-radius: 4px;
+  background: rgb(255 255 255 / 0.22);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d35400;
+  background: rgb(255 255 255 / 0.38);
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-gray-400: #b4b4bb;
+    --color-gray-500: #a0a0a8;
+  }
 }

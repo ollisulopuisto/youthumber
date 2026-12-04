@@ -2,6 +2,8 @@
 import { createRoot } from 'react-dom/client'
 import { act, createElement as h } from 'react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import colors from 'tailwindcss/colors'
 import Toolbar from '../components/ThumbnailEditor/Toolbar'
 import { createDefaultProject } from '../modules/thumbnail/thumbnailState'
@@ -10,6 +12,10 @@ import { createDefaultProject } from '../modules/thumbnail/thumbnailState'
 // Tailwind v4 palette colours are oklch(); convert to sRGB to compute WCAG contrast.
 function toRgb(value) {
   if (value === '#fff') return [1, 1, 1]
+  if (value.startsWith('#')) {
+    const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    return [1, 3, 5].map((i) => lin(parseInt(value.slice(i, i + 2), 16) / 255))
+  }
   const m = value.match(/oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)/)
   const L = Number(m[1]) / 100
   const C = Number(m[2])
@@ -31,10 +37,13 @@ function contrast(a, b) {
   const [x, y] = [luminance(a), luminance(b)]
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
+// The app redefines gray and accent in the @theme block of src/styles/index.css.
+const themeCss = readFileSync(resolve(import.meta.dirname, '../styles/index.css'), 'utf8')
 function tokenColor(token) {
   if (token === 'white') return toRgb('#fff')
   const [name, shade] = token.split('-')
-  return toRgb(colors[name][shade])
+  const custom = themeCss.match(new RegExp(`--color-${name}-${shade}:\\s*(#[0-9a-fA-F]{6})`))
+  return toRgb(custom ? custom[1] : colors[name][shade])
 }
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -96,9 +105,9 @@ describe('Toolbar keyboard accessibility', () => {
         `Button "${btn.textContent || btn.getAttribute('aria-label') || btn.title}" missing focus-visible outline`
       ).toContain('focus-visible:outline')
       expect(btn.className).toContain('focus-visible:outline-2')
-      // amber-500 everywhere, except the speaker-count buttons: their selected fill is
-      // amber-600, so they use white (see the contrast test below).
-      expect(btn.className).toMatch(/focus-visible:outline-(amber-500|white)(\s|$)/)
+      // accent-500 everywhere, except the speaker-count buttons: their selected fill is
+      // accent-600, so they use white (see the contrast test below).
+      expect(btn.className).toMatch(/focus-visible:outline-(accent-500|white)(\s|$)/)
     }
   })
 

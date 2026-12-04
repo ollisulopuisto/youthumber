@@ -30,7 +30,7 @@ function ShortcutsModal({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -47,7 +47,7 @@ function ShortcutsModal({ onClose }) {
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"
+            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
             aria-label="Close"
           >
             ✕
@@ -56,7 +56,7 @@ function ShortcutsModal({ onClose }) {
         <div className="overflow-y-auto p-4 flex flex-col gap-4">
           {SHORTCUT_GROUPS.map((group) => (
             <section key={group}>
-              <h3 className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">{group}</h3>
+              <h3 className="text-[11px] font-bold text-gray-500 mb-1.5">{group}</h3>
               <dl className="flex flex-col">
                 {SHORTCUTS.filter((s) => s.group === group).map((shortcut) => (
                   <div
@@ -67,7 +67,7 @@ function ShortcutsModal({ onClose }) {
                     <dd className="flex items-center gap-1.5 shrink-0">
                       {shortcut.bindings.map((binding, i) => (
                         <span key={i} className="flex items-center gap-1">
-                          {i > 0 && <span className="text-[10px] text-gray-500">or</span>}
+                          {i > 0 && <span className="text-[11px] text-gray-500">or</span>}
                           {bindingKeys(binding, mac).map((key) => (
                             <Kbd key={key}>{key}</Kbd>
                           ))}
@@ -80,7 +80,7 @@ function ShortcutsModal({ onClose }) {
             </section>
           ))}
         </div>
-        <p className="px-4 py-2.5 border-t border-gray-800 text-[11px] text-gray-500">
+        <p className="px-4 py-2.5 border-t border-gray-800 text-[12px] text-gray-500">
           Press <Kbd>?</Kbd> anywhere outside a text field to open this list.
         </p>
       </div>

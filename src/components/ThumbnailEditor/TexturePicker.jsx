@@ -128,7 +128,7 @@ function TexturePicker({ initialColors, onPick }) {
         ))}
         <button
           onClick={() => setSeed(randomSeed())}
-          className="text-[10px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
+          className="text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
           title="New random variation of every texture"
         >
           🎲 Shuffle
@@ -147,21 +147,21 @@ function TexturePicker({ initialColors, onPick }) {
             {previews[preset.id] && (
               <img src={previews[preset.id]} alt="" className="w-full h-full object-cover" />
             )}
-            <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-gray-200 px-1 truncate">
+            <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[11px] text-gray-200 px-1 truncate">
               {picking === preset.id ? 'Rendering…' : preset.name}
             </span>
           </button>
         ))}
       </div>
       {available === false && (
-        <p className="text-[10px] text-gray-500">
+        <p className="text-[11px] text-gray-500">
           More textures come from the YouThumber app&apos;s local engine, which isn&apos;t reachable here.{' '}
           <button onClick={() => checkEngine()} className="underline text-gray-300 hover:text-white">
             Try again
           </button>
         </p>
       )}
-      {error && <p className="text-[10px] text-red-400">{error}</p>}
+      {error && <p className="text-[11px] text-red-400">{error}</p>}
     </div>
   )
 }
