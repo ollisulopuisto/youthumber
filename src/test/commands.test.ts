@@ -198,8 +198,9 @@ describe('shortcuts and commands', () => {
     }
   })
 
-  it('runs exactly one command for every shortcut', () => {
-    for (const shortcut of SHORTCUTS) {
+  it('runs exactly one command for every editor shortcut', () => {
+    // Palette-scoped shortcuts (Option+number) pick a result row; they are not commands.
+    for (const shortcut of SHORTCUTS.filter((s) => !s.scope)) {
       expect(COMMANDS.filter((c) => c.shortcutId === shortcut.id)).toHaveLength(1)
     }
   })

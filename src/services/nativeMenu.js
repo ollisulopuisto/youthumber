@@ -6,16 +6,12 @@
  * real clipboard items (a text field needs those); the Window items are OS actions
  * AppKit resolves itself. In a plain browser tab there is no pywebview and no bar.
  */
-import { getShortcut } from '../modules/shortcuts/shortcuts'
+import { formatBinding, getShortcut } from '../modules/shortcuts/shortcuts'
 import { commandForId } from '../modules/commands/commands'
 
-/** A binding as it appears in a menu: ⌘S, ⇧⌘Z. Display only; the page owns the keys. */
+/** A binding as it appears in a menu: the same text the tooltips show on a Mac (⌘S, ⇧⌘Z). Display only. */
 function keyHint(binding) {
-  if (!binding) return ''
-  const mod = binding.mod ? '⌘' : ''
-  const shift = binding.shift ? '⇧' : ''
-  const key = binding.key.length === 1 ? binding.key.toUpperCase() : binding.key
-  return `${shift}${mod}${key}`
+  return binding ? formatBinding(binding, true) : ''
 }
 
 function commandItem(shortcutId, label) {

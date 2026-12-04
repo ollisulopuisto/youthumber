@@ -20,19 +20,33 @@ export type ShortcutId =
   | 'deselect'
   | 'palette'
   | 'help'
+  | PaletteRowId
+
+/** Palette-only shortcuts: Option/Alt plus a number runs the Nth visible result (2 to 9). */
+export const PALETTE_ROW_NUMBERS = [2, 3, 4, 5, 6, 7, 8, 9] as const
+export type PaletteRowId = `paletteRow${(typeof PALETTE_ROW_NUMBERS)[number]}`
 
 export interface KeyBinding {
   /** Command on Mac; Control or Command elsewhere for existing host compatibility. */
   mod?: boolean
   shift?: boolean
+  /** Option on Mac, Alt elsewhere. Only matched together with `code`. */
+  alt?: boolean
   /** `KeyboardEvent.key`, lower-case for letters. */
   key: string
+  /**
+   * `KeyboardEvent.code`, the physical key. Set it where the typed character depends on the
+   * layout (Option+2 is @ on a Finnish Mac); `key` is then only the label.
+   */
+  code?: string
 }
 
 export interface Shortcut {
   id: ShortcutId
   label: string
-  group: 'Edit' | 'File' | 'Selection' | 'Help'
+  group: 'Edit' | 'File' | 'Selection' | 'Help' | 'Command palette'
+  /** `palette`: only live while the command palette is open; the editor's key handler ignores it. */
+  scope?: 'palette'
   /** The first binding is the one tooltips show. */
   bindings: KeyBinding[]
   /** Also fires while typing in a text field, where the browser has nothing better to do with it. */
@@ -91,8 +105,18 @@ export const SHORTCUTS: Shortcut[] = [
     inInputs: true,
   },
   { id: 'help', label: 'Show keyboard shortcuts', group: 'Help', bindings: [{ shift: true, key: '?' }] },
+  ...PALETTE_ROW_NUMBERS.map(
+    (n): Shortcut => ({
+      id: `paletteRow${n}`,
+      label: `Run palette result ${n}`,
+      group: 'Command palette',
+      scope: 'palette',
+      bindings: [{ alt: true, key: String(n), code: `Digit${n}` }],
+    })
+  ),
 ]
 
+/** The groups the shortcuts sheet lists; palette-only shortcuts are shown by the palette itself. */
 export const SHORTCUT_GROUPS = ['File', 'Edit', 'Selection', 'Help'] as const
 
 const byId = new Map(SHORTCUTS.map((s) => [s.id, s]))
@@ -138,12 +162,23 @@ export function nudgeOffset(key: string, far: boolean): { dx: number; dy: number
   return null
 }
 
-type KeyEventLike = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'target'>
+type KeyEventLike = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'target'> &
+  Partial<Pick<KeyboardEvent, 'code'>>
 
 // Many layouts type these with Option/AltGr (on a Finnish Mac, ] is ⌥9), so Alt is allowed.
 const ALT_TYPED_KEYS = new Set(['[', ']'])
 
 function matches(binding: KeyBinding, event: KeyEventLike, mac: boolean): boolean {
+  // Physical-key bindings (Option+digit): the layout decides `key`, so compare `code`, and
+  // allow no other modifier.
+  if (binding.code) {
+    return (
+      event.code === binding.code &&
+      Boolean(binding.alt) === event.altKey &&
+      Boolean(binding.mod) === (event.metaKey || event.ctrlKey) &&
+      Boolean(binding.shift) === event.shiftKey
+    )
+  }
   const mod = mac ? event.metaKey && !event.ctrlKey : event.metaKey || event.ctrlKey
   if (mac && event.ctrlKey) return false
   if (Boolean(binding.mod) !== mod) return false
@@ -160,9 +195,19 @@ export function matchShortcut(event: KeyEventLike, mac = isMacPlatform()): Short
   const typing = isTypingTarget(event.target)
   const arrowsTaken = event.key.startsWith('Arrow') && takesArrowKeys(event.target)
   for (const shortcut of SHORTCUTS) {
+    if (shortcut.scope) continue
     if (typing && !shortcut.inInputs) continue
     if (arrowsTaken) continue
     if (shortcut.bindings.some((b) => matches(b, event, mac))) return shortcut.id
+  }
+  return null
+}
+
+/** The palette row (2 to 9) a key event runs, or null. Only meaningful while the palette is open. */
+export function matchPaletteRow(event: KeyEventLike, mac = isMacPlatform()): number | null {
+  for (const shortcut of SHORTCUTS) {
+    if (shortcut.scope !== 'palette') continue
+    if (shortcut.bindings.some((b) => matches(b, event, mac))) return Number(shortcut.id.slice('paletteRow'.length))
   }
   return null
 }
@@ -177,19 +222,21 @@ const KEY_NAMES: Record<string, { mac: string; other: string; aria: string }> = 
   ArrowDown: { mac: '↓', other: '↓', aria: 'ArrowDown' },
 }
 
-/** The keys of a binding as separate caps, e.g. ['⌘', '⇧', 'Z'] or ['Ctrl', 'Shift', 'Z']. */
+/**
+ * The keys of a binding as separate caps. On a Mac the order is Apple's (⌥ ⇧ ⌘ key, as in
+ * the menu bar): ['⇧', '⌘', 'Z']. Elsewhere it is ['Ctrl', 'Alt', 'Shift', key].
+ */
 export function bindingKeys(binding: KeyBinding, mac = isMacPlatform()): string[] {
   const named = KEY_NAMES[binding.key]
   const key = named ? (mac ? named.mac : named.other) : binding.key.toUpperCase()
   if (binding.key === '?') return [key]
-  return [
-    ...(binding.mod ? [mac ? '⌘' : 'Ctrl'] : []),
-    ...(binding.shift ? [mac ? '⇧' : 'Shift'] : []),
-    key,
-  ]
+  const mod = binding.mod ? [mac ? '⌘' : 'Ctrl'] : []
+  const alt = binding.alt ? [mac ? '⌥' : 'Alt'] : []
+  const shift = binding.shift ? [mac ? '⇧' : 'Shift'] : []
+  return mac ? [...alt, ...shift, ...mod, key] : [...mod, ...alt, ...shift, key]
 }
 
-/** A binding as one string: '⌘⇧Z' on a Mac, 'Ctrl+Shift+Z' elsewhere. */
+/** A binding as one string: '⇧⌘Z' on a Mac, 'Ctrl+Shift+Z' elsewhere. */
 export function formatBinding(binding: KeyBinding, mac = isMacPlatform()): string {
   return bindingKeys(binding, mac).join(mac ? '' : '+')
 }
@@ -205,7 +252,12 @@ export function ariaKeyShortcuts(id: ShortcutId, mac = isMacPlatform()): string 
     .bindings.map((b) => {
       if (b.key === '?') return 'Shift+?'
       const key = KEY_NAMES[b.key]?.aria ?? b.key.toUpperCase()
-      return [...(b.mod ? [mac ? 'Meta' : 'Control'] : []), ...(b.shift ? ['Shift'] : []), key].join('+')
+      return [
+        ...(b.mod ? [mac ? 'Meta' : 'Control'] : []),
+        ...(b.alt ? ['Alt'] : []),
+        ...(b.shift ? ['Shift'] : []),
+        key,
+      ].join('+')
     })
     .join(' ')
 }
