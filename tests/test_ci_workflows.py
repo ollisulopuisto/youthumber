@@ -24,3 +24,11 @@ def _concurrency_block() -> str:
 def test_push_runs_are_not_cancelled_before_they_save_caches() -> None:
     block = _concurrency_block()
     assert "cancel-in-progress: ${{ github.event_name != 'push' }}" in block
+
+
+def test_macos_tests_run_in_the_dmg_build_not_on_every_push() -> None:
+    # The macOS-only suite runs once per DMG build (build-binaries.yml). A second copy on
+    # every push to main only queues for a shared macOS runner (about 30 min measured).
+    text = WORKFLOW.read_text()
+    assert "runs-on: macos" not in text
+    assert "backend-macos" not in text
