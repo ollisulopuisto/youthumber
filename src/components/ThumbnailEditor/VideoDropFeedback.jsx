@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { isVideoName } from '../../services/videoDrop'
+import { speakerIdAt } from '../../modules/video/dropTarget'
 
 const hasFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes('Files')
 
@@ -9,8 +10,9 @@ const hasFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes
  * a drop target while dragging, "Opening <name>…" on drop, and a plain message if the file is
  * no video or the scan never opens. `opened` changes when the scan opens, which ends the wait.
  */
-function VideoDropFeedback({ opened, timeoutMs = 4000 }) {
+function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
   const [hover, setHover] = useState(false)
+  const [overCard, setOverCard] = useState(null) // speaker card under the dragged file
   const [pending, setPending] = useState(null) // { name, openedThen }: file being opened
   const [problem, setProblem] = useState(null)
   const timers = useRef([])
@@ -30,14 +32,20 @@ function VideoDropFeedback({ opened, timeoutMs = 4000 }) {
 
   useEffect(() => {
     const onEnter = (e) => {
-      if (hasFiles(e)) setHover(true)
+      if (!hasFiles(e)) return
+      setHover(true)
+      setOverCard(speakerIdAt(e.clientX, e.clientY))
     }
     const onLeave = (e) => {
       // Leaving the window reports no element entered; moving between elements does.
-      if (!e.relatedTarget) setHover(false)
+      if (!e.relatedTarget) {
+        setHover(false)
+        setOverCard(null)
+      }
     }
     const onDrop = (e) => {
       setHover(false)
+      setOverCard(null)
       if (!hasFiles(e)) return
       const names = Array.from(e.dataTransfer.files ?? []).map((f) => f.name)
       const video = names.find(isVideoName)
@@ -74,12 +82,28 @@ function VideoDropFeedback({ opened, timeoutMs = 4000 }) {
     }
   }, [timeoutMs])
 
+  // The card under the dragged file shows it will receive the video.
+  useEffect(() => {
+    if (!overCard) return
+    const card = document.querySelector(`[data-speaker-id="${overCard}"]`)
+    card?.setAttribute('data-drop-target', 'true')
+    return () => card?.removeAttribute('data-drop-target')
+  }, [overCard])
+
   // The scan opening ends the wait: the notice only counts while `opened` is what it was at the drop.
   const waitingFor = pending && pending.openedThen === opened ? pending.name : null
 
   return (
     <>
-      {hover && (
+      {hover && overCard && (
+        <div
+          className="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-xl border border-accent-500 bg-gray-900 px-4 py-2.5 text-[12px] font-medium text-gray-100 shadow-2xl"
+          aria-hidden="true"
+        >
+          Drop to use the video for {describeSpeaker ? describeSpeaker(overCard) : 'this position'}
+        </div>
+      )}
+      {hover && !overCard && (
         <div
           className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-accent-600/15 backdrop-blur-sm"
           aria-hidden="true"

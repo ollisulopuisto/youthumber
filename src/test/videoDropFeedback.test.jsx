@@ -137,3 +137,40 @@ describe('video suffixes', () => {
     expect([...VIDEO_SUFFIXES].sort()).toEqual([...new Set([...base, ...extra])].sort())
   })
 })
+
+describe('VideoDropFeedback over a speaker card', () => {
+  function cardUnderPointer() {
+    const card = document.createElement('div')
+    card.setAttribute('data-speaker-id', 'spk_a')
+    document.body.appendChild(card)
+    document.elementFromPoint = vi.fn(() => card)
+    return card
+  }
+
+  it('marks the card and says which position the video will be used for', () => {
+    const card = cardUnderPointer()
+    render(<VideoDropFeedback opened={undefined} describeSpeaker={() => 'Left · Host'} />)
+    drag('dragenter')
+    expect(card.getAttribute('data-drop-target')).toBe('true')
+    expect(screen.queryByText(/Left · Host/)).not.toBeNull()
+    card.remove()
+  })
+
+  it('un-marks the card when the drag leaves', () => {
+    const card = cardUnderPointer()
+    render(<VideoDropFeedback opened={undefined} describeSpeaker={() => 'Left · Host'} />)
+    drag('dragenter')
+    drag('dragleave')
+    expect(card.getAttribute('data-drop-target')).not.toBe('true')
+    card.remove()
+  })
+
+  it('un-marks the card on drop', () => {
+    const card = cardUnderPointer()
+    render(<VideoDropFeedback opened={undefined} describeSpeaker={() => 'Left · Host'} />)
+    drag('dragenter')
+    drag('drop')
+    expect(card.getAttribute('data-drop-target')).not.toBe('true')
+    card.remove()
+  })
+})

@@ -46,6 +46,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
   const [pendingSpeakerId, setPendingSpeakerId] = useState(null)
   const [assigned, setAssigned] = useState({}) // speakerId -> timestampSeconds
   const [sortMode, setSortMode] = useState('quality')
+  const [showAllPositions, setShowAllPositions] = useState(false)
   const [progress, setProgress] = useState(0)
   const closeRef = useRef(null)
 
@@ -146,9 +147,14 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
     (a, b) => (b.id === targetSpeakerId) - (a.id === targetSpeakerId)
   )
 
+  // A scan opened for one card already says which position the frame is for: offer that one,
+  // with the others a click away. Without a card (or a stale one) every position is offered.
+  const hasTarget = project.speakers.some((s) => s.id === targetSpeakerId)
+  const offered = hasTarget && !showAllPositions ? speakersInOrder.filter((s) => s.id === targetSpeakerId) : speakersInOrder
+
   const assignButtons = (frame, size = 'sm') => (
-    <div className="flex flex-wrap gap-1.5">
-      {speakersInOrder.map((speaker) => {
+    <div className="flex flex-wrap items-center gap-1.5">
+      {offered.map((speaker) => {
         const isTarget = speaker.id === targetSpeakerId
         const isAssignedHere = assigned[speaker.id] === frame.timestampSeconds
         return (
@@ -172,6 +178,14 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
           </button>
         )
       })}
+      {hasTarget && !showAllPositions && project.speakers.length > 1 && (
+        <button
+          onClick={() => setShowAllPositions(true)}
+          className="text-[12px] px-2 py-1 text-gray-400 hover:text-gray-200 underline"
+        >
+          Other positions…
+        </button>
+      )}
     </div>
   )
 

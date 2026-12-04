@@ -153,3 +153,42 @@ describe('VideoScanModal scan-session interplay', () => {
     expect(pickVideoFile).toHaveBeenCalled()
   })
 })
+
+
+// A scan opened for one card (the video button on it, or a video dropped on it) already says
+// which position the frame is for: the large view offers that one, not a left-or-right choice.
+describe('VideoScanModal assign buttons', () => {
+  const people = [
+    { frameCount: 2, frames: [{ timestampSeconds: 1, image: 'data:,a', scores: {} }, { timestampSeconds: 2, image: 'data:,b', scores: {} }] },
+  ]
+  const assignLabels = () =>
+    [...container.querySelectorAll('button')].map((b) => b.textContent).filter((t) => /^[→✓]/.test(t))
+  const openLarge = () => {
+    const frame = [...container.querySelectorAll('button')].find((b) => b.title === 'Click to view large')
+    act(() => frame.click())
+  }
+  const project = createDefaultProject('Test')
+  const speakers = project.speakers
+
+  it('offers only the card the video was dropped on', () => {
+    renderModal({ project, targetSpeakerId: speakers[0].id, scan: { path: '/v/a.mp4', people } })
+    openLarge()
+    expect(assignLabels()).toHaveLength(1)
+  })
+
+  it('can still show the other positions on request', () => {
+    renderModal({ project, targetSpeakerId: speakers[0].id, scan: { path: '/v/a.mp4', people } })
+    openLarge()
+    const more = [...container.querySelectorAll('button')].find((b) => /other positions/i.test(b.textContent))
+    expect(more).toBeDefined()
+    act(() => more.click())
+    expect(assignLabels()).toHaveLength(speakers.length)
+  })
+
+  it('offers every position when the scan has no particular card', () => {
+    renderModal({ project, targetSpeakerId: null, scan: { path: '/v/a.mp4', people } })
+    openLarge()
+    expect(assignLabels()).toHaveLength(speakers.length)
+    expect([...container.querySelectorAll('button')].some((b) => /other positions/i.test(b.textContent))).toBe(false)
+  })
+})
