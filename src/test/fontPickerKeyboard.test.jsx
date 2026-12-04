@@ -29,6 +29,8 @@ describe('FontPicker keyboard accessibility', () => {
       onChange: () => {},
     })))
 
+    // The list is closed until asked for.
+    await act(async () => container.querySelector('button[aria-haspopup="listbox"]').click())
     const options = container.querySelectorAll('button[role="option"]')
     expect(options.length).toBeGreaterThan(0)
     for (const opt of options) {
