@@ -49,6 +49,8 @@ export interface ShowPreferences {
   speakerTransforms?: ShowSpeakerTransform[]
   /** Left to right, e.g. a recurring host's name. */
   speakerNames?: string[]
+  /** Canvas the positions were saved on; placements are scaled when applied to another size. */
+  canvas?: { width: number; height: number }
   /** Extra text blocks with their words, look and place. Missing means: leave the project's as they are. */
   textLayers?: ExtraTextState[]
   /** Logos with their image, size, place and opacity. Missing means: leave the project's as they are. */

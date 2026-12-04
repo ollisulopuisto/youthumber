@@ -112,3 +112,14 @@ describe('applying a show to a project that already has layers', () => {
     expect(applied.textLayers).toHaveLength(1)
   })
 })
+
+describe('applying a show on another canvas size', () => {
+  it('scales the place of logos and texts to the new canvas', () => {
+    const preset = JSON.parse(JSON.stringify(createShowPresetFromProject('Show', showProject())))
+    const half = createDefaultProject('Small')
+    half.canvas = { width: preset.canvas.width / 2, height: preset.canvas.height / 2 }
+    const applied = applyShowPresetToProject(half, preset)
+    expect(applied.bugs![0]).toMatchObject({ x: 550, y: 40, width: 110, height: 55 })
+    expect(applied.textLayers![0].transform).toMatchObject({ x: 150, y: 300 })
+  })
+})
