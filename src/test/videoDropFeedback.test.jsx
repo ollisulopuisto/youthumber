@@ -1,12 +1,41 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, act, cleanup } from '@testing-library/react'
+import { createRoot } from 'react-dom/client'
+import { act } from 'react'
 import VideoDropFeedback from '../components/ThumbnailEditor/VideoDropFeedback'
 import { isVideoName } from '../services/videoDrop'
 
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+let root
+let container
 afterEach(() => {
-  cleanup()
+  act(() => root?.unmount())
+  container?.remove()
+  root = container = undefined
   vi.useRealTimers()
 })
+
+function render(element) {
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+  act(() => root.render(element))
+  return { rerender: (next) => act(() => root.render(next)) }
+}
+
+const screen = {
+  queryByText: (re) => (re.test(document.body.textContent) ? document.body : null),
+  getByText: (re) => {
+    if (!re.test(document.body.textContent)) throw new Error(`No text ${re}`)
+    return document.body
+  },
+  queryByRole: (role) => document.querySelector(`[role="${role}"]`),
+  getByRole: (role) => {
+    const el = document.querySelector(`[role="${role}"]`)
+    if (!el) throw new Error(`No role ${role}`)
+    return el
+  },
+}
 
 function drag(type, { files = ['clip.mp4'], withFiles = true, relatedTarget = null } = {}) {
   const event = new Event(type, { bubbles: true, cancelable: true })
@@ -37,7 +66,7 @@ describe('VideoDropFeedback', () => {
     render(<VideoDropFeedback opened={undefined} />)
     expect(screen.queryByText(/drop a video/i)).toBeNull()
     drag('dragenter')
-    expect(screen.getByText(/drop a video/i)).toBeTruthy()
+    expect(screen.queryByText(/drop a video/i)).not.toBeNull()
   })
 
   it('shows nothing for a dragged selection of text', () => {
