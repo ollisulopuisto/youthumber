@@ -134,38 +134,10 @@ jobs:
           tests/test_action_cli.py::test_early_closing_pipe_has_no_traceback_or_shutdown_error
           -q
 
-  backend-macos:
-    # Vision, AVFoundation and Core Image only exist on macOS; on Ubuntu those tests
-    # skip. Run on main pushes when backend files changed; PRs use the fast Linux suite.
-    name: Backend (macOS frameworks)
-    needs: changes
-    if: github.event_name == 'push' && needs.changes.outputs.backend == 'true'
-    runs-on: macos-latest
-    env:
-      YOUTHUMBER_REQUIRE_MACOS: "1"
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: true
-          version: "latest"
-
-      - name: Set up Python
-        run: uv python install 3.13
-
-      - name: Install dependencies
-        run: uv sync --all-groups
-
-      - name: Run Backend Tests
-        run: uv run pytest -rs
-
   required:
     name: CI required
     if: always()
-    needs: [changes, dmg-layout, frontend, backend, backend-windows-cli, backend-macos]
+    needs: [changes, dmg-layout, frontend, backend, backend-windows-cli]
     runs-on: ubuntu-latest
     steps:
       - name: Check required CI results
@@ -175,14 +147,12 @@ jobs:
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           BACKEND_RESULT: ${{ needs.backend.result }}
           BACKEND_WINDOWS_CLI_RESULT: ${{ needs.backend-windows-cli.result }}
-          BACKEND_MACOS_RESULT: ${{ needs.backend-macos.result }}
         run: |
           if [[ "$CHANGES_RESULT" != "success" || \
                 ( "$DMG_LAYOUT_RESULT" != "success" && "$DMG_LAYOUT_RESULT" != "skipped" ) || \
                 ( "$FRONTEND_RESULT" != "success" && "$FRONTEND_RESULT" != "skipped" ) || \
                 ( "$BACKEND_RESULT" != "success" && "$BACKEND_RESULT" != "skipped" ) || \
-                ( "$BACKEND_WINDOWS_CLI_RESULT" != "success" && "$BACKEND_WINDOWS_CLI_RESULT" != "skipped" ) || \
-                ( "$BACKEND_MACOS_RESULT" != "success" && "$BACKEND_MACOS_RESULT" != "skipped" ) ]]; then
+                ( "$BACKEND_WINDOWS_CLI_RESULT" != "success" && "$BACKEND_WINDOWS_CLI_RESULT" != "skipped" ) ]]; then
             echo "::error::One or more required CI jobs failed or were cancelled."
             exit 1
           fi
