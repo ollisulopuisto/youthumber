@@ -512,7 +512,18 @@ export function duplicateTextLayer(
   sourceId: LayerId,
   newId = newTextLayerId()
 ): ThumbnailProject {
-  return project
+  const source = sourceId === 'text' ? project.text : project.textLayers?.find((t) => t.id === sourceId)
+  if (!source) return project
+  const { x, y } = source.transform
+  const copy: ExtraTextState = { ...source, id: newId, transform: { ...source.transform, x: x + 30, y: y + 30 } }
+  const order = project.layerOrder.filter((id) => id !== newId)
+  order.splice(order.indexOf(sourceId) + 1, 0, newId)
+  return {
+    ...project,
+    updatedAt: new Date().toISOString(),
+    textLayers: [...(project.textLayers ?? []), copy],
+    layerOrder: order,
+  }
 }
 
 export function addTextLayer(project: ThumbnailProject, layer: ExtraTextState): ThumbnailProject {

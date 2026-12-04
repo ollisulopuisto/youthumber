@@ -184,7 +184,7 @@ export const COMMANDS: Command[] = [
     scope: 'selection',
     onBar: true,
     keywords: 'copy',
-    appliesTo: is('text', 'bug', 'sticker'),
+    appliesTo: is('headline', 'text', 'bug', 'sticker'),
     run: (ctx) => ctx.duplicate(ctx.layerId!),
   },
   {

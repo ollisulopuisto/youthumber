@@ -213,7 +213,14 @@ function PropertiesPanel({
               </button>
             </div>
           ) : (
-            <span className="text-[11px] text-gray-500 tabular-nums">Headline</span>
+            <button
+              onClick={() => onDuplicateText('text')}
+              title={shortcutTitle('duplicate', 'Duplicate')}
+              aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+              className="text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
+            >
+              Duplicate
+            </button>
           )}
         </div>
 
