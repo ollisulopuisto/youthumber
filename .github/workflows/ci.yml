@@ -136,10 +136,10 @@ jobs:
 
   backend-macos:
     # Vision, AVFoundation and Core Image only exist on macOS; on Ubuntu those tests
-    # skip, so a macOS-only regression must fail the PR, not the push after merge.
+    # skip. Run on main pushes when backend files changed; PRs use the fast Linux suite.
     name: Backend (macOS frameworks)
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: github.event_name == 'push' && needs.changes.outputs.backend == 'true'
     runs-on: macos-latest
     env:
       YOUTHUMBER_REQUIRE_MACOS: "1"
