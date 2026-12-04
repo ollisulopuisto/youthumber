@@ -24,4 +24,3 @@ def _concurrency_block() -> str:
 def test_push_runs_are_not_cancelled_before_they_save_caches() -> None:
     block = _concurrency_block()
     assert "cancel-in-progress: ${{ github.event_name != 'push' }}" in block
-
