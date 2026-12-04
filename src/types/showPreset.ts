@@ -1,3 +1,5 @@
+import type { BugState, ExtraTextState, TextLayerState } from './thumbnail'
+
 export interface ShowBackgroundPreference {
   type: 'solid' | 'image' | 'gradient'
   color: string
@@ -8,7 +10,11 @@ export interface ShowBackgroundPreference {
   vignette?: number
 }
 
-export interface ShowTextPreference {
+/**
+ * The headline's look, and for presets saved from a project also its words and place
+ * (`text`, `transform`) and every other style field. Built-in presets carry the basic style only.
+ */
+export interface ShowTextPreference extends Partial<TextLayerState> {
   fontFamily: string
   fontSize: number
   fontWeight: string | number
@@ -43,6 +49,12 @@ export interface ShowPreferences {
   speakerTransforms?: ShowSpeakerTransform[]
   /** Left to right, e.g. a recurring host's name. */
   speakerNames?: string[]
+  /** Canvas the positions were saved on; placements are scaled when applied to another size. */
+  canvas?: { width: number; height: number }
+  /** Extra text blocks with their words, look and place. Missing means: leave the project's as they are. */
+  textLayers?: ExtraTextState[]
+  /** Logos with their image, size, place and opacity. Missing means: leave the project's as they are. */
+  bugs?: BugState[]
   defaultTitleTemplate?: string
   createdAt?: string
   updatedAt?: string

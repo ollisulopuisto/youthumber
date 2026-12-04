@@ -112,7 +112,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             <div>
               <h2 className="text-base font-bold text-gray-100">Per-Show Saved Preferences</h2>
               <p className="text-[12px] text-gray-400">
-                Preset styles (speaker count, background, typography) for recurring shows
+                Presets for recurring shows: speaker count, background, headline, extra texts and logos with their words and places
               </p>
             </div>
           </div>

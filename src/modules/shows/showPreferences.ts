@@ -1,6 +1,6 @@
 import type { ShowPreferences, ShowSpeakerTransform } from '../../types/showPreset'
 import type { ThumbnailProject } from '../../types/thumbnail'
-import { setSpeakerCount } from '../thumbnail/thumbnailState'
+import { newBugId, newTextLayerId, setSpeakerCount } from '../thumbnail/thumbnailState'
 import { resolveBaseUrl, parseErrorResponse } from '../../services/backend'
 
 const SHOW_PRESETS_STORAGE_KEY = 'yt_thumb_show_presets'
@@ -213,8 +213,9 @@ export function applyShowPresetToProject(
   preset: ShowPreferences
 ): ThumbnailProject {
   const resized = setSpeakerCount(project, preset.speakerCount)
+  const { transform: _place, visible: _visible, ...headlineStyle } = preset.text
 
-  return {
+  const base: ThumbnailProject = {
     ...resized,
     showPresetName: preset.name,
     updatedAt: new Date().toISOString(),
@@ -249,19 +250,62 @@ export function applyShowPresetToProject(
     }),
     text: {
       ...resized.text,
-      fontFamily: preset.text.fontFamily,
-      fontSize: preset.text.fontSize,
-      fontWeight: preset.text.fontWeight,
-      textAlign: preset.text.textAlign,
-      fillColor: preset.text.fillColor,
-      strokeColor: preset.text.strokeColor ?? resized.text.strokeColor,
-      strokeWidth: preset.text.strokeWidth ?? resized.text.strokeWidth,
-      shadowColor: preset.text.shadowColor ?? resized.text.shadowColor,
-      shadowBlur: preset.text.shadowBlur ?? resized.text.shadowBlur,
-      shadowOffsetX: preset.text.shadowOffsetX ?? resized.text.shadowOffsetX,
-      shadowOffsetY: preset.text.shadowOffsetY ?? resized.text.shadowOffsetY,
+      // Every field the show has (a saved show keeps all of the headline's look and its words).
+      // The place stays with the layout, which knows the canvas.
+      ...definedOnly(headlineStyle),
     },
   }
+
+  return applyShowLayers(base, preset)
+}
+
+/** The show's own keys with their values; `undefined` would otherwise wipe the project's. */
+function definedOnly<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>
+}
+
+/**
+ * Logos and extra texts come from the show when it has them (a show saved with none clears the
+ * project's), with new ids and their place scaled if the canvas is another size. A show without
+ * the fields (built-in, or saved before layers were kept) leaves the project's alone.
+ */
+function applyShowLayers(project: ThumbnailProject, preset: ShowPreferences): ThumbnailProject {
+  const rx = project.canvas.width / (preset.canvas?.width ?? project.canvas.width)
+  const ry = project.canvas.height / (preset.canvas?.height ?? project.canvas.height)
+  const size = Math.min(rx, ry)
+  let next = project
+
+  if (preset.textLayers) {
+    const old = new Set((next.textLayers ?? []).map((t) => t.id))
+    const copies = preset.textLayers.map((t) => ({
+      ...t,
+      id: newTextLayerId(),
+      transform: { ...t.transform, x: t.transform.x * rx, y: t.transform.y * ry },
+    }))
+    next = {
+      ...next,
+      textLayers: copies,
+      layerOrder: [...next.layerOrder.filter((id) => !old.has(id)), ...copies.map((c) => c.id)],
+    }
+  }
+
+  if (preset.bugs) {
+    const old = new Set((next.bugs ?? []).map((b) => b.id))
+    const copies = preset.bugs.map((b) => ({
+      ...b,
+      id: newBugId(),
+      x: b.x * rx,
+      y: b.y * ry,
+      width: b.width * size,
+      height: b.height * size,
+    }))
+    next = {
+      ...next,
+      bugs: copies,
+      layerOrder: [...next.layerOrder.filter((id) => !old.has(id)), ...copies.map((c) => c.id)],
+    }
+  }
+  return next
 }
 
 export function createShowPresetFromProject(
@@ -282,20 +326,11 @@ export function createShowPresetFromProject(
       imageDarken: project.background.imageDarken,
       vignette: project.background.vignette,
     },
-    text: {
-      fontFamily: project.text.fontFamily,
-      fontSize: project.text.fontSize,
-      fontWeight: project.text.fontWeight,
-      fontStyle: project.text.fontStyle,
-      textAlign: project.text.textAlign,
-      fillColor: project.text.fillColor,
-      strokeColor: project.text.strokeColor,
-      strokeWidth: project.text.strokeWidth,
-      shadowColor: project.text.shadowColor,
-      shadowBlur: project.text.shadowBlur,
-      shadowOffsetX: project.text.shadowOffsetX,
-      shadowOffsetY: project.text.shadowOffsetY,
-    },
+    // The whole headline: look, words and place (an unlisted field would be lost on save).
+    text: { ...project.text },
+    canvas: { width: project.canvas.width, height: project.canvas.height },
+    textLayers: (project.textLayers ?? []).map((t) => ({ ...t, transform: { ...t.transform } })),
+    bugs: (project.bugs ?? []).map((b) => ({ ...b })),
     speakerTransforms: project.speakers.map((s) => ({
       x: s.transform.x,
       y: s.transform.y,
