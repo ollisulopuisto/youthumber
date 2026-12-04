@@ -77,8 +77,8 @@ describe('buildNativeMenuSpec', () => {
       ['edit.paste', '⌘V'],
       ['edit.select_all', '⌘A'],
       ['duplicate', '⌘D'],
-      ['delete', 'Delete'],
-      ['deselect', 'Escape'],
+      ['delete', '⌦'],
+      ['deselect', 'Esc'],
     ])
 
     expect(itemsOf(menus[2]).map((i) => i.id)).toEqual([

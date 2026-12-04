@@ -222,20 +222,21 @@ const KEY_NAMES: Record<string, { mac: string; other: string; aria: string }> = 
   ArrowDown: { mac: '↓', other: '↓', aria: 'ArrowDown' },
 }
 
-/** The keys of a binding as separate caps, e.g. ['⌘', '⇧', 'Z'] or ['Ctrl', 'Shift', 'Z']. */
+/**
+ * The keys of a binding as separate caps. On a Mac the order is Apple's (⌥ ⇧ ⌘ key, as in
+ * the menu bar): ['⇧', '⌘', 'Z']. Elsewhere it is ['Ctrl', 'Alt', 'Shift', key].
+ */
 export function bindingKeys(binding: KeyBinding, mac = isMacPlatform()): string[] {
   const named = KEY_NAMES[binding.key]
   const key = named ? (mac ? named.mac : named.other) : binding.key.toUpperCase()
   if (binding.key === '?') return [key]
-  return [
-    ...(binding.mod ? [mac ? '⌘' : 'Ctrl'] : []),
-    ...(binding.alt ? [mac ? '⌥' : 'Alt'] : []),
-    ...(binding.shift ? [mac ? '⇧' : 'Shift'] : []),
-    key,
-  ]
+  const mod = binding.mod ? [mac ? '⌘' : 'Ctrl'] : []
+  const alt = binding.alt ? [mac ? '⌥' : 'Alt'] : []
+  const shift = binding.shift ? [mac ? '⇧' : 'Shift'] : []
+  return mac ? [...alt, ...shift, ...mod, key] : [...mod, ...alt, ...shift, key]
 }
 
-/** A binding as one string: '⌘⇧Z' on a Mac, 'Ctrl+Shift+Z' elsewhere. */
+/** A binding as one string: '⇧⌘Z' on a Mac, 'Ctrl+Shift+Z' elsewhere. */
 export function formatBinding(binding: KeyBinding, mac = isMacPlatform()): string {
   return bindingKeys(binding, mac).join(mac ? '' : '+')
 }

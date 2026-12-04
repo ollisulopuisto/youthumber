@@ -132,7 +132,7 @@ describe('isTypingTarget', () => {
 describe('labels', () => {
   it('uses Mac symbols on a Mac and spelled-out keys elsewhere', () => {
     const redo = SHORTCUTS.find((s) => s.id === 'redo')!.bindings[0]
-    expect(formatBinding(redo, true)).toBe('⌘⇧Z')
+    expect(formatBinding(redo, true)).toBe('⇧⌘Z')
     expect(formatBinding(redo, false)).toBe('Ctrl+Shift+Z')
     expect(formatBinding({ key: 'Delete' }, true)).toBe('⌦')
     expect(formatBinding({ shift: true, key: '?' }, false)).toBe('?')
