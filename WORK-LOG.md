@@ -1,5 +1,22 @@
 # Work log
 
+## 2026-12-04: ffmpeg fallback for containers AVFoundation cannot play (#152)
+
+Branch `ffmpeg-fallback-152`. AVFoundation stays first. A file it cannot play
+(no playable video track) is read with a system ffmpeg and ffprobe, one fast-seek
+frame per sampled timestamp (`-ss` before `-i`, one PNG, scaled to 1280 for the
+scan, full size for the picked frame). No transcode, no remux. The suffix lists
+(server, window drop, picker) gain .mkv .webm .avi and similar, not .ts (also
+TypeScript). No ffmpeg: the scan fails with a message that says to install it.
+ffmpeg is looked up on PATH and in the Homebrew and MacPorts directories, since a
+Finder-launched app has a minimal PATH.
+
+Test-first: tests/test_ffmpegframes.py was red on its own assertions against a stub.
+Checked on Linux with a real 120 s 1080p h264 .mkv: 24 frames in 2.3 s.
+Not verified: the macOS path (AVFoundation playability check, PNG to CGImage,
+Vision on ffmpeg frames), real footage timing on a Mac, the Dock icon drop,
+bundling ffmpeg in the DMG.
+
 ## 2026-12-01: Bump to 26.12.1.2
 
 Branch `chore/bump-26.12.1.2`. Align version metadata to 26.12.1.2 and add the

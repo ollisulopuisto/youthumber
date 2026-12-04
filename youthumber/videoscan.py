@@ -32,6 +32,7 @@ from framescore import (
 from PIL import Image, ImageFilter
 
 from .cgimage import cgimage_to_pil as _cgimage_to_pil
+from .ffmpegframes import FfmpegSource, choose_backend, find_tool
 from .segmentation import image_to_data_url
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,9 @@ logger = logging.getLogger(__name__)
 # Tunable defaults. Adjust these to change how frames are sampled and ranked.
 MIN_FACE_HEIGHT_RATIO = 0.08  # ignore faces smaller than this share of the frame height
 THUMBNAIL_MAX_SIDE = 640
+FFMPEG_SCAN_MAX_SIDE = (
+    1280  # ffmpeg frames are scaled down for the scan; Vision does not need more
+)
 
 # Multi-speaker grouping. VNGenerateImageFeaturePrintRequest is a generic image-similarity
 # feature print, not a face-recognition embedding, so there is no reliable absolute
@@ -128,6 +132,70 @@ def grab_cgimage_at_time(generator, seconds: float):
         logger.debug("Could not decode frame at %.1fs: %s", seconds, error)
         return None
     return cg_image
+
+
+def _avfoundation_can_play(asset) -> bool:
+    import AVFoundation
+
+    if not asset.isPlayable():
+        return False
+    return len(asset.tracksWithMediaType_(AVFoundation.AVMediaTypeVideo)) > 0
+
+
+def _png_to_cgimage(png: bytes):
+    import Quartz
+    from Foundation import NSData
+
+    source = Quartz.CGImageSourceCreateWithData(
+        NSData.dataWithBytes_length_(png, len(png)), None
+    )
+    if source is None:
+        return None
+    return Quartz.CGImageSourceCreateImageAtIndex(source, 0, None)
+
+
+class _AvfSource:
+    """Frames from AVFoundation (the first choice)."""
+
+    def __init__(self, asset, generator) -> None:
+        self._asset = asset
+        self._generator = generator
+
+    def duration(self) -> float:
+        return _duration_seconds(self._asset)
+
+    def cgimage_at(self, seconds: float, max_side: int | None = None):
+        return grab_cgimage_at_time(self._generator, seconds)
+
+
+class _FfmpegCgSource:
+    """Frames from ffmpeg, for containers AVFoundation cannot play."""
+
+    def __init__(self, source: FfmpegSource) -> None:
+        self._source = source
+
+    def duration(self) -> float:
+        return self._source.duration()
+
+    def cgimage_at(self, seconds: float, max_side: int | None = None):
+        png = self._source.frame_png(seconds, max_side)
+        return _png_to_cgimage(png) if png else None
+
+
+def _open_source(video_path: str):
+    """AVFoundation if it can play the file, else ffmpeg, else a clear error."""
+    asset, generator = _make_generator(video_path)
+    ffmpeg = find_tool("ffmpeg")
+    ffprobe = find_tool("ffprobe")
+    backend = choose_backend(_avfoundation_can_play(asset), ffmpeg if ffprobe else None)
+    if backend == "avfoundation":
+        return _AvfSource(asset, generator)
+    if backend == "ffmpeg":
+        return _FfmpegCgSource(FfmpegSource(ffmpeg, ffprobe, video_path))
+    raise RuntimeError(
+        "This video format is not supported by macOS. Install ffmpeg "
+        "(brew install ffmpeg) to scan it."
+    )
 
 
 def _landmark_points(region) -> list[tuple[float, float]]:
@@ -476,8 +544,8 @@ def grab_frame_at_time(video_path: str, timestamp_seconds: float) -> str:
     if not HAS_AVFOUNDATION:
         raise RuntimeError("Frame grabbing requires macOS AVFoundation")
 
-    _asset, generator = _make_generator(video_path)
-    cg_image = grab_cgimage_at_time(generator, timestamp_seconds)
+    source = _open_source(video_path)
+    cg_image = source.cgimage_at(timestamp_seconds)
     if cg_image is None:
         raise RuntimeError(f"Could not decode frame at {timestamp_seconds}s")
 
@@ -505,15 +573,16 @@ def scan_video_for_speakers(
     if not HAS_AVFOUNDATION:
         raise RuntimeError("Video scanning requires macOS AVFoundation and Vision")
 
-    asset, generator = _make_generator(video_path)
-    duration = _duration_seconds(asset)
+    source = _open_source(video_path)
+    scan_side = FFMPEG_SCAN_MAX_SIDE if isinstance(source, _FfmpegCgSource) else None
+    duration = source.duration()
     if duration <= 0:
         raise RuntimeError("Could not read video duration")
 
     faces: list[FaceInstance] = []
     t = min(interval_seconds / 2, duration / 2)
     while t < duration:
-        cg_image = grab_cgimage_at_time(generator, t)
+        cg_image = source.cgimage_at(t, scan_side)
         if cg_image is not None:
             width, height = (
                 Quartz.CGImageGetWidth(cg_image),
@@ -558,7 +627,7 @@ def scan_video_for_speakers(
     for face in (f for chosen in selections for f in chosen):
         by_time.setdefault(face.timestamp_seconds, []).append(face)
     for seconds in sorted(by_time):
-        cg = grab_cgimage_at_time(generator, seconds)
+        cg = source.cgimage_at(seconds, scan_side)
         if cg is None:
             continue
         frame = _cgimage_to_pil(cg)

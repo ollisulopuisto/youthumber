@@ -28,6 +28,7 @@ from .actions import (
     list_actions,
 )
 from .appnap import hold as appnap_hold
+from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .matting import BACKEND, MATTER, MODEL, warm_up
 from .paths import get_dist_dir
 from .segmentation import (
@@ -51,7 +52,7 @@ logger = logging.getLogger(__name__)
 
 SCAN_JOB_TTL_SECONDS = 600  # how long an unfetched finished scan is kept
 MAX_ACTIVE_SCAN_JOBS = 3  # maximum concurrent background video scan worker threads
-VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v"}
+VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", *EXTRA_VIDEO_SUFFIXES}
 
 
 def has_traversal_segments(raw_path: str) -> bool:

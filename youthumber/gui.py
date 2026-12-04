@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import diagnostics, native_menu
+from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .paths import get_app_icon_path, get_dist_dir, get_user_data_dir
 
 logger = logging.getLogger(__name__)
@@ -131,7 +132,10 @@ class DesktopApi:
         result = window.create_file_dialog(
             webview.FileDialog.OPEN,
             allow_multiple=False,
-            file_types=("Video Files (*.mp4;*.mov;*.m4v)", "All files (*.*)"),
+            file_types=(
+                "Video Files (*.mp4;*.mov;*.m4v;*.mkv;*.webm;*.avi)",
+                "All files (*.*)",
+            ),
         )
         if not result:
             return None
@@ -164,7 +168,7 @@ class DesktopApi:
             window.evaluate_js(script)
 
 
-VIDEO_DROP_SUFFIXES = (".mp4", ".mov", ".m4v")
+VIDEO_DROP_SUFFIXES = (".mp4", ".mov", ".m4v", *EXTRA_VIDEO_SUFFIXES)
 
 
 def dropped_video_paths(event: dict) -> list[str]:
