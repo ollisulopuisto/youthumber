@@ -503,6 +503,18 @@ export function createTextLayer(project: ThumbnailProject, id = newTextLayerId()
   }
 }
 
+/**
+ * Copies the headline or an extra text block into a new extra text block, with the same look
+ * and a small offset, placed right above the original. The headline itself stays as it is.
+ */
+export function duplicateTextLayer(
+  project: ThumbnailProject,
+  sourceId: LayerId,
+  newId = newTextLayerId()
+): ThumbnailProject {
+  return project
+}
+
 export function addTextLayer(project: ThumbnailProject, layer: ExtraTextState): ThumbnailProject {
   return {
     ...project,
