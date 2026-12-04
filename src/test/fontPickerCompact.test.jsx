@@ -24,10 +24,6 @@ function mount(props = {}) {
 }
 const trigger = () => container.querySelector('button[aria-haspopup="listbox"]')
 const options = () => container.querySelectorAll('button[role="option"]')
-const press = (key) =>
-  act(() => {
-    document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
-  })
 
 describe('compact font picker', () => {
   it('starts closed, showing only the current font', () => {
