@@ -79,6 +79,8 @@ export function createDefaultSpeaker(name: string, id = newSpeakerId()): Speaker
     sourceImageHash: undefined,
     maskUrl: null,
     objectsMaskUrl: null,
+    manualMaskUrl: null,
+    manualMaskEnabled: undefined,
     cutoutUrl: null,
     isProcessing: false,
     processingProgress: 0,
@@ -224,6 +226,8 @@ export function setSpeakerSource(
     cutoutUrl: null,
     maskUrl: null,
     objectsMaskUrl: null,
+    manualMaskUrl: null,
+    manualMaskEnabled: undefined,
     isProcessing: false,
     processingProgress: 0,
     error: null,
@@ -323,6 +327,8 @@ export function clearSpeakerImage(project: ThumbnailProject, speakerId: string):
     sourceImageHash: undefined,
     maskUrl: null,
     objectsMaskUrl: null,
+    manualMaskUrl: null,
+    manualMaskEnabled: undefined,
     cutoutUrl: null,
     isProcessing: false,
     processingProgress: 0,
@@ -690,15 +696,21 @@ export function nudgeLayer(project: ThumbnailProject, layerId: LayerId, dx: numb
   return project
 }
 
+/** Stores the hand-painted layer (null removes it) and switches it on, so painting is always visible. */
 export function setSpeakerManualMask(project: ThumbnailProject, speakerId: string, url: string | null): ThumbnailProject {
-  return project
+  return updateSpeaker(project, speakerId, (s) => ({
+    ...s,
+    manualMaskUrl: url,
+    manualMaskEnabled: true,
+  }))
 }
 
 export function setSpeakerManualMaskEnabled(project: ThumbnailProject, speakerId: string, enabled: boolean): ThumbnailProject {
-  return project
+  return updateSpeaker(project, speakerId, (s) => ({ ...s, manualMaskEnabled: enabled }))
 }
 
 /** The hand-painted layer to apply over the automatic mask, or null when absent or switched off. */
 export function activeManualMaskUrl(speaker: SpeakerState): string | null {
-  return null
+  if (speaker.manualMaskEnabled === false) return null
+  return speaker.manualMaskUrl ?? null
 }

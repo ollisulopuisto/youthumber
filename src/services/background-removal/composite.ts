@@ -3,6 +3,8 @@ export interface CompositeOptions {
   threshold?: number // 0 to 255, if specified clips mask values below threshold to 0
   invert?: boolean // invert mask
   feather?: number // feather radius in pixels (optional)
+  /** Hand-painted corrections laid over the automatic mask (see applyManualEdits). */
+  manualMask?: HTMLImageElement | HTMLCanvasElement | ImageBitmap | null
 }
 
 /**
@@ -91,6 +93,18 @@ export async function compositeSourceWithMask(
   maskCtx.drawImage(maskImage as CanvasImageSource, 0, 0, width, height)
   const maskImageData = maskCtx.getImageData(0, 0, width, height)
 
+  if (options.manualMask) {
+    // Drawn without the blur so hand edits stay as crisp as the brush made them.
+    const editCanvas = document.createElement('canvas')
+    editCanvas.width = width
+    editCanvas.height = height
+    const editCtx = editCanvas.getContext('2d')
+    if (!editCtx) throw new Error('Could not obtain manual mask 2D context')
+    editCtx.drawImage(options.manualMask as CanvasImageSource, 0, 0, width, height)
+    maskImageData.data.set(applyManualEdits(maskImageData.data, editCtx.getImageData(0, 0, width, height).data))
+    editCanvas.width = editCanvas.height = 0
+  }
+
   // Apply mask
   const compositedRgba = applyMaskToImageData(
     sourceImageData.data,
@@ -115,7 +129,8 @@ export async function compositeSourceWithMask(
 export async function compositeFromDataUrls(
   sourceUrl: string,
   maskUrl: string,
-  options: CompositeOptions = {}
+  options: CompositeOptions = {},
+  manualMaskUrl?: string | null
 ): Promise<string> {
   const loadImage = (url: string): Promise<HTMLImageElement> =>
     new Promise((resolve, reject) => {
@@ -126,8 +141,12 @@ export async function compositeFromDataUrls(
       img.src = url
     })
 
-  const [srcImg, maskImg] = await Promise.all([loadImage(sourceUrl), loadImage(maskUrl)])
-  return compositeSourceWithMask(srcImg, maskImg, options)
+  const [srcImg, maskImg, manualImg] = await Promise.all([
+    loadImage(sourceUrl),
+    loadImage(maskUrl),
+    manualMaskUrl ? loadImage(manualMaskUrl) : Promise.resolve(null),
+  ])
+  return compositeSourceWithMask(srcImg, maskImg, { ...options, manualMask: manualImg })
 }
 
 /**
@@ -135,5 +154,13 @@ export async function compositeFromDataUrls(
  * pixel was painted and red is the value painted (255 restore, 0 erase).
  */
 export function applyManualEdits(maskRgba: Uint8ClampedArray, editRgba: Uint8ClampedArray): Uint8ClampedArray {
-  return new Uint8ClampedArray(maskRgba)
+  const out = new Uint8ClampedArray(maskRgba)
+  for (let i = 0; i < out.length; i += 4) {
+    const a = editRgba[i + 3]
+    if (a === 0) continue
+    const v = Math.round(maskRgba[i] * (1 - a / 255) + editRgba[i] * (a / 255))
+    out[i] = out[i + 1] = out[i + 2] = v
+    out[i + 3] = 255
+  }
+  return out
 }
