@@ -129,3 +129,11 @@ export async function compositeFromDataUrls(
   const [srcImg, maskImg] = await Promise.all([loadImage(sourceUrl), loadImage(maskUrl)])
   return compositeSourceWithMask(srcImg, maskImg, options)
 }
+
+/**
+ * Applies hand-painted corrections to an RGBA mask. In the edit layer alpha is how much a
+ * pixel was painted and red is the value painted (255 restore, 0 erase).
+ */
+export function applyManualEdits(maskRgba: Uint8ClampedArray, editRgba: Uint8ClampedArray): Uint8ClampedArray {
+  return new Uint8ClampedArray(maskRgba)
+}

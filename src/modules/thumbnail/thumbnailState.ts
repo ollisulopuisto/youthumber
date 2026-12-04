@@ -689,3 +689,16 @@ export function nudgeLayer(project: ThumbnailProject, layerId: LayerId, dx: numb
   if (sticker) return updateSticker(project, layerId, { x: sticker.x + dx, y: sticker.y + dy })
   return project
 }
+
+export function setSpeakerManualMask(project: ThumbnailProject, speakerId: string, url: string | null): ThumbnailProject {
+  return project
+}
+
+export function setSpeakerManualMaskEnabled(project: ThumbnailProject, speakerId: string, enabled: boolean): ThumbnailProject {
+  return project
+}
+
+/** The hand-painted layer to apply over the automatic mask, or null when absent or switched off. */
+export function activeManualMaskUrl(speaker: SpeakerState): string | null {
+  return null
+}
