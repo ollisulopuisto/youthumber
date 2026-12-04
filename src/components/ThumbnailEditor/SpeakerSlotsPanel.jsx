@@ -54,7 +54,10 @@ const SpeakerCard = memo(function SpeakerCard({
   const position = positionLabels(count)[index]
 
   return (
-    <div className="flex-1 min-w-[240px] bg-gray-900 border border-gray-800 rounded-xl p-3 flex flex-col gap-2.5 shadow-lg">
+    <div
+      data-speaker-id={speaker.id}
+      className="flex-1 min-w-[240px] bg-gray-900 border border-gray-800 rounded-xl p-3 flex flex-col gap-2.5 shadow-lg transition-shadow data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-accent-400 data-[drop-target=true]:border-accent-500"
+    >
       {/* Header: position, editable name, move left/right, clear */}
       <div className="flex items-center justify-between gap-2 border-b border-gray-800 pb-1.5">
         <div className="flex items-center gap-1.5 min-w-0">

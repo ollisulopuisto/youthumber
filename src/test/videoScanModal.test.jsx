@@ -167,16 +167,17 @@ describe('VideoScanModal assign buttons', () => {
     const frame = [...container.querySelectorAll('button')].find((b) => b.title === 'Click to view large')
     act(() => frame.click())
   }
-  const speakers = createDefaultProject('Test').speakers
+  const project = createDefaultProject('Test')
+  const speakers = project.speakers
 
   it('offers only the card the video was dropped on', () => {
-    renderModal({ targetSpeakerId: speakers[0].id, scan: { path: '/v/a.mp4', people } })
+    renderModal({ project, targetSpeakerId: speakers[0].id, scan: { path: '/v/a.mp4', people } })
     openLarge()
     expect(assignLabels()).toHaveLength(1)
   })
 
   it('can still show the other positions on request', () => {
-    renderModal({ targetSpeakerId: speakers[0].id, scan: { path: '/v/a.mp4', people } })
+    renderModal({ project, targetSpeakerId: speakers[0].id, scan: { path: '/v/a.mp4', people } })
     openLarge()
     const more = [...container.querySelectorAll('button')].find((b) => /other positions/i.test(b.textContent))
     expect(more).toBeDefined()
@@ -185,7 +186,7 @@ describe('VideoScanModal assign buttons', () => {
   })
 
   it('offers every position when the scan has no particular card', () => {
-    renderModal({ targetSpeakerId: null, scan: { path: '/v/a.mp4', people } })
+    renderModal({ project, targetSpeakerId: null, scan: { path: '/v/a.mp4', people } })
     openLarge()
     expect(assignLabels()).toHaveLength(speakers.length)
     expect([...container.querySelectorAll('button')].some((b) => /other positions/i.test(b.textContent))).toBe(false)

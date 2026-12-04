@@ -26,6 +26,7 @@ import { installNativeMenusWhenReady } from './services/nativeMenu'
 import { isDesktopVideoScanAvailable } from './services/videoScan'
 import CommandPalette from './components/ThumbnailEditor/CommandPalette'
 import ExportPromptModal from './components/ThumbnailEditor/ExportPromptModal'
+import { createDropTargetMemory, speakerIdAt } from './modules/video/dropTarget'
 import VideoDropFeedback from './components/ThumbnailEditor/VideoDropFeedback'
 import SelectionActionBar from './components/ThumbnailEditor/SelectionActionBar'
 import ContextMenu from './components/ThumbnailEditor/ContextMenu'
@@ -62,6 +63,7 @@ import {
   nudgeLayer,
   newTextLayerId,
   isTextLayer,
+  speakerLabel,
   isExtraTextLayer,
   isBugLayer,
   createBug,
@@ -705,17 +707,23 @@ function Editor({ initialProject }) {
 
   // A video dropped anywhere on the desktop window opens the scan on the file
   // in place; gui.py forwards the real path, nothing is copied or uploaded.
+  // The page sees where the file landed, the shell reports its path a moment later: a drop on
+  // a speaker card scans for that card, so the end of the scan needs no left-or-right choice.
+  const dropTarget = useRef(createDropTargetMemory())
   useEffect(() => {
     window.__youthumberVideoDropped = (path) =>
-      setVideoScan({ targetSpeakerId: null, initialPath: path })
+      setVideoScan({ targetSpeakerId: dropTarget.current.take(), initialPath: path })
     // Without this a dropped file would navigate the page away (browser/dev).
     const swallow = (e) => e.preventDefault()
+    const noteDrop = (e) => dropTarget.current.remember(speakerIdAt(e.clientX, e.clientY))
     window.addEventListener('dragover', swallow)
     window.addEventListener('drop', swallow)
+    window.addEventListener('drop', noteDrop)
     return () => {
       delete window.__youthumberVideoDropped
       window.removeEventListener('dragover', swallow)
       window.removeEventListener('drop', swallow)
+      window.removeEventListener('drop', noteDrop)
     }
   }, [])
 
@@ -990,7 +998,7 @@ function Editor({ initialProject }) {
 
       {showShortcuts && <ShortcutsModal onClose={closeShortcuts} />}
 
-      <VideoDropFeedback opened={videoScan} />
+      <VideoDropFeedback opened={videoScan} describeSpeaker={(id) => speakerLabel(project, id)} />
       {videoScan !== undefined && (
         <VideoScanModal
           key={`${videoScan.targetSpeakerId ?? 'all'}:${videoScan.initialPath ?? ''}`}
