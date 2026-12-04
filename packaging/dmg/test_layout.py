@@ -113,6 +113,71 @@ class Contract(unittest.TestCase):
     def test_background_picture_symlink_rejected(self):
         self._simulate(picture_link=True)
 
+    def _detach_case(self, failures, still_mounted):
+        """Run restyle where the first `failures` detach calls fail (None: all of them)."""
+        with tempfile.TemporaryDirectory() as td:
+            image = Path(td) / "test image.dmg"
+            image.write_bytes(b"original signed image")
+            background = HERE / next(HERE.glob("welcome*.png")).name
+            detaches = []
+
+            def fake_run(*args):
+                if args[:2] == ("hdiutil", "convert"):
+                    Path(args[-1]).write_bytes(b"new image")
+                elif args[:2] == ("hdiutil", "attach"):
+                    mount = Path(args[args.index("-mountpoint") + 1])
+                    (mount / "Test App.app").mkdir()
+                    return plistlib.dumps(
+                        {"system-entities": [{"mount-point": str(mount)}]}
+                    )
+                elif args[0] == "osascript":
+                    (Path(args[2]) / ".DS_Store").write_bytes(b"layout")
+                elif args[:2] == ("hdiutil", "detach"):
+                    detaches.append(args)
+                    if failures is None or len(detaches) <= failures:
+                        raise subprocess.CalledProcessError(
+                            1,
+                            args,
+                            b"hdiutil: detach failed - No such file or directory",
+                        )
+                return b"ok"
+
+            with (
+                mock.patch.object(layout.sys, "platform", "darwin"),
+                mock.patch.object(layout, "run", fake_run),
+                mock.patch.object(layout.os.path, "ismount", lambda _p: still_mounted),
+                mock.patch("time.sleep"),
+                mock.patch.dict(os.environ, {"DMG_WELCOME_CAPTURE_LOG": "0"}),
+            ):
+                try:
+                    layout.restyle(image, "Test App.app", background)
+                    error = None
+                except subprocess.CalledProcessError as exc:
+                    error = exc
+            return error, image.read_bytes(), len(detaches)
+
+    def test_transient_detach_failure_is_retried(self):
+        # CI saw "hdiutil: detach failed - No such file or directory" once on a run
+        # whose identical tag build passed: the same volume detaches a moment later.
+        error, final, detaches = self._detach_case(failures=1, still_mounted=True)
+        self.assertIsNone(error)
+        self.assertEqual(final, b"new image")
+        self.assertEqual(detaches, 2)
+
+    def test_detach_of_an_already_gone_volume_is_not_a_failure(self):
+        error, final, detaches = self._detach_case(failures=None, still_mounted=False)
+        self.assertIsNone(error)
+        self.assertEqual(final, b"new image")
+        self.assertEqual(detaches, 1)
+
+    def test_a_volume_that_never_detaches_still_fails_and_keeps_the_original(self):
+        error, final, detaches = self._detach_case(failures=None, still_mounted=True)
+        self.assertIsNotNone(error)
+        self.assertEqual(final, b"original signed image")
+        self.assertGreaterEqual(
+            detaches, 5, "a busy volume is retried several times before giving up"
+        )
+
     def test_optional_capture_failure_is_after_commit(self):
         source = (HERE / "restyle.py").read_text()
         self.assertLess(
