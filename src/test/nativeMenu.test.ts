@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import { SHORTCUTS, formatBinding } from '../modules/shortcuts/shortcuts'
 import { buildNativeMenuSpec, installNativeMenus, installNativeMenusWhenReady } from '../services/nativeMenu'
 
 interface SpecItem {
@@ -22,6 +23,20 @@ afterEach(() => {
 })
 
 describe('buildNativeMenuSpec', () => {
+  it('shows each shortcut exactly as its tooltip does, so the two cannot drift', () => {
+    const byId = new Map(SHORTCUTS.map((s) => [s.id as string, s]))
+    const checked: string[] = []
+    for (const menu of spec()) {
+      for (const item of itemsOf(menu)) {
+        const shortcut = item.id ? byId.get(item.id) : undefined
+        if (!shortcut) continue
+        expect(item.keys, `menu hint for ${item.id}`).toBe(formatBinding(shortcut.bindings[0], true))
+        checked.push(item.id!)
+      }
+    }
+    expect(checked).toEqual(expect.arrayContaining(['undo', 'redo', 'delete', 'deselect', 'palette']))
+  })
+
   it('mirrors the shortcut registry: File, Edit, Object, Arrange, View, Window, Help', () => {
     const menus = spec()
     expect(menus.map((m) => m.label)).toEqual([
