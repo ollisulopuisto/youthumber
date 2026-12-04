@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.4.2] - 2026-12-04
+
+- Edit a cutout by hand: Mask Refinement has a new "Edit mask by hand…" button. Erase takes parts away (a microphone the automatic mask kept) and Restore brings them back, with brush size and Undo/Redo, over the original photo. The edits are a separate layer, so running background removal again keeps them, and "Use hand edits" switches them off and on.
+
 ## [26.12.4.1] - 2026-12-04
 
 - A calmer, more consistent look: one blue accent instead of five competing colors, softer corners, clearer secondary text, and no emoji icons. Export is the single filled action, and dialogs blur the page behind them.

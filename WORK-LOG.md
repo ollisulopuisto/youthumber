@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-04: version 26.12.4.2 (hand-painted mask layer)
+
+Bump for a fresh signed Mac build with #161 (hdiutil detach retry), #162 (nightly macOS
+tests) and #163 (hand-painted mask layer). Tag `v26.12.4.2` is created by hand; the
+proxy blocks tag creation from the session.
+
 ## 2026-12-04: ffmpeg fallback for containers AVFoundation cannot play (#152)
 
 Branch `ffmpeg-fallback-152`. AVFoundation stays first. A file it cannot play
