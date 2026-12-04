@@ -32,3 +32,21 @@ def test_macos_tests_run_in_the_dmg_build_not_on_every_push() -> None:
     text = WORKFLOW.read_text()
     assert "runs-on: macos" not in text
     assert "backend-macos" not in text
+
+
+NIGHTLY = (
+    Path(__file__).resolve().parents[1] / ".github" / "workflows" / "macos-nightly.yml"
+)
+
+
+def test_macos_suite_runs_nightly_and_on_demand_but_never_on_prs_or_pushes() -> None:
+    # Backend-only changes get no macOS tests until a DMG build, so a scheduled run
+    # covers the gap without adding a macOS job to every push or pull request.
+    text = NIGHTLY.read_text()
+    assert "schedule:" in text and "cron:" in text
+    assert "workflow_dispatch:" in text
+    assert "pull_request" not in text
+    assert "\n  push:" not in text
+    assert "runs-on: macos" in text
+    assert 'YOUTHUMBER_REQUIRE_MACOS: "1"' in text
+    assert "uv run pytest" in text
