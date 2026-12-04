@@ -124,3 +124,16 @@ describe('VideoDropFeedback', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
+
+describe('video suffixes', () => {
+  it('match the desktop shell, which decides what a drop may open', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const { VIDEO_SUFFIXES } = await import('../services/videoDrop')
+    const ffmpeg = readFileSync(resolve(import.meta.dirname, '../../youthumber/ffmpegframes.py'), 'utf8')
+    const gui = readFileSync(resolve(import.meta.dirname, '../../youthumber/gui.py'), 'utf8')
+    const extra = [...ffmpeg.slice(ffmpeg.indexOf('EXTRA_VIDEO_SUFFIXES')).split(')')[0].matchAll(/"(\.[a-z0-9]+)"/g)].map((m) => m[1])
+    const base = [...gui.match(/VIDEO_DROP_SUFFIXES = \(([^)]*)\)/)[1].matchAll(/"(\.[a-z0-9]+)"/g)].map((m) => m[1])
+    expect([...VIDEO_SUFFIXES].sort()).toEqual([...new Set([...base, ...extra])].sort())
+  })
+})
