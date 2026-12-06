@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.6.1] - 2026-12-06
+
+- Security: filelock 4.3.3 and minimatch 11.0.10 (Dependabot alerts #142-#149, #171). No other changes.
+
 ## [26.12.4.3] - 2026-12-05
 
 - Drop a video on the window and you see it at once: a drop target while dragging, "Opening…" on drop, and the scan starts right away. Drop it on a speaker card and the frames you pick go to that position, without a left-or-right question.
