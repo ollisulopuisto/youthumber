@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-07: version 26.12.7.1
+
+Bump for a fresh signed Mac build with #176 (plain UI copy, guarded by `src/test/uiSmells.test.ts`)
+and the Dependabot updates #173 to #175. The tag `v26.12.7.1` is created by hand; the proxy blocks
+tag creation from the session.
+
 ## 2026-12-05: version 26.12.4.3
 
 Bump for a fresh signed Mac build with #165 to #169 (drop feedback and auto-scan, drop on a

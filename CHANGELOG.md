@@ -2,6 +2,11 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.7.1] - 2026-12-07
+
+- Plainer wording and styling: no decorative emoji on buttons and headings, no model name in the sharp-edges note, solid instead of gradient buttons, and the Core ML dot no longer pulses.
+- Updated dependencies (Python and JavaScript packages, GitHub Actions).
+
 ## [26.12.6.1] - 2026-12-06
 
 - Security: filelock 4.3.3 and minimatch 11.0.10 (Dependabot alerts #142-#149, #171). No other changes.
