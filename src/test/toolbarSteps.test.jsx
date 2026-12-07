@@ -58,14 +58,14 @@ it('starts on Setup with its controls and none of the other steps', () => {
   expect(tab('setup').getAttribute('aria-selected')).toBe('true')
   expect(has('[aria-label="Number of speakers"]')).toBe(true)
   expect(has('select[aria-label="Layout"]')).toBe(true)
-  expect(byText('🎬 Import video')).toBeUndefined()
+  expect(byText('Import video')).toBeUndefined()
   expect(has('select[title="Export resolution"]')).toBe(false)
 })
 
 it('shows each step\'s own controls when its tab is chosen', () => {
   const props = mount()
   act(() => tab('faces').click())
-  act(() => byText('🎬 Import video').click())
+  act(() => byText('Import video').click())
   expect(props.onImportVideo).toHaveBeenCalled()
   expect(has('select[aria-label="Layout"]')).toBe(false)
 

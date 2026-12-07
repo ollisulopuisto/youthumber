@@ -20,7 +20,7 @@ afterEach(() => {
 
 async function setup() {
   const opener = document.createElement('button')
-  opener.textContent = '🎬 Video'
+  opener.textContent = 'Video'
   document.body.appendChild(opener)
   opener.focus()
 

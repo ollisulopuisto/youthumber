@@ -126,7 +126,7 @@ const SpeakerCard = memo(function SpeakerCard({
               onClick={() => onOpenVideoScan(speaker.id)}
               className="text-xs py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700 transition-colors"
             >
-              🎬 Pick a frame from a video
+              Pick a frame from a video
             </button>
           )}
         </div>
@@ -167,7 +167,7 @@ const SpeakerCard = memo(function SpeakerCard({
               </div>
               <div className="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-accent-500 to-red-500 h-full transition-all duration-200"
+                  className="bg-accent-500 h-full transition-all duration-200"
                   style={{ width: `${speaker.processingProgress}%` }}
                 />
               </div>
@@ -179,10 +179,10 @@ const SpeakerCard = memo(function SpeakerCard({
                 className={`flex-1 py-1.5 rounded text-xs font-bold transition-all shadow-xs ${
                   hasCutout
                     ? 'bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700'
-                    : 'bg-gradient-to-r from-accent-600 to-indigo-600 hover:from-accent-500 hover:to-indigo-500 text-white'
+                    : 'bg-accent-600 hover:bg-accent-500 text-white'
                 }`}
               >
-                ✨ {hasCutout ? 'Re-run Remover' : 'Remove Background'}
+                {hasCutout ? 'Re-run Remover' : 'Remove Background'}
               </button>
               {hasCutout && (
                 <button
@@ -190,7 +190,7 @@ const SpeakerCard = memo(function SpeakerCard({
                   className="px-2 py-1.5 rounded text-xs bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700"
                   title="Fit this person into their slot"
                 >
-                  🎯 Auto-Frame
+                  Auto-Frame
                 </button>
               )}
               <button
@@ -206,7 +206,7 @@ const SpeakerCard = memo(function SpeakerCard({
                   className="px-2 py-1.5 rounded text-xs bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700"
                   title="Pick a different frame from a video"
                 >
-                  🎬 Video
+                  Video
                 </button>
               )}
             </div>
@@ -250,7 +250,7 @@ function SpeakerSlotsPanel({
             className="text-xs px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700 transition-colors"
             title="Scan one video and pick frames for every speaker"
           >
-            🎬 Pick speaker frames from a video
+            Pick speaker frames from a video
           </button>
         )}
       </div>

@@ -39,7 +39,7 @@ function MattingModelBanner() {
   }
 
   if (model.status === 'ready') {
-    return <span className="text-[12px] text-emerald-400">✓ Sharp edges (BiRefNet) on</span>
+    return <span className="text-[12px] text-emerald-400">✓ Sharp edges on</span>
   }
 
   if (downloading) {
@@ -67,9 +67,9 @@ function MattingModelBanner() {
       <button
         onClick={download}
         className="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700 transition-colors"
-        title="BiRefNet: Pixelcut-quality edges on hands and hair. One-time download."
+        title="Cleaner edges on hands and hair. One-time download."
       >
-        ✨ Get sharper cutout edges ({model.sizeMb} MB download)
+        Get sharper cutout edges ({model.sizeMb} MB download)
       </button>
       {(model.status === 'error' || error) && (
         <span className="text-red-400">{error || model.error}</span>

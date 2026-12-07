@@ -131,7 +131,7 @@ function TexturePicker({ initialColors, onPick }) {
           className="text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
           title="New random variation of every texture"
         >
-          🎲 Shuffle
+          Shuffle
         </button>
       </div>
       <div className="grid grid-cols-4 gap-1.5">
