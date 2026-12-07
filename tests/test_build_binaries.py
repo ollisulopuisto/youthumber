@@ -31,3 +31,12 @@ def test_webview_import_package_is_collected() -> None:
     collected = _collect_all_args(module.pyinstaller_command())
     assert "webview" in collected
     assert "pywebview" not in collected
+
+
+def test_transformers_runtime_dependency_kernels_is_collected() -> None:
+    """transformers 5 loads ``kernels`` data files at import time; without them the
+    frozen app's self-test fails with "Cannot load dependency data, is `kernels`
+    correctly installed?" (seen after the all-uv dependency bump)."""
+    module = _load_module()
+    collected = _collect_all_args(module.pyinstaller_command())
+    assert "kernels" in collected
