@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-07: version 26.12.7.2
+
+The 26.12.7.1 main build failed the app self-test: the all-uv bump (#175) added `kernels`, which
+transformers 5 needs, and the frozen app lacked its data files. #178 adds `kernels` to the
+PyInstaller collect-all list. This bump is the release after that fix; `v26.12.7.1` was tagged on
+the broken commit and has no release. Tag `v26.12.7.2` is created by hand.
+
 ## 2026-12-07: version 26.12.7.1
 
 Bump for a fresh signed Mac build with #176 (plain UI copy, guarded by `src/test/uiSmells.test.ts`)

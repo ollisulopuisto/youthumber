@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.7.2] - 2026-12-07
+
+- Fix: the packaged Mac app failed its own start-up check after the dependency update (missing `kernels` data). Same content as 26.12.7.1, which was never released.
+
 ## [26.12.7.1] - 2026-12-07
 
 - Plainer wording and styling: no decorative emoji on buttons and headings, no model name in the sharp-edges note, solid instead of gradient buttons, and the Core ML dot no longer pulses.
