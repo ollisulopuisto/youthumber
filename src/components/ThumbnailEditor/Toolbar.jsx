@@ -250,7 +250,7 @@ function Toolbar({
                   </option>
                   {showPresets.map((s) => (
                     <option key={s.id} value={s.id}>
-                      📺 {s.name} ({s.speakerCount}P)
+                      {s.name} ({s.speakerCount}P)
                     </option>
                   ))}
                 </select>
@@ -346,7 +346,7 @@ function Toolbar({
                     className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-600/40 text-emerald-400 text-[12px] font-medium shadow-xs"
                     title="Apple Neural Engine / Metal acceleration active on local port"
                   >
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
                     <span>Core ML Online</span>
                   </div>
                 ) : coreMLStatus === 'offline' ? (
@@ -373,7 +373,7 @@ function Toolbar({
               className={buttonClass + ' text-accent-300'}
               title="Scan a video and pick frames for the speakers"
             >
-              🎬 Import video
+              Import video
             </button>
           </div>
         )}

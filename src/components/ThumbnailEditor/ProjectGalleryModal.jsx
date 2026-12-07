@@ -99,7 +99,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
       >
         <div className="flex items-center justify-between border-b border-gray-800 pb-3">
           <h2 className="text-base font-bold text-gray-100 flex items-center gap-2">
-            <span>📁</span>
+            
             <span>Saved Projects</span>
           </h2>
           <div className="flex items-center gap-2">

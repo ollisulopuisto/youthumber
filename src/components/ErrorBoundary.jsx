@@ -27,7 +27,6 @@ class ErrorBoundary extends Component {
       return (
         <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center p-8">
           <div className="max-w-md w-full bg-[#2a2a2a] rounded-lg p-6 text-center">
-            <div className="text-5xl mb-4">😵</div>
             <h1 className="text-xl font-bold text-white mb-2">
               Something went wrong
             </h1>

@@ -108,7 +108,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
       >
         <div className="flex items-center justify-between border-b border-gray-800 pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xl">📺</span>
+            
             <div>
               <h2 className="text-base font-bold text-gray-100">Per-Show Saved Preferences</h2>
               <p className="text-[12px] text-gray-400">
@@ -133,9 +133,9 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
         {!showSaveDialog ? (
           <button
             onClick={() => setShowSaveDialog(true)}
-            className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-accent-600 to-red-600 hover:from-accent-500 hover:to-red-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+            className="w-full py-2 px-3 rounded-xl bg-accent-600 hover:bg-accent-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
           >
-            <span>💾 Save Current Style as New Show Preset</span>
+            <span>Save current style as new show preset</span>
           </button>
         ) : (
           <form

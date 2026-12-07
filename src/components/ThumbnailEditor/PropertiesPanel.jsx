@@ -139,7 +139,6 @@ function PropertiesPanel({
   if (!selectedLayer) {
     return (
       <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex flex-col items-center justify-center text-center text-gray-500 text-xs h-full shadow-lg">
-        <span className="text-2xl mb-1.5 opacity-60">🎯</span>
         <p className="font-medium text-gray-400">No object selected</p>
         <p className="text-[12px] mt-1 text-gray-500">
           Click an element on the canvas or in the Layers list to adjust its properties.

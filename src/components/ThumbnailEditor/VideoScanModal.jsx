@@ -202,7 +202,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-gray-200">🎬 Pick speaker frames from a video</h2>
+          <h2 className="text-sm font-bold text-gray-200">Pick speaker frames from a video</h2>
           <div className="flex items-center gap-3">
             {phase === 'results' && (
               <button
