@@ -27,6 +27,7 @@ MODEL_PACKAGES = [
     "einops",
     "transformers",
     "safetensors",
+    "kernels",
 ]
 # Drawn by scripts/make_icon.py. PyInstaller converts the PNG for Windows/Linux.
 APP_ICON = (

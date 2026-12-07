@@ -9,6 +9,7 @@ every bridge feature (video picker, native save) is dead in the packaged build.
 """
 
 import importlib.util
+import sys
 from pathlib import Path
 
 
@@ -33,10 +34,11 @@ def test_webview_import_package_is_collected() -> None:
     assert "pywebview" not in collected
 
 
-def test_transformers_runtime_dependency_kernels_is_collected() -> None:
+def test_transformers_runtime_dependency_kernels_is_collected(monkeypatch) -> None:
     """transformers 5 loads ``kernels`` data files at import time; without them the
     frozen app's self-test fails with "Cannot load dependency data, is `kernels`
     correctly installed?" (seen after the all-uv dependency bump)."""
+    monkeypatch.setattr(sys, "platform", "darwin")  # the model packages are macOS-only
     module = _load_module()
     collected = _collect_all_args(module.pyinstaller_command())
     assert "kernels" in collected
