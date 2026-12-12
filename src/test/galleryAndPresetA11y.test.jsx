@@ -58,7 +58,7 @@ describe('Modal delete button accessibility', () => {
       root.render(h(ProjectGalleryModal, { currentProjectId: null, onLoadProject: vi.fn(), onClose: vi.fn() }))
     })
 
-    const deleteBtn = container.querySelector('button[title="Delete Project"]')
+    const deleteBtn = container.querySelector('button[title="Delete project"]')
     expect(deleteBtn).toBeTruthy()
     expect(deleteBtn.getAttribute('aria-label')).toBe('Delete My Podcast Thumbnail')
     expect(deleteBtn.className).toContain('focus-visible:outline')
@@ -72,7 +72,7 @@ describe('Modal delete button accessibility', () => {
       root.render(h(ShowPresetModal, { currentProject: {}, onApplyShow: vi.fn(), onClose: vi.fn() }))
     })
 
-    const deleteBtn = container.querySelector('button[title="Delete Show Preset"]')
+    const deleteBtn = container.querySelector('button[title="Delete show preset"]')
     expect(deleteBtn).toBeTruthy()
     expect(deleteBtn.getAttribute('aria-label')).toBe('Delete Custom Show Style')
     expect(deleteBtn.className).toContain('focus-visible:outline')

@@ -182,7 +182,7 @@ const SpeakerCard = memo(function SpeakerCard({
                     : 'bg-accent-600 hover:bg-accent-500 text-white'
                 }`}
               >
-                {hasCutout ? 'Re-run Remover' : 'Remove Background'}
+                {hasCutout ? 'Re-run remover' : 'Remove background'}
               </button>
               {hasCutout && (
                 <button
@@ -190,7 +190,7 @@ const SpeakerCard = memo(function SpeakerCard({
                   className="px-2 py-1.5 rounded text-xs bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700"
                   title="Fit this person into their slot"
                 >
-                  Auto-Frame
+                  Auto-frame
                 </button>
               )}
               <button

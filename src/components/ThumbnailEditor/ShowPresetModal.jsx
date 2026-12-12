@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import Icon from '../Icon'
 import {
   loadShowPresetsPersistent,
   saveShowPresetPersistent,
@@ -227,10 +228,10 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                   <button
                     onClick={(e) => handleDelete(e, item.id)}
                     className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
-                    title="Delete Show Preset"
+                    title="Delete show preset"
                     aria-label={`Delete ${item.name}`}
                   >
-                    🗑
+                    <Icon name="trash" />
                   </button>
                 )}
               </div>

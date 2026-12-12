@@ -1,4 +1,5 @@
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
+import Icon from '../Icon'
 import { withDecorLayer } from '../../modules/thumbnail/decor'
 import { COMMANDS } from '../../modules/commands/commands'
 import { useRef } from 'react'
@@ -159,7 +160,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                     className="w-6 h-6 rounded flex items-center justify-center text-xs text-red-400 hover:bg-red-950 hover:text-red-300 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
                     title="Delete layer (Delete)"
                   >
-                    🗑
+                    <Icon name="trash" />
                   </button>
                 )}
 
@@ -173,7 +174,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                     }`}
                     title={visible ? 'Hide layer' : 'Show layer'}
                   >
-                    {visible ? '👁' : '🚫'}
+                    <Icon name={visible ? 'eye' : 'eye-off'} />
                   </button>
                 )}
 

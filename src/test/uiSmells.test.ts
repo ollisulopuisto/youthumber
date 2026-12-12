@@ -28,4 +28,12 @@ describe('UI smells', () => {
   it('has no gradient buttons or progress bars', () => {
     expect(offenders(/bg-gradient-to-/)).toEqual([])
   })
+  // Selkeä: icon-only controls use its SVG icons (currentColor), never emoji.
+  it('has no emoji icons for delete or visibility', () => {
+    expect(offenders(/[🗑👁🚫]/u)).toEqual([])
+  })
+  // Selkeä: sentence case for every label.
+  it('writes button labels in sentence case', () => {
+    expect(offenders(/Remove Background|Re-run Remover|Auto-Frame|Delete Project|Delete Show Preset/)).toEqual([])
+  })
 })
