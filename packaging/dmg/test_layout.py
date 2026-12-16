@@ -178,6 +178,71 @@ class Contract(unittest.TestCase):
             detaches, 5, "a busy volume is retried several times before giving up"
         )
 
+    def _convert_case(self, failures):
+        """Run restyle where the first `failures` final `hdiutil convert` calls fail."""
+        with tempfile.TemporaryDirectory() as td:
+            image = Path(td) / "test image.dmg"
+            image.write_bytes(b"original signed image")
+            background = HERE / next(HERE.glob("welcome*.png")).name
+            final_converts = []
+
+            def fake_run(*args):
+                if args[:2] == ("hdiutil", "convert"):
+                    if "UDZO" in args:
+                        final_converts.append(args)
+                        out = Path(args[-1])
+                        # hdiutil refuses to overwrite an existing output file.
+                        if out.exists():
+                            raise subprocess.CalledProcessError(
+                                1, args, b"hdiutil: convert failed - File exists"
+                            )
+                        if failures is None or len(final_converts) <= failures:
+                            # A failed attempt can leave a partial output behind.
+                            out.write_bytes(b"partial")
+                            raise subprocess.CalledProcessError(
+                                1,
+                                args,
+                                b"hdiutil: convert failed - Resource temporarily unavailable",
+                            )
+                    Path(args[-1]).write_bytes(b"new image")
+                elif args[:2] == ("hdiutil", "attach"):
+                    mount = Path(args[args.index("-mountpoint") + 1])
+                    (mount / "Test App.app").mkdir()
+                    return plistlib.dumps(
+                        {"system-entities": [{"mount-point": str(mount)}]}
+                    )
+                elif args[0] == "osascript":
+                    (Path(args[2]) / ".DS_Store").write_bytes(b"layout")
+                return b"ok"
+
+            with (
+                mock.patch.object(layout.sys, "platform", "darwin"),
+                mock.patch.object(layout, "run", fake_run),
+                mock.patch.object(layout.os.path, "ismount", lambda _p: False),
+                mock.patch("time.sleep"),
+                mock.patch.dict(os.environ, {"DMG_WELCOME_CAPTURE_LOG": "0"}),
+            ):
+                try:
+                    layout.restyle(image, "Test App.app", background)
+                    error = None
+                except subprocess.CalledProcessError as exc:
+                    error = exc
+            return error, image.read_bytes(), len(final_converts)
+
+    def test_transient_convert_failure_is_retried(self):
+        # CI: "hdiutil: convert failed - Resource temporarily unavailable" right after the
+        # volume was detached (twice in three days on main; the tag builds passed).
+        error, final, converts = self._convert_case(failures=2)
+        self.assertIsNone(error)
+        self.assertEqual(final, b"new image")
+        self.assertEqual(converts, 3)
+
+    def test_a_convert_that_never_works_still_fails_and_keeps_the_original(self):
+        error, final, converts = self._convert_case(failures=None)
+        self.assertIsNotNone(error)
+        self.assertEqual(final, b"original signed image")
+        self.assertGreaterEqual(converts, 5)
+
     def test_optional_capture_failure_is_after_commit(self):
         source = (HERE / "restyle.py").read_text()
         self.assertLess(
