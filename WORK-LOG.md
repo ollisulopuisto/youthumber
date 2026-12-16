@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-16: version 26.12.16.1
+
+Bump for a fresh signed Mac build with #182 (faster person-mask cleanup), the Dependabot updates
+#183 to #186 and #187 (retry a transient `hdiutil convert` failure; main builds on c6c0310 and
+aab761b had failed in Create DMG, the main build after #187 passed). Tag `v26.12.16.1` is
+created by hand; the proxy blocks tag creation from the session.
+
 ## 2026-12-07: version 26.12.7.2
 
 The 26.12.7.1 main build failed the app self-test: the all-uv bump (#175) added `kernels`, which
