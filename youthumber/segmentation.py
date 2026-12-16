@@ -96,38 +96,31 @@ def keep_largest_region(
             parent[curr], curr = root, parent[curr]
         return root
 
-    labels_uf = np.zeros((work_h, work_w), dtype=np.int32)
+    # Give each row a zero-valued left border, so the same offset lookups
+    # work for every foreground pixel. Scan in the original raster order:
+    # the union direction determines which of two equal-size regions wins.
+    stride = work_w + 1
+    positions = np.flatnonzero(np.pad(solid, ((1, 0), (1, 0)))).tolist()
+    labels_uf = [0] * ((work_h + 1) * stride)
     next_label = 1
-    for y in range(work_h):
-        row_solid = solid[y]
-        if not row_solid.any():
-            continue
-        for x in range(work_w):
-            if not row_solid[x]:
-                continue
-            left = labels_uf[y, x - 1] if x > 0 else 0
-            up = labels_uf[y - 1, x] if y > 0 else 0
-            if left and up:
-                if left == up:
-                    labels_uf[y, x] = left
-                else:
-                    ri, rj = find(left), find(up)
-                    if ri != rj:
-                        parent[rj] = ri
-                    labels_uf[y, x] = ri
-            elif left:
-                labels_uf[y, x] = left
-            elif up:
-                labels_uf[y, x] = up
-            else:
-                labels_uf[y, x] = next_label
-                parent.append(next_label)
-                next_label += 1
+    for i in positions:
+        left = labels_uf[i - 1]
+        up = labels_uf[i - stride]
+        if left and up and left != up:
+            root = find(left)
+            parent[find(up)] = root
+            labels_uf[i] = root
+        elif left or up:
+            labels_uf[i] = left or up
+        else:
+            labels_uf[i] = next_label
+            parent.append(next_label)
+            next_label += 1
 
     lut = np.zeros(next_label, dtype=np.int32)
     for i in range(1, next_label):
         lut[i] = find(i)
-    labels = lut[labels_uf]
+    labels = lut[np.asarray(labels_uf, dtype=np.int32).reshape(-1, stride)[1:, 1:]]
     sizes = np.bincount(labels.ravel())
 
     # Grow past the body so its soft (below-threshold) edge survives, plus a ring to fade in.

@@ -150,3 +150,97 @@ def test_keep_largest_region_concave_union_and_multiple_keep_points() -> None:
 
     # Stray noise blob must be dropped
     assert cleaned.getpixel((370, 70)) == 0
+
+
+def _legacy_mask(mask, points):
+    """Small-mask oracle: retain the previous raster labels and tie breaking."""
+    import numpy as np
+    from PIL import ImageFilter
+
+    full = np.asarray(mask)
+    h, w = full.shape
+    scale = min(1.0, 480 / w)
+    ww, wh = max(1, round(w * scale)), max(1, round(h * scale))
+    solid = np.asarray(mask.resize((ww, wh), Image.Resampling.NEAREST)) > 64
+    labels = np.zeros(solid.shape, dtype=np.int32)
+    parent = [0]
+
+    def root(i):
+        while parent[i] != i:
+            i = parent[i]
+        return i
+
+    for y, x in zip(*np.nonzero(solid), strict=True):
+        left = labels[y, x - 1] if x else 0
+        up = labels[y - 1, x] if y else 0
+        if left and up:
+            labels[y, x] = root(left) if left != up else left
+            parent[root(up)] = root(left)
+        elif left or up:
+            labels[y, x] = left or up
+        else:
+            labels[y, x] = len(parent)
+            parent.append(len(parent))
+
+    if len(parent) == 1:
+        return full.tobytes()
+    labels = np.array([root(i) for i in range(len(parent))])[labels]
+    keep = {1 + np.bincount(labels.ravel())[1:].argmax()}
+    for x, y in points:
+        hand = labels[
+            min(wh - 1, max(0, int(y * scale))), min(ww - 1, max(0, int(x * scale)))
+        ]
+        if hand:
+            keep.add(hand)
+    grown = np.isin(labels, list(keep))
+    for _ in range(3):
+        padded = np.pad(grown, 1)
+        grown |= (
+            padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2] | padded[1:-1, 2:]
+        )
+    weight = (
+        Image.fromarray(grown.astype(np.uint8) * 255)
+        .resize(mask.size, Image.Resampling.BILINEAR)
+        .filter(ImageFilter.GaussianBlur(radius=0.5 / scale))
+    )
+    return (
+        np.round(full.astype(np.float32) * (np.asarray(weight, dtype=np.float32) / 255))
+        .astype(np.uint8)
+        .tobytes()
+    )
+
+
+def test_mask_label_scan_matches_legacy_pixels_across_generated_masks():
+    import numpy as np
+
+    rng = np.random.default_rng(260913)
+    for i in range(180):
+        w = [1, 2, 19, 37, 480, 483][i % 6]
+        h = int(rng.integers(1, 30))
+        density = [0, 0.1, 0.4, 0.6, 0.9, 1][(i // 6) % 6]
+        fg = rng.random((h, w)) < density
+        pixels = np.where(
+            fg, rng.integers(65, 256, fg.shape), rng.integers(0, 65, fg.shape)
+        )
+        mask = Image.fromarray(pixels.astype(np.uint8))
+        points = [
+            (float(rng.uniform(-3, w + 3)), float(rng.uniform(-3, h + 3)))
+            for _ in range(i % 4)
+        ]
+        assert keep_largest_region(mask, points).tobytes() == _legacy_mask(
+            mask, points
+        ), i
+
+
+def test_equal_area_uses_raster_label_tie_break_after_union():
+    # The right leg of the U starts first, then the detached bar, then the
+    # left leg. At the join, the U inherits the left leg's later label, so
+    # the equal-area bar wins. Flipping the union direction flips the result.
+    mask = Image.new("L", (42, 15), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.line([(7, 1), (7, 5), (2, 5), (2, 2)], fill=255)
+    draw.line([(21, 1), (33, 1)], fill=255)
+    actual = keep_largest_region(mask)
+    assert actual.getpixel((3, 5)) == 0
+    assert actual.getpixel((25, 1)) == 255
+    assert actual.tobytes() == _legacy_mask(mask, [])
