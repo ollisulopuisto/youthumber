@@ -103,9 +103,12 @@ def convert(writable: Path, final: Path) -> bytes:
     CI failed here twice in three days on main ("hdiutil: convert failed - Resource
     temporarily unavailable") right after the volume was detached, while the disk node
     could still be busy; the identical tag builds passed. Nothing is forced: after the last
-    attempt the error is raised and the original image stays untouched.
+    attempt the error is raised and the original image stays untouched. Any partial
+    output from a failed attempt is removed before the next one.
     """
     for attempt in range(1, CONVERT_ATTEMPTS + 1):
+        # A failed attempt can leave a partial output, and hdiutil will not overwrite one.
+        final.unlink(missing_ok=True)
         try:
             return run(
                 "hdiutil",
