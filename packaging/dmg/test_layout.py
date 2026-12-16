@@ -190,7 +190,15 @@ class Contract(unittest.TestCase):
                 if args[:2] == ("hdiutil", "convert"):
                     if "UDZO" in args:
                         final_converts.append(args)
+                        out = Path(args[-1])
+                        # hdiutil refuses to overwrite an existing output file.
+                        if out.exists():
+                            raise subprocess.CalledProcessError(
+                                1, args, b"hdiutil: convert failed - File exists"
+                            )
                         if failures is None or len(final_converts) <= failures:
+                            # A failed attempt can leave a partial output behind.
+                            out.write_bytes(b"partial")
                             raise subprocess.CalledProcessError(
                                 1,
                                 args,
