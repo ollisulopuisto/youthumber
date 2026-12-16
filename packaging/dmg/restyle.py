@@ -93,6 +93,43 @@ def detach(mounted: Path) -> None:
             time.sleep(DETACH_DELAY_SECONDS)
 
 
+CONVERT_ATTEMPTS = 5
+CONVERT_DELAY_SECONDS = 5
+
+
+def convert(writable: Path, final: Path) -> bytes:
+    """Compress the styled image. A short-lived "Resource temporarily unavailable" is retried.
+
+    CI failed here twice in three days on main ("hdiutil: convert failed - Resource
+    temporarily unavailable") right after the volume was detached, while the disk node
+    could still be busy; the identical tag builds passed. Nothing is forced: after the last
+    attempt the error is raised and the original image stays untouched.
+    """
+    for attempt in range(1, CONVERT_ATTEMPTS + 1):
+        try:
+            return run(
+                "hdiutil",
+                "convert",
+                str(writable),
+                "-format",
+                "UDZO",
+                "-imagekey",
+                "zlib-level=9",
+                "-o",
+                str(final),
+            )
+        except subprocess.CalledProcessError as exc:
+            if attempt == CONVERT_ATTEMPTS:
+                raise
+            detail = exc.output.decode(errors="replace").strip()
+            print(
+                f"hdiutil convert attempt {attempt}/{CONVERT_ATTEMPTS} failed "
+                f"({detail!r}); retrying in {CONVERT_DELAY_SECONDS}s"
+            )
+            time.sleep(CONVERT_DELAY_SECONDS)
+    raise AssertionError("unreachable")
+
+
 def restyle(image: Path, app_name: str, background: Path) -> None:
     if sys.platform != "darwin":
         raise RuntimeError("Finder DMG styling requires macOS; no image was changed")
@@ -173,19 +210,7 @@ def restyle(image: Path, app_name: str, background: Path) -> None:
             detach(mounted)
             attached = False
             final = work / "styled.dmg"
-            print(
-                run(
-                    "hdiutil",
-                    "convert",
-                    str(writable),
-                    "-format",
-                    "UDZO",
-                    "-imagekey",
-                    "zlib-level=9",
-                    "-o",
-                    str(final),
-                ).decode()
-            )
+            print(convert(writable, final).decode())
             print(run("hdiutil", "verify", str(final)).decode())
             os.replace(final, image)
         finally:

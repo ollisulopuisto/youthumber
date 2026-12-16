@@ -192,7 +192,9 @@ class Contract(unittest.TestCase):
                         final_converts.append(args)
                         if failures is None or len(final_converts) <= failures:
                             raise subprocess.CalledProcessError(
-                                1, args, b"hdiutil: convert failed - Resource temporarily unavailable"
+                                1,
+                                args,
+                                b"hdiutil: convert failed - Resource temporarily unavailable",
                             )
                     Path(args[-1]).write_bytes(b"new image")
                 elif args[:2] == ("hdiutil", "attach"):
