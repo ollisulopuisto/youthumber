@@ -2,6 +2,12 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.16.1] - 2026-12-16
+
+- Faster cleanup of the person mask when cutting out a speaker.
+- Updated dependencies (Python and JavaScript packages, GitHub Actions).
+- The Mac installer image is built more reliably.
+
 ## [26.12.13.1] - 2026-12-13
 
 - Update thumbnail editor icons and improve accessibility in the project gallery, show presets, layers, and speaker controls.
