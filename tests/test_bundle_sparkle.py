@@ -5,6 +5,7 @@ Inert without a public key, so the pipeline stays unchanged until one exists.
 
 import importlib.util
 import plistlib
+import shutil
 from pathlib import Path
 
 
@@ -32,6 +33,10 @@ def _framework(tmp_path: Path) -> Path:
     (v / "Autoupdate").write_text("bin")
     (v / "Updater.app" / "Contents").mkdir(parents=True)
     (v / "XPCServices" / "Downloader.xpc").mkdir(parents=True)
+    (fw / "Versions" / "Current").symlink_to("B", target_is_directory=True)
+    (fw / "XPCServices").symlink_to(
+        "Versions/Current/XPCServices", target_is_directory=True
+    )
     return fw
 
 
@@ -42,14 +47,7 @@ class Recorder:
     def __call__(self, cmd, **kw):
         self.calls.append(list(cmd))
         if cmd[0] == "ditto":
-            Path(cmd[2]).mkdir(parents=True, exist_ok=True)
-            for sub in ("Versions/B/Autoupdate",):
-                (Path(cmd[2]) / sub).parent.mkdir(parents=True, exist_ok=True)
-                (Path(cmd[2]) / sub).write_text("bin")
-            (Path(cmd[2]) / "Versions/B/Updater.app").mkdir(parents=True, exist_ok=True)
-            (Path(cmd[2]) / "Versions/B/XPCServices/Downloader.xpc").mkdir(
-                parents=True, exist_ok=True
-            )
+            shutil.copytree(cmd[1], cmd[2], symlinks=True)
 
 
 def test_without_public_key_nothing_happens(tmp_path) -> None:
@@ -113,6 +111,7 @@ def test_xpc_services_are_dropped_and_verified(tmp_path) -> None:
     module.bundle_sparkle(app, _framework(tmp_path), "KEY", "ID", run=run)
     fw = app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"
     assert not (fw / "Versions" / "B" / "XPCServices").exists()
+    assert not (fw / "XPCServices").is_symlink()
     assert run.calls[-1][:4] == ["codesign", "--verify", "--deep", "--strict"]
 
 
