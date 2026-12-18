@@ -101,7 +101,8 @@ export async function compositeSourceWithMask(
     const editCtx = editCanvas.getContext('2d')
     if (!editCtx) throw new Error('Could not obtain manual mask 2D context')
     editCtx.drawImage(options.manualMask as CanvasImageSource, 0, 0, width, height)
-    maskImageData.data.set(applyManualEdits(maskImageData.data, editCtx.getImageData(0, 0, width, height).data))
+    // The canvas readback is ours, so blend directly into it.
+    blendManualEditsInto(maskImageData.data, editCtx.getImageData(0, 0, width, height).data)
     editCanvas.width = editCanvas.height = 0
   }
 
@@ -155,12 +156,16 @@ export async function compositeFromDataUrls(
  */
 export function applyManualEdits(maskRgba: Uint8ClampedArray, editRgba: Uint8ClampedArray): Uint8ClampedArray {
   const out = new Uint8ClampedArray(maskRgba)
-  for (let i = 0; i < out.length; i += 4) {
+  blendManualEditsInto(out, editRgba)
+  return out
+}
+
+function blendManualEditsInto(maskRgba: Uint8ClampedArray, editRgba: Uint8ClampedArray): void {
+  for (let i = 0; i < maskRgba.length; i += 4) {
     const a = editRgba[i + 3]
     if (a === 0) continue
     const v = Math.round(maskRgba[i] * (1 - a / 255) + editRgba[i] * (a / 255))
-    out[i] = out[i + 1] = out[i + 2] = v
-    out[i + 3] = 255
+    maskRgba[i] = maskRgba[i + 1] = maskRgba[i + 2] = v
+    maskRgba[i + 3] = 255
   }
-  return out
 }
