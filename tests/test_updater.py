@@ -1,0 +1,213 @@
+"""Sparkle updates: configured only in a packaged app that carries the framework, a feed
+and a public key; never raises, never stalls the window. No Mac needed: Cocoa is injected."""
+
+from pathlib import Path
+
+import pytest
+
+from youthumber import updater
+
+FEED = "https://example.test/appcast.xml"
+KEY = "c2FtcGxlLXB1YmxpYy1rZXktMzItYnl0ZXMtbG9uZw=="
+INFO = {"SUFeedURL": FEED, "SUPublicEDKey": KEY}
+
+
+class FakeMenuItem:
+    def __init__(self, title="", action=None):
+        self.title, self.action, self.target = title, action, None
+
+    @classmethod
+    def alloc(cls):
+        return cls()
+
+    def initWithTitle_action_keyEquivalent_(self, title, action, key):
+        self.title, self.action = title, action
+        return self
+
+    def setTarget_(self, target):
+        self.target = target
+
+
+class FakeMenu:
+    def __init__(self, titles=("About YouThumber", "Quit YouThumber")):
+        self.items = [FakeMenuItem(t) for t in titles]
+
+    def indexOfItemWithTitle_(self, title):
+        return next((i for i, m in enumerate(self.items) if m.title == title), -1)
+
+    def insertItem_atIndex_(self, item, index):
+        self.items.insert(index, item)
+
+    def numberOfItems(self):
+        return len(self.items)
+
+
+class FakeAppKit:
+    def __init__(self, menu=None):
+        self.app_menu = menu if menu is not None else FakeMenu()
+        self.NSMenuItem = FakeMenuItem
+        outer = self
+
+        class _MainMenu:
+            def itemAtIndex_(self, _i):
+                return type("Item", (), {"submenu": lambda s: outer.app_menu})()
+
+        class _App:
+            def mainMenu(self):
+                return _MainMenu()
+
+        class _NSApplication:
+            @staticmethod
+            def sharedApplication():
+                return _App()
+
+        self.NSApplication = _NSApplication
+
+
+class FakeController:
+    created = []
+
+    @classmethod
+    def alloc(cls):
+        return cls()
+
+    def initWithStartingUpdater_updaterDelegate_userDriverDelegate_(self, start, ud, dd):
+        FakeController.created.append((start, ud, dd))
+        return self
+
+
+class FakeObjc:
+    def __init__(self, fail_load=False):
+        self.fail_load = fail_load
+        self.loaded = []
+
+    def loadBundle(self, name, scope, bundle_path=None):
+        if self.fail_load:
+            raise ImportError("no such framework")
+        self.loaded.append((name, bundle_path))
+
+    def lookUpClass(self, name):
+        assert name == "SPUStandardUpdaterController"
+        return FakeController
+
+
+def run_now(fn):
+    fn()
+
+
+@pytest.fixture(autouse=True)
+def _reset():
+    FakeController.created.clear()
+    updater._controller = None
+    yield
+    updater._controller = None
+
+
+def packaged_app(tmp_path: Path, with_framework=True) -> Path:
+    app = tmp_path / "YouThumber.app"
+    if with_framework:
+        (app / "Contents" / "Frameworks" / "Sparkle.framework").mkdir(parents=True)
+    else:
+        (app / "Contents").mkdir(parents=True)
+    return app
+
+
+def install(app, **kw):
+    kw.setdefault("platform", "darwin")
+    kw.setdefault("info", INFO)
+    kw.setdefault("objc", FakeObjc())
+    kw.setdefault("appkit", FakeAppKit())
+    kw.setdefault("main_thread", run_now)
+    return updater.install(bundle_path=app, **kw)
+
+
+def test_configuration_needs_a_feed_and_a_key():
+    assert updater.configuration(INFO) == (FEED, KEY)
+    assert updater.configuration({"SUFeedURL": FEED}) is None
+    assert updater.configuration({"SUPublicEDKey": KEY}) is None
+    assert updater.configuration({"SUFeedURL": "", "SUPublicEDKey": KEY}) is None
+    assert updater.configuration(None) is None
+
+
+def test_the_feed_must_be_https():
+    assert updater.configuration({"SUFeedURL": "http://x.test/a.xml", "SUPublicEDKey": KEY}) is None
+
+
+def test_off_macos_nothing_happens(tmp_path):
+    assert install(packaged_app(tmp_path), platform="linux") == "off-platform"
+    assert FakeController.created == []
+
+
+def test_a_source_checkout_is_not_a_packaged_app(tmp_path):
+    folder = tmp_path / "python"
+    folder.mkdir()
+    assert install(folder) == "not-packaged"
+
+
+def test_without_the_framework_nothing_starts(tmp_path):
+    assert install(packaged_app(tmp_path, with_framework=False)) == "no-framework"
+    assert FakeController.created == []
+
+
+def test_without_a_feed_and_key_nothing_starts(tmp_path):
+    assert install(packaged_app(tmp_path), info={}) == "not-configured"
+    assert FakeController.created == []
+
+
+def test_a_configured_app_starts_the_updater_and_adds_the_menu_item(tmp_path):
+    app = packaged_app(tmp_path)
+    objc, appkit = FakeObjc(), FakeAppKit()
+    assert install(app, objc=objc, appkit=appkit) == "started"
+    assert objc.loaded == [
+        ("Sparkle", str(app / "Contents" / "Frameworks" / "Sparkle.framework"))
+    ]
+    assert FakeController.created == [(True, None, None)]
+    titles = [m.title for m in appkit.app_menu.items]
+    assert titles == ["About YouThumber", "Check for Updates…", "Quit YouThumber"]
+    item = appkit.app_menu.items[1]
+    assert item.action == "checkForUpdates:"
+    assert item.target is updater._controller
+
+
+def test_a_second_install_adds_no_second_item(tmp_path):
+    app = packaged_app(tmp_path)
+    appkit = FakeAppKit()
+    install(app, appkit=appkit)
+    assert install(app, appkit=appkit) == "already-started"
+    assert [m.title for m in appkit.app_menu.items].count("Check for Updates…") == 1
+    assert len(FakeController.created) == 1
+
+
+def test_a_framework_that_will_not_load_is_not_fatal(tmp_path):
+    assert install(packaged_app(tmp_path), objc=FakeObjc(fail_load=True)) == "unavailable"
+    assert FakeController.created == []
+
+
+def test_a_missing_pyobjc_is_not_fatal(tmp_path):
+    class NoObjc:
+        def __getattr__(self, name):
+            raise ImportError("no pyobjc")
+
+    assert install(packaged_app(tmp_path), objc=NoObjc()) == "unavailable"
+
+
+def test_a_menu_failure_still_keeps_the_updater_running(tmp_path):
+    class BrokenAppKit:
+        NSMenuItem = FakeMenuItem
+
+        class NSApplication:
+            @staticmethod
+            def sharedApplication():
+                raise RuntimeError("no app")
+
+    assert install(packaged_app(tmp_path), appkit=BrokenAppKit()) == "started"
+    assert len(FakeController.created) == 1
+
+
+def test_a_jammed_main_thread_does_not_stall_the_window(tmp_path):
+    def never(_fn):
+        pass
+
+    assert (
+        install(packaged_app(tmp_path), main_thread=never, timeout=0.05) == "unavailable"
+    )
