@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [Unreleased]
+
+- Release notes in the update window now come from this changelog, and the update feed refreshes itself after each release.
+
 ## [26.12.18.1] - 2026-12-18
 
 - The Mac app can now update itself: "Check for Updates…" in the app menu, plus a daily automatic check. The first version with this must be installed by hand.

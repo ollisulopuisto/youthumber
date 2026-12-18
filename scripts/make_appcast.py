@@ -16,6 +16,8 @@ import html
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from datetime import datetime
@@ -60,6 +62,9 @@ def notes_html(body: str) -> str:
         line = raw.strip()
         if not line:
             flush()
+        elif line.startswith("#"):
+            flush()
+            parts.append(f"<p><b>{_inline(line.lstrip('#').strip())}</b></p>")
         elif line.startswith(("- ", "* ")):
             if paragraph:
                 flush()
@@ -128,15 +133,24 @@ def appcast(releases: list[dict], fetch: Callable[[str], dict]) -> str:
     return "\n".join(lines)
 
 
-def _get(url: str) -> bytes:
+def _get(url: str, attempts: int = 4) -> bytes:
     if not url.startswith("https://"):
         raise SystemExit(f"not an https address: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "youthumber-appcast"})
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError):
+            # A runner can lose its first connections; a rerun of the whole job is
+            # not needed for that.
+            if attempt == attempts:
+                raise
+            time.sleep(2**attempt)
+    raise AssertionError("unreachable")
 
 
 def main() -> None:
