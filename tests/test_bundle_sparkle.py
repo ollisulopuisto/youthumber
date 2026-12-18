@@ -88,7 +88,7 @@ def test_copies_framework_with_ditto(tmp_path) -> None:
     fw = _framework(tmp_path)
     run = Recorder()
     module.bundle_sparkle(app, fw, "KEY", None, run=run)
-    target = app / "Contents" / "Frameworks" / "Sparkle.framework"
+    target = app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"
     assert ["ditto", str(fw), str(target)] in run.calls
 
 
@@ -100,10 +100,35 @@ def test_signs_inside_out_with_hardened_runtime(tmp_path) -> None:
     signed = [c[-1] for c in run.calls if c[0] == "codesign"]
     names = [Path(p).name for p in signed]
     assert names[-1] == "Sparkle.framework"
-    assert set(names[:-1]) == {"Autoupdate", "Updater.app", "Downloader.xpc"}
+    assert names == ["Autoupdate", "Updater.app", "Sparkle.framework"]
     for c in run.calls:
         if c[0] == "codesign":
             assert "runtime" in c and "--timestamp" in c and "ID" in c
+
+
+def test_xpc_services_are_dropped_and_verified(tmp_path) -> None:
+    module = _load()
+    app = _app(tmp_path)
+    run = Recorder()
+    module.bundle_sparkle(app, _framework(tmp_path), "KEY", "ID", run=run)
+    fw = app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"
+    assert not (fw / "Versions" / "B" / "XPCServices").exists()
+    assert run.calls[-1][:4] == ["codesign", "--verify", "--deep", "--strict"]
+
+
+def test_feed_is_the_appcast_branch(tmp_path) -> None:
+    module = _load()
+    assert module.FEED_URL == (
+        "https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml"
+    )
+
+
+def test_public_key_comes_from_the_environment(monkeypatch) -> None:
+    module = _load()
+    monkeypatch.setenv("SPARKLE_PUBLIC_KEY", " abc \n")
+    assert module.sparkle_public_key() == "abc"
+    monkeypatch.delenv("SPARKLE_PUBLIC_KEY")
+    assert module.sparkle_public_key() == ""
 
 
 def test_ad_hoc_when_no_identity(tmp_path) -> None:

@@ -109,7 +109,7 @@ def _reset():
 def packaged_app(tmp_path: Path, with_framework=True) -> Path:
     app = tmp_path / "YouThumber.app"
     if with_framework:
-        (app / "Contents" / "Frameworks" / "Sparkle.framework").mkdir(parents=True)
+        (app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework").mkdir(parents=True)
     else:
         (app / "Contents").mkdir(parents=True)
     return app
@@ -167,7 +167,7 @@ def test_a_configured_app_starts_the_updater_and_adds_the_menu_item(tmp_path):
     objc, appkit = FakeObjc(), FakeAppKit()
     assert install(app, objc=objc, appkit=appkit) == "started"
     assert objc.loaded == [
-        ("Sparkle", str(app / "Contents" / "Frameworks" / "Sparkle.framework"))
+        ("Sparkle", str(app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"))
     ]
     assert FakeController.created == [(True, None, None)]
     titles = [m.title for m in appkit.app_menu.items]
