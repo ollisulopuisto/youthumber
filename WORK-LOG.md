@@ -248,3 +248,8 @@ sparkle_item.py, make_appcast.py, appcast.yml, build_dmg.sh).
 - CFBundleVersion is the CalVer (always increasing); selftest checks the framework loads.
 - Not verified on macOS here: only a CI build and two published keyed releases will prove it.
   The first keyed release must be installed by hand. Owner sets the secret from a Mac.
+
+## 2026-12-18: version bump 26.12.18.1
+
+First release with Sparkle keys (secret `SPARKLE_ED_PRIVATE_KEY` set by the owner). Tag v26.12.18.1 only after
+this merges, on the owner's word; check the macOS build's Sparkle steps before publishing.
