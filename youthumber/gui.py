@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import diagnostics, native_menu
+from . import diagnostics, native_menu, updater
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .paths import get_app_icon_path, get_dist_dir, get_user_data_dir
 
@@ -382,6 +382,7 @@ def launch_gui(
             return
         window.events.loaded.wait(timeout=30.0)
         register_video_drop(window)
+        updater.install()
         preload_frameworks()
 
     icon_path = get_app_icon_path()

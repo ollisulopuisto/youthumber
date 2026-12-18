@@ -2,6 +2,7 @@
 and a public key; never raises, never stalls the window. No Mac needed: Cocoa is injected."""
 
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -65,13 +66,15 @@ class FakeAppKit:
 
 
 class FakeController:
-    created = []
+    created: ClassVar[list] = []
 
     @classmethod
     def alloc(cls):
         return cls()
 
-    def initWithStartingUpdater_updaterDelegate_userDriverDelegate_(self, start, ud, dd):
+    def initWithStartingUpdater_updaterDelegate_userDriverDelegate_(
+        self, start, ud, dd
+    ):
         FakeController.created.append((start, ud, dd))
         return self
 
@@ -130,7 +133,12 @@ def test_configuration_needs_a_feed_and_a_key():
 
 
 def test_the_feed_must_be_https():
-    assert updater.configuration({"SUFeedURL": "http://x.test/a.xml", "SUPublicEDKey": KEY}) is None
+    assert (
+        updater.configuration(
+            {"SUFeedURL": "http://x.test/a.xml", "SUPublicEDKey": KEY}
+        )
+        is None
+    )
 
 
 def test_off_macos_nothing_happens(tmp_path):
@@ -179,7 +187,9 @@ def test_a_second_install_adds_no_second_item(tmp_path):
 
 
 def test_a_framework_that_will_not_load_is_not_fatal(tmp_path):
-    assert install(packaged_app(tmp_path), objc=FakeObjc(fail_load=True)) == "unavailable"
+    assert (
+        install(packaged_app(tmp_path), objc=FakeObjc(fail_load=True)) == "unavailable"
+    )
     assert FakeController.created == []
 
 
@@ -209,5 +219,6 @@ def test_a_jammed_main_thread_does_not_stall_the_window(tmp_path):
         pass
 
     assert (
-        install(packaged_app(tmp_path), main_thread=never, timeout=0.05) == "unavailable"
+        install(packaged_app(tmp_path), main_thread=never, timeout=0.05)
+        == "unavailable"
     )
