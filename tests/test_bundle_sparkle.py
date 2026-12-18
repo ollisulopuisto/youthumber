@@ -72,7 +72,9 @@ def test_without_framework_nothing_happens(tmp_path) -> None:
 def test_stamps_feed_key_and_checks(tmp_path) -> None:
     module = _load()
     app = _app(tmp_path)
-    assert module.bundle_sparkle(app, _framework(tmp_path), " KEY\n", None, run=Recorder())
+    assert module.bundle_sparkle(
+        app, _framework(tmp_path), " KEY\n", None, run=Recorder()
+    )
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     assert info["SUFeedURL"].startswith("https://")
     assert info["SUFeedURL"].endswith("/appcast.xml")

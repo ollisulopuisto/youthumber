@@ -232,3 +232,12 @@ and with user approval; retarget to main after the feature merges.
 Bump to 26.12.4.1 (pyproject, package.json and lock, uv.lock) with release notes for the
 design pass and the shortcut registry work that landed after v26.12.1.2. Tag v26.12.4.1
 only after this merges, on the merge commit, and only on the owner's word.
+
+## 2026-12-18: Sparkle update support (groundwork)
+
+Branch `claude/sparkle-updates`. Runtime `youthumber/updater.py` (adds "Check for Updates..."
+and starts Sparkle), build step `bundle_sparkle` and `scripts/fetch_sparkle.py`. Everything is inert
+until `packaging/sparkle/public-key.txt` has a key and `sparkle.lock` has a sha256. Not
+verified on macOS; CI and a real Mac are the proof. Appcast generation and EdDSA signing
+of releases is the next PR. Manual steps for the owner: run Sparkle `generate_keys`, commit the
+public key, store the private key as secret `SPARKLE_ED_PRIVATE_KEY`, pin the tarball sha256.

@@ -135,8 +135,18 @@ jobs:
             exit 1
           fi
 
+      # Inert until packaging/sparkle/public-key.txt holds a key.
+      - name: Fetch pinned Sparkle
+        id: sparkle
+        run: |
+          if [ -s packaging/sparkle/public-key.txt ]; then
+            fw="$(python3 scripts/fetch_sparkle.py "$RUNNER_TEMP/sparkle")"
+            echo "framework=$fw" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Package macOS Standalone App Bundle
         env:
+          SPARKLE_FRAMEWORK: ${{ steps.sparkle.outputs.framework }}
           APPLE_SIGNING_IDENTITY: "Developer ID Application: Olli Sulopuisto (LWSR8T5392)"
         run: uv run python scripts/build_binaries.py --skip-frontend
 

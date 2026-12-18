@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [Unreleased]
+
+- Groundwork for automatic updates in the Mac app (Sparkle). Inactive until the update key is added.
+
 ## [26.12.16.1] - 2026-12-16
 
 - Faster cleanup of the person mask when cutting out a speaker.
