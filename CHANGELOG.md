@@ -2,9 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
-## [Unreleased]
+## [26.12.18.1] - 2026-12-18
 
-- Groundwork for automatic updates in the Mac app (Sparkle). Inactive until the update key is set.
+- The Mac app can now update itself: "Check for Updates…" in the app menu, plus a daily automatic check. The first version with this must be installed by hand.
+- Hand-painted mask edits blend into the existing mask faster.
 
 ## [26.12.16.1] - 2026-12-16
 
