@@ -54,6 +54,68 @@ def project_version() -> str:
         return tomllib.load(f)["project"]["version"]
 
 
+FEED_URL = (
+    "https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml"
+)
+
+
+def sparkle_public_key() -> str:
+    """The key comes from the release secret (scripts/sparkle_env.sh); never committed."""
+    return os.environ.get("SPARKLE_PUBLIC_KEY", "").strip()
+
+
+def _sign(target: Path, identity: str | None, run) -> None:
+    cmd = ["codesign", "--force", "--options", "runtime"]
+    if identity:
+        cmd += ["--timestamp", "--sign", identity]
+    else:
+        cmd += ["--sign", "-"]
+    run([*cmd, str(target)], check=True)
+
+
+def bundle_sparkle(
+    app: Path,
+    framework: Path | None,
+    public_key: str,
+    identity: str | None,
+    run=subprocess.run,
+) -> bool:
+    """Embeds Sparkle.framework and stamps the update settings into Info.plist.
+
+    Inert (returns False) without the framework or a public key. The framework goes
+    to Contents/Library/Frameworks, not Contents/Frameworks, where packagers sign in
+    parallel and race Sparkle's nested code. An app outside the sandbox needs no XPC
+    services. Nested code is signed inside-out, without --deep, before the caller signs
+    the outer app.
+    """
+    key = public_key.strip()
+    if not key or framework is None:
+        print("==> Sparkle skipped (no public key or framework): updates off.")
+        return False
+    target = app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    run(["ditto", str(framework), str(target)], check=True)
+    version = target / "Versions" / "B"
+    shutil.rmtree(version / "XPCServices", ignore_errors=True)
+    shutil.rmtree(target / "XPCServices", ignore_errors=True)
+    for item in (version / "Autoupdate", version / "Updater.app", target):
+        _sign(item, identity, run)
+    run(["codesign", "--verify", "--deep", "--strict", str(target)], check=True)
+    licence = framework.parent / "LICENSE"
+    if licence.exists():
+        dest = app / "Contents" / "Resources" / "licenses" / "sparkle"
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy(licence, dest / "LICENSE")
+    plist_path = app / "Contents" / "Info.plist"
+    info = plistlib.loads(plist_path.read_bytes())
+    info["SUFeedURL"] = FEED_URL
+    info["SUPublicEDKey"] = key
+    info["SUEnableAutomaticChecks"] = True
+    plist_path.write_bytes(plistlib.dumps(info))
+    print("✓ Sparkle bundled.")
+    return True
+
+
 def stamp_version(app: Path) -> None:
     """Puts the CalVer version in Info.plist and restores the app signature."""
     plist_path = app / "Contents" / "Info.plist"
@@ -201,7 +263,15 @@ def run_pyinstaller() -> None:
     subprocess.run(cmd, cwd=ROOT_DIR, check=True)
 
     if sys.platform == "darwin":
-        stamp_version(RELEASE_DIR / "YouThumber.app")
+        app = RELEASE_DIR / "YouThumber.app"
+        env_fw = os.environ.get("SPARKLE_FRAMEWORK")
+        bundle_sparkle(
+            app,
+            Path(env_fw) if env_fw else None,
+            sparkle_public_key(),
+            os.environ.get("APPLE_SIGNING_IDENTITY"),
+        )
+        stamp_version(app)
     print("✓ PyInstaller build complete.")
 
 

@@ -232,3 +232,19 @@ and with user approval; retarget to main after the feature merges.
 Bump to 26.12.4.1 (pyproject, package.json and lock, uv.lock) with release notes for the
 design pass and the shortcut registry work that landed after v26.12.1.2. Tag v26.12.4.1
 only after this merges, on the merge commit, and only on the owner's word.
+
+## 2026-12-18: Sparkle update support
+
+Branch `claude/sparkle-updates`, following the owner-wide convention from the Kuulas
+reference (read from its main: fetch_sparkle.sh, sparkle_public_key.py, sparkle_env.sh,
+sparkle_item.py, make_appcast.py, appcast.yml, build_dmg.sh).
+- Sparkle 2.6.4, sha256-pinned (`scripts/fetch_sparkle.sh`), in `Contents/Library/Frameworks`
+  (packagers sign `Contents/Frameworks` in parallel and race Sparkle), XPC services removed,
+  signed inside-out: Autoupdate, Updater.app, framework, then verified.
+- Public key derived at build time from secret `SPARKLE_ED_PRIVATE_KEY` (never committed).
+  No secret: build passes, "updates off".
+- Release job signs the notarised DMG with `sign_update`, uploads `sparkle.json`; workflow
+  `appcast.yml` writes `appcast.xml` to the `appcast` branch on release events.
+- CFBundleVersion is the CalVer (always increasing); selftest checks the framework loads.
+- Not verified on macOS here: only a CI build and two published keyed releases will prove it.
+  The first keyed release must be installed by hand. Owner sets the secret from a Mac.

@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib
 import sys
 
+from . import updater
 from .matting import BACKEND
 
 # What BiRefNet's model code (birefnet.py, pinned in matting.TORCH_FILES) imports.
@@ -69,6 +70,7 @@ def run() -> list[str]:
     else:
         for name in ONNX_MODULES:
             _import(name, problems)
+    problems.extend(updater.check())
     return problems
 
 
