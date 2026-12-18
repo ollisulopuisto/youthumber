@@ -4,7 +4,7 @@ Sparkle (https://sparkle-project.org) checks a feed for a newer signed build, sh
 own windows and replaces the app. This module only wires it up:
 
 - it runs in a packaged ``YouThumber.app`` that carries ``Sparkle.framework`` under
-  ``Contents/Frameworks`` and whose Info.plist names the feed (``SUFeedURL``, https) and the
+  ``Contents/Library/Frameworks`` and whose Info.plist names the feed (``SUFeedURL``, https) and the
   EdDSA public key (``SUPublicEDKey``); the build adds these (``scripts/build_binaries.py``);
 - anywhere else (Linux, Windows, a source checkout, a build made without a key) it does
   nothing and says why;
@@ -28,7 +28,7 @@ from typing import Any
 log = logging.getLogger("youthumber.updater")
 
 MENU_TITLE = "Check for Updates…"
-FRAMEWORK = Path("Contents") / "Frameworks" / "Sparkle.framework"
+FRAMEWORK = Path("Contents") / "Library" / "Frameworks" / "Sparkle.framework"
 
 #: Kept alive for the whole run: a collected controller stops checking.
 _controller: Any = None

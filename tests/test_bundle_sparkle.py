@@ -97,12 +97,12 @@ def test_signs_inside_out_with_hardened_runtime(tmp_path) -> None:
     app = _app(tmp_path)
     run = Recorder()
     module.bundle_sparkle(app, _framework(tmp_path), "KEY", "ID", run=run)
-    signed = [c[-1] for c in run.calls if c[0] == "codesign"]
+    signed = [c[-1] for c in run.calls if c[0] == "codesign" and "--force" in c]
     names = [Path(p).name for p in signed]
     assert names[-1] == "Sparkle.framework"
     assert names == ["Autoupdate", "Updater.app", "Sparkle.framework"]
     for c in run.calls:
-        if c[0] == "codesign":
+        if c[0] == "codesign" and "--force" in c:
             assert "runtime" in c and "--timestamp" in c and "ID" in c
 
 
@@ -137,6 +137,6 @@ def test_ad_hoc_when_no_identity(tmp_path) -> None:
     run = Recorder()
     module.bundle_sparkle(app, _framework(tmp_path), "KEY", None, run=run)
     for c in run.calls:
-        if c[0] == "codesign":
+        if c[0] == "codesign" and "--force" in c:
             assert c[c.index("--sign") + 1] == "-"
             assert "--timestamp" not in c

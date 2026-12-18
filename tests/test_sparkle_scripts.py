@@ -46,20 +46,40 @@ def test_item_checks_length_and_build(tmp_path) -> None:
 def test_appcast_lists_published_newest_first_and_skips_drafts() -> None:
     module = _load("make_appcast")
     records = {
-        "r1": {"file": "a.dmg", "version": "26.12.16.1", "build": "26.12.16.1",
-               "edSignature": "S1", "length": 5, "minimumSystemVersion": "13.0"},
-        "r2": {"file": "a.dmg", "version": "26.12.18.1", "build": "26.12.18.1",
-               "edSignature": "S2", "length": 6, "minimumSystemVersion": "13.0"},
+        "r1": {
+            "file": "a.dmg",
+            "version": "26.12.16.1",
+            "build": "26.12.16.1",
+            "edSignature": "S1",
+            "length": 5,
+            "minimumSystemVersion": "13.0",
+        },
+        "r2": {
+            "file": "a.dmg",
+            "version": "26.12.18.1",
+            "build": "26.12.18.1",
+            "edSignature": "S2",
+            "length": 6,
+            "minimumSystemVersion": "13.0",
+        },
     }
 
     def rel(n, draft=False):
-        return {"draft": draft, "published_at": "2026-12-18T10:00:00Z",
-                "html_url": "u", "body": "- thing",
-                "assets": [{"name": "sparkle.json", "browser_download_url": f"r{n}"},
-                           {"name": "a.dmg", "browser_download_url": f"d{n}"}]}
+        return {
+            "draft": draft,
+            "published_at": "2026-12-18T10:00:00Z",
+            "html_url": "u",
+            "body": "- thing",
+            "assets": [
+                {"name": "sparkle.json", "browser_download_url": f"r{n}"},
+                {"name": "a.dmg", "browser_download_url": f"d{n}"},
+            ],
+        }
 
-    xml = module.appcast([rel(1), rel(2), rel(1, draft=True)],
-                         lambda url: json.loads(json.dumps(records[url])))
+    xml = module.appcast(
+        [rel(1), rel(2), rel(1, draft=True)],
+        lambda url: json.loads(json.dumps(records[url])),
+    )
     assert xml.count("<item>") == 2
     assert xml.index("26.12.18.1") < xml.index("26.12.16.1")
     assert "YouThumber" in xml

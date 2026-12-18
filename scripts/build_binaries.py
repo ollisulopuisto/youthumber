@@ -55,14 +55,13 @@ def project_version() -> str:
 
 
 FEED_URL = (
-    "https://github.com/ollisulopuisto/youthumber/releases/latest/download/appcast.xml"
+    "https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml"
 )
-SPARKLE_DIR = ROOT_DIR / "packaging" / "sparkle"
 
 
 def sparkle_public_key() -> str:
-    path = SPARKLE_DIR / "public-key.txt"
-    return path.read_text().strip() if path.exists() else ""
+    """The key comes from the release secret (scripts/sparkle_env.sh); never committed."""
+    return os.environ.get("SPARKLE_PUBLIC_KEY", "").strip()
 
 
 def _sign(target: Path, identity: str | None, run) -> None:
@@ -83,22 +82,30 @@ def bundle_sparkle(
 ) -> bool:
     """Embeds Sparkle.framework and stamps the update settings into Info.plist.
 
-    Inert (returns False) without the framework or a public key. Nested code is
-    signed inside-out, before the caller signs the outer app.
+    Inert (returns False) without the framework or a public key. The framework goes
+    to Contents/Library/Frameworks, not Contents/Frameworks, where packagers sign in
+    parallel and race Sparkle's nested code. An app outside the sandbox needs no XPC
+    services. Nested code is signed inside-out, without --deep, before the caller signs
+    the outer app.
     """
     key = public_key.strip()
     if not key or framework is None:
-        print("==> Sparkle skipped (no public key or framework).")
+        print("==> Sparkle skipped (no public key or framework): updates off.")
         return False
-    target = app / "Contents" / "Frameworks" / "Sparkle.framework"
+    target = app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"
     target.parent.mkdir(parents=True, exist_ok=True)
     run(["ditto", str(framework), str(target)], check=True)
     version = target / "Versions" / "B"
-    nested = [version / "Autoupdate", version / "Updater.app"]
-    nested += sorted((version / "XPCServices").glob("*.xpc"))
-    for item in nested:
+    shutil.rmtree(version / "XPCServices", ignore_errors=True)
+    shutil.rmtree(target / "XPCServices", ignore_errors=True)
+    for item in (version / "Autoupdate", version / "Updater.app", target):
         _sign(item, identity, run)
-    _sign(target, identity, run)
+    run(["codesign", "--verify", "--deep", "--strict", str(target)], check=True)
+    licence = framework.parent / "LICENSE"
+    if licence.exists():
+        dest = app / "Contents" / "Resources" / "licenses" / "sparkle"
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy(licence, dest / "LICENSE")
     plist_path = app / "Contents" / "Info.plist"
     info = plistlib.loads(plist_path.read_bytes())
     info["SUFeedURL"] = FEED_URL

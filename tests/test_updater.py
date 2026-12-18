@@ -109,7 +109,9 @@ def _reset():
 def packaged_app(tmp_path: Path, with_framework=True) -> Path:
     app = tmp_path / "YouThumber.app"
     if with_framework:
-        (app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework").mkdir(parents=True)
+        (app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework").mkdir(
+            parents=True
+        )
     else:
         (app / "Contents").mkdir(parents=True)
     return app
@@ -167,7 +169,10 @@ def test_a_configured_app_starts_the_updater_and_adds_the_menu_item(tmp_path):
     objc, appkit = FakeObjc(), FakeAppKit()
     assert install(app, objc=objc, appkit=appkit) == "started"
     assert objc.loaded == [
-        ("Sparkle", str(app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"))
+        (
+            "Sparkle",
+            str(app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"),
+        )
     ]
     assert FakeController.created == [(True, None, None)]
     titles = [m.title for m in appkit.app_menu.items]
@@ -222,3 +227,48 @@ def test_a_jammed_main_thread_does_not_stall_the_window(tmp_path):
         install(packaged_app(tmp_path), main_thread=never, timeout=0.05)
         == "unavailable"
     )
+
+
+class TestSelfTestCheck:
+    def _app(self, tmp_path, framework=True):
+        app = tmp_path / "YouThumber.app"
+        (app / "Contents" / "MacOS").mkdir(parents=True)
+        if framework:
+            (app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework").mkdir(
+                parents=True
+            )
+        return app
+
+    def test_nothing_to_check_off_the_mac_or_outside_a_bundle(self, tmp_path) -> None:
+        assert updater.check(platform="linux", bundle_path=None, info={}) == []
+        assert updater.check(platform="darwin", bundle_path=None, info={}) == []
+
+    def test_a_keyless_build_without_framework_is_fine(self, tmp_path) -> None:
+        app = self._app(tmp_path, framework=False)
+        assert updater.check(platform="darwin", bundle_path=app, info={}) == []
+
+    def test_a_key_without_the_framework_is_a_problem(self, tmp_path) -> None:
+        app = self._app(tmp_path, framework=False)
+        info = {"SUFeedURL": "https://x/a.xml", "SUPublicEDKey": "K"}
+        problems = updater.check(platform="darwin", bundle_path=app, info=info)
+        assert problems and "Sparkle.framework" in problems[0]
+
+    def test_a_framework_that_does_not_load_is_a_problem(self, tmp_path) -> None:
+        app = self._app(tmp_path)
+
+        def broken(path):
+            raise OSError("bad signature")
+
+        problems = updater.check(
+            platform="darwin", bundle_path=app, info={}, load=broken
+        )
+        assert problems and "bad signature" in problems[0]
+
+    def test_a_loading_framework_passes(self, tmp_path) -> None:
+        app = self._app(tmp_path)
+        assert (
+            updater.check(
+                platform="darwin", bundle_path=app, info={}, load=lambda p: None
+            )
+            == []
+        )
