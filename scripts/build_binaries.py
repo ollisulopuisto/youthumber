@@ -96,8 +96,13 @@ def bundle_sparkle(
     target.parent.mkdir(parents=True, exist_ok=True)
     run(["ditto", str(framework), str(target)], check=True)
     version = target / "Versions" / "B"
-    shutil.rmtree(version / "XPCServices", ignore_errors=True)
-    shutil.rmtree(target / "XPCServices", ignore_errors=True)
+    # The pinned distribution points the top-level XPCServices link at the
+    # versioned directory. Remove both so the signed app has no dangling link.
+    for xpc in (target / "XPCServices", version / "XPCServices"):
+        if xpc.is_symlink():
+            xpc.unlink()
+        elif xpc.exists():
+            shutil.rmtree(xpc)
     for item in (version / "Autoupdate", version / "Updater.app", target):
         _sign(item, identity, run)
     run(["codesign", "--verify", "--deep", "--strict", str(target)], check=True)
