@@ -65,6 +65,10 @@ jobs:
        startsWith(github.ref, 'refs/tags/v') ||
        needs.changes.outputs.packaging == 'true')
     runs-on: macos-15
+    permissions:
+      contents: write
+      # Starts the appcast workflow once the release exists (see the last step).
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -253,6 +257,23 @@ jobs:
           path: release/YouThumber-macOS-arm64.dmg
           if-no-files-found: error
 
+      # The release body is what Sparkle's update window shows: the CHANGELOG section of
+      # this version, not GitHub's generated pull request list.
+      - name: Release notes from the changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - "$VERSION" <<'PYNOTES' > "$RUNNER_TEMP/release-notes.md"
+          import pathlib, re, sys
+          text = pathlib.Path("CHANGELOG.md").read_text()
+          heading = re.search(r"(?m)^## \[" + re.escape(sys.argv[1]) + r"\].*$", text)
+          if not heading:
+              raise SystemExit("CHANGELOG.md has no section for this version")
+          print(text[heading.end():].split("\n## ", 1)[0].strip())
+          PYNOTES
+          cat "$RUNNER_TEMP/release-notes.md"
+
       - name: Publish to GitHub Releases
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
@@ -263,4 +284,12 @@ jobs:
           fail_on_unmatched_files: false
           draft: false
           prerelease: false
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/release-notes.md
+
+      # A release published with GITHUB_TOKEN raises no `release` event, so the appcast
+      # workflow would never start by itself.
+      - name: Update the Sparkle appcast
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run appcast.yml --ref main -R "$GITHUB_REPOSITORY"
