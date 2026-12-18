@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+<channel>
+<title>YouThumber</title>
+<item>
+<title>YouThumber 26.12.18.1</title>
+<pubDate>Fri, 18 Dec 2026 20:04:08 +0000</pubDate>
+<sparkle:version>26.12.18.1</sparkle:version>
+<sparkle:shortVersionString>26.12.18.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.18.1</link>
+<description>&lt;p&gt;## What's Changed&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Blend hand-painted edits into the existing mask buffer by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/189&lt;/li&gt;&lt;li&gt;feat: Sparkle-päivitystuen perusta (passiivinen ilman avainta) by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/191&lt;/li&gt;&lt;li&gt;chore: bump version to 26.12.18.1 by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/192&lt;/li&gt;&lt;li&gt;Fix strict macOS signing after Sparkle bundling by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/194&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Full Changelog&lt;/b&gt;: https://github.com/ollisulopuisto/youthumber/compare/v26.12.16.1...v26.12.18.1&lt;/p&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.18.1/YouThumber-macOS-arm64.dmg" length="293895101" type="application/octet-stream" sparkle:edSignature="88fyvd1CIaKcmWbboxk5AZ459Xi34LqoRNvHgZKPXSssBqLeOcMuunCcFwWmHyGjqwprhefMe1Y+gPdt4h28AA=="/>
+</item>
+</channel>
+</rss>
