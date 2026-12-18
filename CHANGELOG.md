@@ -4,7 +4,7 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
-- Groundwork for automatic updates in the Mac app (Sparkle). Inactive until the update key is added.
+- Groundwork for automatic updates in the Mac app (Sparkle). Inactive until the update key is set.
 
 ## [26.12.16.1] - 2026-12-16
 

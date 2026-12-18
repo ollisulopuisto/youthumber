@@ -137,3 +137,44 @@ def install(
     main_thread(work)
     done.wait(timeout)
     return result["state"]
+
+
+def _default_load(framework: Path) -> None:
+    import objc
+
+    objc.loadBundle("Sparkle", {}, bundle_path=str(framework))
+    objc.lookUpClass("SPUStandardUpdaterController")
+
+
+def check(
+    *,
+    platform: str | None = None,
+    bundle_path: Path | None = None,
+    info: Mapping[str, Any] | None = None,
+    load: Callable[[Path], Any] | None = None,
+) -> list[str]:
+    """Self-test: problems with the embedded Sparkle, empty when fine or not applicable.
+
+    A build made with a key must carry a framework that loads; a framework the build
+    dropped, or one macOS refuses to load, would leave users on their version for good.
+    """
+    if (sys.platform if platform is None else platform) != "darwin":
+        return []
+    if bundle_path is None:
+        try:
+            bundle_path, info = _main_bundle()
+        except Exception:  # noqa: BLE001 - not running in a bundle
+            return []
+    if bundle_path is None or bundle_path.suffix != ".app":
+        return []
+    framework = bundle_path / FRAMEWORK
+    keyed = configuration(info) is not None
+    if not framework.is_dir():
+        if keyed:
+            return [f"Sparkle.framework is not in the app ({framework})"]
+        return []
+    try:
+        (load or _default_load)(framework)
+    except Exception as exc:  # noqa: BLE001
+        return [f"Sparkle.framework does not load: {exc}"]
+    return []

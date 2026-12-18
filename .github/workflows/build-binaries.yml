@@ -135,20 +135,29 @@ jobs:
             exit 1
           fi
 
-      # Inert until packaging/sparkle/public-key.txt holds a key.
+      # Sparkle updates: inert without the SPARKLE_ED_PRIVATE_KEY secret. Only the public
+      # half reaches the build (derived by scripts/sparkle_env.sh), never committed.
       - name: Fetch pinned Sparkle
         id: sparkle
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY || secrets.SPARKLE_PRIVATE_KEY }}
         run: |
-          if [ -s packaging/sparkle/public-key.txt ]; then
-            fw="$(python3 scripts/fetch_sparkle.py "$RUNNER_TEMP/sparkle")"
-            echo "framework=$fw" >> "$GITHUB_OUTPUT"
+          if [ -n "$SPARKLE_ED_PRIVATE_KEY" ]; then
+            scripts/fetch_sparkle.sh "$RUNNER_TEMP/sparkle"
+            echo "dir=$RUNNER_TEMP/sparkle" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Package macOS Standalone App Bundle
         env:
-          SPARKLE_FRAMEWORK: ${{ steps.sparkle.outputs.framework }}
           APPLE_SIGNING_IDENTITY: "Developer ID Application: Olli Sulopuisto (LWSR8T5392)"
-        run: uv run python scripts/build_binaries.py --skip-frontend
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY || secrets.SPARKLE_PRIVATE_KEY }}
+          SPARKLE_DIR: ${{ steps.sparkle.outputs.dir }}
+        run: |
+          source scripts/sparkle_env.sh
+          if [ -n "$SPARKLE_DIR" ]; then
+            export SPARKLE_FRAMEWORK="$SPARKLE_DIR/Sparkle.framework"
+          fi
+          uv run python scripts/build_binaries.py --skip-frontend
 
       # The packaged app, not the source tree: catches modules PyInstaller missed.
       - name: Self-test the built app
@@ -214,6 +223,29 @@ jobs:
         if: always()
         run: security delete-keychain "$RUNNER_TEMP/youthumber-signing.keychain-db" || true
 
+      # The EdDSA signature that installed apps check before they replace themselves, in
+      # sparkle.json beside the dmg; the appcast workflow reads it once the release is
+      # published. Without the key the release simply is not in the feed.
+      - name: Sign the update for Sparkle
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY || secrets.SPARKLE_PRIVATE_KEY }}
+          SPARKLE_DIR: ${{ steps.sparkle.outputs.dir }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SPARKLE_ED_PRIVATE_KEY" ] || [ -z "$SPARKLE_DIR" ]; then
+            echo "::warning::No SPARKLE_ED_PRIVATE_KEY secret: this release will not reach installed apps."
+            exit 0
+          fi
+          keyfile="$RUNNER_TEMP/sparkle-key"
+          (umask 077 && printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$keyfile")
+          line=$("$SPARKLE_DIR/bin/sign_update" --ed-key-file "$keyfile" release/YouThumber-macOS-arm64.dmg)
+          rm -f "$keyfile"
+          python3 scripts/sparkle_item.py --dmg release/YouThumber-macOS-arm64.dmg \
+            --version "$VERSION" --build "$VERSION" --signature "$line" \
+            --out release/sparkle.json
+          cat release/sparkle.json
+
       - name: Upload Binary Artifact
         uses: actions/upload-artifact@v7
         with:
@@ -225,7 +257,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: release/YouThumber-macOS-arm64.dmg
+          files: |
+            release/YouThumber-macOS-arm64.dmg
+            release/sparkle.json
+          fail_on_unmatched_files: false
           draft: false
           prerelease: false
           generate_release_notes: true
