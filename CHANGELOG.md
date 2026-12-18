@@ -2,6 +2,10 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [26.12.18.1] - 2026-12-18
+
+- Hand-painted mask edits now use less memory during compositing, with no change to the output.
+
 ## [26.12.16.1] - 2026-12-16
 
 - Faster cleanup of the person mask when cutting out a speaker.

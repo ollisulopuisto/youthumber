@@ -1,5 +1,10 @@
 # Work log
 
+## 2026-12-18: version 26.12.18.1
+
+Bump for a fresh Mac build with #189, which removes an extra full-size buffer
+when applying hand-painted mask edits.
+
 ## 2026-12-16: version 26.12.16.1
 
 Bump for a fresh signed Mac build with #182 (faster person-mask cleanup), the Dependabot updates
