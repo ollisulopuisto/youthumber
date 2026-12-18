@@ -2,9 +2,9 @@
 
 All notable changes to YouThumber will be documented in this file.
 
-## [Unreleased]
+## [26.12.18.2] - 2026-12-18
 
-- Release notes in the update window now come from this changelog, and the update feed refreshes itself after each release.
+- The update window shows these release notes, and the update feed refreshes itself after each release.
 
 ## [26.12.18.1] - 2026-12-18
 
