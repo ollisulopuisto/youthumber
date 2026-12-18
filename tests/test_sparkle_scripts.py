@@ -83,3 +83,39 @@ def test_appcast_lists_published_newest_first_and_skips_drafts() -> None:
     assert xml.count("<item>") == 2
     assert xml.index("26.12.18.1") < xml.index("26.12.16.1")
     assert "YouThumber" in xml
+
+
+def test_appcast_notes_render_headings_without_hashes() -> None:
+    module = _load("make_appcast")
+    html = module.notes_html("## What's new\n\n- one\n- two")
+    assert "#" not in html
+    assert "What&#x27;s new" in html or "What's new" in html
+    assert html.count("<li>") == 2
+
+
+def test_appcast_fetch_retries_a_refused_connection(monkeypatch) -> None:
+    import urllib.error
+
+    module = _load("make_appcast")
+    calls = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b"ok"
+
+    def flaky(request, timeout):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.URLError("[Errno 111] Connection refused")
+        return Response()
+
+    monkeypatch.setattr(module.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(module.time, "sleep", lambda s: None)
+    assert module._get("https://example.com/x") == b"ok"
+    assert len(calls) == 3
