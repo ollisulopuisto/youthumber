@@ -49,3 +49,10 @@ def test_publishing_a_release_triggers_the_appcast_workflow() -> None:
     publish_at = block.index("Publish to GitHub Releases")
     dispatch_at = block.index("appcast.yml")
     assert dispatch_at > publish_at
+
+
+def test_the_dmg_is_created_through_the_retrying_helper() -> None:
+    """A bare `hdiutil create` failed a tag build with "Resource busy"."""
+    block = _job_block("build-macos")
+    assert "hdiutil create" not in block
+    assert "--create-from" in block
