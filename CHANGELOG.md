@@ -2,12 +2,9 @@
 
 All notable changes to YouThumber will be documented in this file.
 
-## [Unreleased]
+## [26.12.18.3] - 2026-12-19
 
 - The Mac installer image is built more reliably.
-
-## [26.12.18.2] - 2026-12-18
-
 - The update window shows these release notes, and the update feed refreshes itself after each release.
 
 ## [26.12.18.1] - 2026-12-18
