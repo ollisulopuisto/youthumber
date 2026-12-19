@@ -97,6 +97,41 @@ CONVERT_ATTEMPTS = 5
 CONVERT_DELAY_SECONDS = 5
 
 
+def create_image(staging: Path, image: Path, volname: str) -> bytes:
+    """Build the first compressed image from a staging folder, retrying a busy disk.
+
+    The v26.12.18.2 tag build failed here ("hdiutil: create failed - Resource busy")
+    though the same step passed on main. A failed attempt can leave a partial image and
+    hdiutil will not overwrite one, so it is removed before each attempt. After the last
+    attempt the error is raised.
+    """
+    for attempt in range(1, CONVERT_ATTEMPTS + 1):
+        image.unlink(missing_ok=True)
+        try:
+            return run(
+                "hdiutil",
+                "create",
+                "-volname",
+                volname,
+                "-srcfolder",
+                str(staging),
+                "-ov",
+                "-format",
+                "UDZO",
+                str(image),
+            )
+        except subprocess.CalledProcessError as exc:
+            if attempt == CONVERT_ATTEMPTS:
+                raise
+            detail = exc.output.decode(errors="replace").strip()
+            print(
+                f"hdiutil create attempt {attempt}/{CONVERT_ATTEMPTS} failed "
+                f"({detail!r}); retrying in {CONVERT_DELAY_SECONDS}s"
+            )
+            time.sleep(CONVERT_DELAY_SECONDS)
+    raise AssertionError("unreachable")
+
+
 def convert(writable: Path, final: Path) -> bytes:
     """Compress the styled image. A short-lived "Resource temporarily unavailable" is retried.
 
@@ -239,8 +274,17 @@ def main() -> None:
     parser.add_argument("image", type=Path)
     parser.add_argument("app_name")
     parser.add_argument("background", type=Path)
+    parser.add_argument(
+        "--create-from",
+        type=Path,
+        metavar="STAGING",
+        help="first build the image from this folder (retrying a busy disk)",
+    )
+    parser.add_argument("--volname", default="YouThumber")
     args = parser.parse_args()
     try:
+        if args.create_from is not None:
+            create_image(args.create_from, args.image, args.volname)
         restyle(args.image, args.app_name, args.background)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         if isinstance(exc, subprocess.CalledProcessError):
