@@ -191,10 +191,7 @@ jobs:
           staging=$(mktemp -d)
           ditto release/YouThumber.app "$staging/YouThumber.app"
           ln -s /Applications "$staging/Applications"
-          hdiutil create -volname YouThumber -srcfolder "$staging" -ov -format UDZO \
-            "release/YouThumber-macOS-arm64.dmg"
-
-          python3 packaging/dmg/restyle.py release/YouThumber-macOS-arm64.dmg "YouThumber.app" packaging/dmg/welcome-youthumber.png
+          python3 packaging/dmg/restyle.py --create-from "$staging" --volname YouThumber release/YouThumber-macOS-arm64.dmg "YouThumber.app" packaging/dmg/welcome-youthumber.png
 
       - name: Sign and verify DMG
         env:

@@ -243,6 +243,53 @@ class Contract(unittest.TestCase):
         self.assertEqual(final, b"original signed image")
         self.assertGreaterEqual(converts, 5)
 
+    def _create_case(self, failures):
+        """Run create_image where the first `failures` `hdiutil create` calls fail."""
+        with tempfile.TemporaryDirectory() as td:
+            staging = Path(td) / "staging"
+            staging.mkdir()
+            image = Path(td) / "out.dmg"
+            attempts = []
+
+            def fake_run(*args):
+                self.assertEqual(args[:2], ("hdiutil", "create"))
+                attempts.append(args)
+                if image.exists():
+                    raise subprocess.CalledProcessError(
+                        1, args, b"hdiutil: create failed - File exists"
+                    )
+                if failures is None or len(attempts) <= failures:
+                    # A failed attempt can leave a partial output behind.
+                    image.write_bytes(b"partial")
+                    raise subprocess.CalledProcessError(
+                        1, args, b"hdiutil: create failed - Resource busy"
+                    )
+                image.write_bytes(b"new image")
+                return b"ok"
+
+            with (
+                mock.patch.object(layout, "run", fake_run),
+                mock.patch("time.sleep"),
+            ):
+                try:
+                    layout.create_image(staging, image, "YouThumber")
+                    error = None
+                except subprocess.CalledProcessError as exc:
+                    error = exc
+            return error, image.read_bytes() if image.exists() else None, len(attempts)
+
+    def test_transient_create_failure_is_retried(self):
+        # CI, tag v26.12.18.2: "hdiutil: create failed - Resource busy".
+        error, final, attempts = self._create_case(failures=2)
+        self.assertIsNone(error)
+        self.assertEqual(final, b"new image")
+        self.assertEqual(attempts, 3)
+
+    def test_a_create_that_never_works_still_fails(self):
+        error, _final, attempts = self._create_case(failures=None)
+        self.assertIsNotNone(error)
+        self.assertGreaterEqual(attempts, 5)
+
     def test_optional_capture_failure_is_after_commit(self):
         source = (HERE / "restyle.py").read_text()
         self.assertLess(
