@@ -259,3 +259,9 @@ this merges, on the owner's word; check the macOS build's Sparkle steps before p
 Second keyed release, for the first real Sparkle update test (26.12.18.1 -> 26.12.18.2).
 Tag v26.12.18.2 only after this merges, on the owner's word. First run of the tag build's
 changelog release notes and appcast dispatch steps.
+
+## 2026-12-19: version bump 26.12.18.3
+
+Replaces 26.12.18.2, whose tag build failed in Create DMG (hdiutil create "Resource busy")
+and published nothing. Tag v26.12.18.2 is to be deleted from the remote by the owner.
+Tag v26.12.18.3 only after this merges, on the owner's word.
