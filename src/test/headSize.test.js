@@ -62,8 +62,8 @@ describe('matchHeadSizes', () => {
   })
 
   it('leaves speakers without a face out of the result and the average', () => {
-    const { targetHeight, transforms } = matchHeadSizes([small, entry('x', t(), null)])
-    expect(targetHeight).toBe(50)
+    const { targetHeight, transforms } = matchHeadSizes([small, big, entry('x', t(), null)])
+    expect(targetHeight).toBe(75)
     expect(transforms.x).toBeUndefined()
   })
 
