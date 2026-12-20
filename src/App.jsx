@@ -93,7 +93,7 @@ import {
 import { defaultRemoverRegistry } from './services/background-removal'
 import { compositeFromDataUrls } from './services/background-removal/composite'
 import { autoFrameSpeaker } from './modules/thumbnail/autoFrame'
-import { matchHeadSizes } from './modules/thumbnail/headSize'
+import { matchHeadSizes, measurementsStillValid } from './modules/thumbnail/headSize'
 import { measureSpeakerFace } from './modules/thumbnail/speakerFace'
 
 const blobToDataUrl = async (source) => {
@@ -361,6 +361,7 @@ function Editor({ initialProject }) {
 
   /** Scales every speaker so their heads end up the same size, each head staying put. */
   const handleMatchHeadSizes = async (referenceId) => {
+    const snapshot = project
     const candidates = project.speakers.filter((s) => s.sourceImageUrl && s.visible !== false)
     try {
       const measured = await Promise.all(
@@ -375,6 +376,12 @@ function Editor({ initialProject }) {
       const ids = Object.keys(transforms)
       if (ids.length < 2) {
         alert('Could not find a face in at least two of the photos.')
+        return
+      }
+      // Detection takes a while; if anything about these speakers changed meanwhile, the
+      // result is stale and applying it would overwrite the newer edit.
+      if (!measurementsStillValid(snapshot, getProject(), measured.map((m) => m.id))) {
+        alert('The photos or positions changed while the faces were measured. Try Match head sizes again.')
         return
       }
       setProject((prev) => ids.reduce((acc, id) => updateSpeakerTransform(acc, id, transforms[id]), prev))

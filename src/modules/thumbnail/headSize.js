@@ -88,3 +88,19 @@ export function faceToPixels(face, imageSize) {
     height: face.height * imageSize.height,
   }
 }
+
+/**
+ * Whether the speakers `ids` still look the way they did when `before` was measured:
+ * same photo, cutout and framing. Face detection is slow, and a match worked out from
+ * an old snapshot must not overwrite what the user did meanwhile.
+ */
+export function measurementsStillValid(before, now, ids) {
+  return ids.every((id) => {
+    const a = before.speakers.find((s) => s.id === id)
+    const b = now.speakers.find((s) => s.id === id)
+    if (!a || !b) return false
+    if (a.sourceImageUrl !== b.sourceImageUrl || a.cutoutUrl !== b.cutoutUrl) return false
+    const keys = new Set([...Object.keys(a.transform), ...Object.keys(b.transform)])
+    return [...keys].every((k) => (a.transform[k] ?? null) === (b.transform[k] ?? null))
+  })
+}
