@@ -28,6 +28,7 @@ from .actions import (
     list_actions,
 )
 from .appnap import hold as appnap_hold
+from .faces import HAS_FACES, detect_faces
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .matting import BACKEND, MATTER, MODEL, warm_up
 from .paths import get_dist_dir
@@ -147,6 +148,10 @@ class RemovalRequest(BaseModel):
     model: str = Field("apple-vision-ane", description="Segmentation model identifier")
     feather: float | None = None
     threshold: float | None = None
+
+
+class FaceDetectRequest(BaseModel):
+    image: str = Field(..., description="Base64 encoded source image or data URL")
 
 
 class GrabFrameRequest(BaseModel):
@@ -454,6 +459,26 @@ def create_app(dist_dir: Path | None = None, desktop: bool = False) -> FastAPI:
 
     # Plain `def`: BiRefNet takes ~10 s on the CPU, which would otherwise block the
     # event loop (and the 1.5 s health checks the page uses to find the engine).
+    @app.post("/detect-faces")
+    def detect_faces_endpoint(req: FaceDetectRequest) -> dict[str, Any]:
+        if not HAS_FACES:
+            raise HTTPException(
+                status_code=501, detail="Face detection requires macOS Vision"
+            )
+        try:
+            image_bytes = decode_base64_image(req.image)
+            with Image.open(io.BytesIO(image_bytes)) as img:
+                img.verify()
+        except (
+            binascii.Error,
+            ValueError,
+            Image.DecompressionBombError,
+            UnidentifiedImageError,
+            OSError,
+        ) as err:
+            raise HTTPException(status_code=400, detail="Invalid image data") from err
+        return {"faces": detect_faces(image_bytes)}
+
     @app.post("/remove")
     def remove_background(req: RemovalRequest) -> JSONResponse:
         start_time = time.time()
