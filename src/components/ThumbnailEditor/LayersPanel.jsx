@@ -2,11 +2,13 @@ import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import Icon from '../Icon'
 import { withDecorLayer } from '../../modules/thumbnail/decor'
 import { COMMANDS } from '../../modules/commands/commands'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { findElement } from '../../data/elements'
 
-function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer }) {
+function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer }) {
   const bugInput = useRef(null)
+  const [editing, setEditing] = useState(null) // { id, draft } while a name is being edited
+  const editDone = useRef(false)
   const layerLabels = {
     text: { name: 'Headline Text', icon: 'T', color: 'text-accent-400' },
     decor: { name: 'Graphics', icon: 'G', color: 'text-accent-400' },
@@ -36,6 +38,35 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
       color: 'text-accent-400',
     }
   })
+
+  // A name the user gave replaces the default one everywhere in the panel.
+  Object.entries(project.layerNames ?? {}).forEach(([id, name]) => {
+    if (layerLabels[id] && name) layerLabels[id] = { ...layerLabels[id], name }
+  })
+
+  // A speaker's layer is named by the speaker's own name (the field on its card), shown
+  // as "Left · Name"; every other layer carries a name of its own.
+  const speakerOf = (layerId) => project.speakers.find((sp) => sp.id === layerId)
+  const editableName = (layerId, shownName) => speakerOf(layerId)?.name ?? shownName
+
+  const startRename = (layerId, shownName) => {
+    if (!onRenameLayer) return
+    editDone.current = false
+    setEditing({ id: layerId, draft: editableName(layerId, shownName) })
+  }
+  const finishRename = (layerId, shownName, save) => {
+    if (editDone.current) return
+    editDone.current = true
+    const clean = (editing?.draft ?? '').trim()
+    setEditing(null)
+    if (!save) return
+    const current = editableName(layerId, shownName)
+    if (speakerOf(layerId)) {
+      if (clean !== current) onRenameLayer?.(layerId, clean)
+    } else if (clean === '' ? project.layerNames?.[layerId] : clean !== current) {
+      onRenameLayer?.(layerId, clean)
+    }
+  }
 
   // Older projects don't list the Graphics layer; show it where the canvas draws it.
   const layerOrder = withDecorLayer(project.layerOrder)
@@ -134,6 +165,9 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
                   onSelectLayer(layerId)
+                } else if (e.key === 'F2') {
+                  e.preventDefault()
+                  startRename(layerId, info.name)
                 }
               }}
               className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs cursor-pointer border transition-all select-none focus-visible:outline-2 focus-visible:outline-accent-300 ${
@@ -148,7 +182,36 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 >
                   {info.icon}
                 </span>
-                <span className="font-medium truncate max-w-[130px]">{info.name}</span>
+                {editing?.id === layerId ? (
+                  <input
+                    type="text"
+                    autoFocus
+                    aria-label={`Name of ${info.name}`}
+                    value={editing.draft}
+                    onChange={(e) => setEditing({ id: layerId, draft: e.target.value })}
+                    onClick={(e) => e.stopPropagation()}
+                    onDoubleClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Enter') finishRename(layerId, info.name, true)
+                      else if (e.key === 'Escape') finishRename(layerId, info.name, false)
+                    }}
+                    onBlur={() => finishRename(layerId, info.name, true)}
+                    onFocus={(e) => e.target.select()}
+                    className="w-[130px] rounded bg-gray-950 border border-accent-500 px-1 py-0.5 text-xs text-white outline-none"
+                  />
+                ) : (
+                  <span
+                    className="font-medium truncate max-w-[130px]"
+                    title={onRenameLayer ? 'Double-click to rename (F2)' : undefined}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation()
+                      startRename(layerId, info.name)
+                    }}
+                  >
+                    {info.name}
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>

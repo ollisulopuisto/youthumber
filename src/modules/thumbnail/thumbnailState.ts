@@ -184,6 +184,21 @@ export function speakerLabel(project: ThumbnailProject, speakerId: string): stri
   return name ? `${position} · ${name}` : position
 }
 
+/** The name the user gave a layer in the Layers panel, if any. */
+export function customLayerName(project: ThumbnailProject, layerId: LayerId): string | undefined {
+  return project.layerNames?.[layerId]
+}
+
+/** Names a layer. Surrounding spaces are dropped; an empty name restores the default. */
+export function setLayerName(project: ThumbnailProject, layerId: LayerId, name: string): ThumbnailProject {
+  const clean = name.trim()
+  const current = project.layerNames?.[layerId]
+  if (clean === (current ?? '')) return project
+  const { [layerId]: _old, ...others } = project.layerNames ?? {}
+  const layerNames = clean ? { ...others, [layerId]: clean } : others
+  return { ...project, updatedAt: new Date().toISOString(), layerNames }
+}
+
 /** Where auto-frame should aim this speaker, given its position in the current layout. */
 export function slotFrameFor(project: ThumbnailProject, speakerId: string): SlotFrame | undefined {
   const index = project.speakers.findIndex((s) => s.id === speakerId)

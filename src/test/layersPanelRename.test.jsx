@@ -132,4 +132,29 @@ describe('LayersPanel renaming', () => {
     await key(input(), 'Enter')
     expect(props.onReorderLayers).not.toHaveBeenCalled()
   })
+
+  describe('speaker layers', () => {
+    const speakerProject = {
+      ...baseProject,
+      speakers: [{ id: 's1', name: 'Host', visible: true }],
+      layerOrder: ['background', 's1', 'text'],
+    }
+
+    it('edit the speaker name, the same one the card shows, not a second label', async () => {
+      const props = await setup(speakerProject)
+      await doubleClick(nameOf('Centre · Host') ?? nameOf('Left · Host') ?? nameOf('Solo · Host'))
+      expect(input().value).toBe('Host')
+      type(input(), 'Olli')
+      await key(input(), 'Enter')
+      expect(props.onRenameLayer).toHaveBeenCalledWith('s1', 'Olli')
+    })
+
+    it('can empty the speaker name', async () => {
+      const props = await setup(speakerProject)
+      await doubleClick(nameOf('Centre · Host') ?? nameOf('Left · Host') ?? nameOf('Solo · Host'))
+      type(input(), '')
+      await key(input(), 'Enter')
+      expect(props.onRenameLayer).toHaveBeenCalledWith('s1', '')
+    })
+  })
 })

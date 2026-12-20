@@ -210,6 +210,8 @@ export interface ThumbnailProject {
   /** Logos / bugs; missing on older projects. */
   bugs?: BugState[]
   layerOrder: LayerId[]
+  /** Names the user gave layers in the Layers panel, by layer id; missing means the default name. */
+  layerNames?: Record<LayerId, string>
 }
 
 /** Where auto-frame aims a speaker's detected person: centre point and height, in canvas px. */

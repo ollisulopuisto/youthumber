@@ -48,6 +48,7 @@ import {
   setSpeakerManualMaskEnabled,
   activeManualMaskUrl,
   toggleSpeakerVisibility,
+  setLayerName,
   clearSpeakerImage,
   renameSpeaker,
   setSpeakerCount,
@@ -587,6 +588,12 @@ function Editor({ initialProject }) {
     setProject((prev) => reorderLayers(prev, newOrder))
   }
 
+  const handleRenameLayer = (layerId, name) => {
+    setProject((prev) =>
+      isSpeakerLayer(layerId) ? renameSpeaker(prev, layerId, name) : setLayerName(prev, layerId, name)
+    )
+  }
+
   const handleToggleVisibility = (layerId) => {
     if (isSpeakerLayer(layerId)) {
       setProject((prev) => toggleSpeakerVisibility(prev, layerId))
@@ -927,6 +934,7 @@ function Editor({ initialProject }) {
             onSelectLayer={setSelectedLayer}
             onReorderLayers={handleReorderLayers}
             onToggleVisibility={handleToggleVisibility}
+            onRenameLayer={handleRenameLayer}
             onAddElement={() => setShowElementPicker(true)}
             onAddText={handleAddText}
             onAddBug={handleAddBug}
