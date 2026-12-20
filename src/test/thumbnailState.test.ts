@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { exportProjectToJSON, importProjectFromJSON } from '../modules/thumbnail/thumbnailStorage'
 import {
   createDefaultProject,
   setSpeakerSource,
@@ -11,6 +12,9 @@ import {
   setSpeakerCount,
   moveSpeaker,
   renameSpeaker,
+  setLayerName,
+  customLayerName,
+  reframeTargets,
   slotFrameFor,
   speakerLabel,
   isSpeakerLayer,
@@ -349,5 +353,57 @@ describe('Extra text layers and bugs', () => {
     project = removeBug(project, bug.id)
     expect(project.bugs).toEqual([])
     expect(project.layerOrder).not.toContain(bug.id)
+  })
+})
+
+describe('layer names', () => {
+  it('a layer has no custom name until one is set', () => {
+    expect(customLayerName(createDefaultProject('x', 2), 'text')).toBeUndefined()
+  })
+
+  it('setLayerName trims and stores a custom name for any layer id', () => {
+    const project = createDefaultProject('x', 2)
+    const next = setLayerName(project, 'text', '  Main headline  ')
+    expect(customLayerName(next, 'text')).toBe('Main headline')
+    expect(customLayerName(project, 'text')).toBeUndefined() // the original is untouched
+    const speakerId = project.speakers[0].id
+    expect(customLayerName(setLayerName(next, speakerId, 'Olli'), speakerId)).toBe('Olli')
+    expect(customLayerName(setLayerName(next, speakerId, 'Olli'), 'text')).toBe('Main headline')
+  })
+
+  it('an empty name restores the default', () => {
+    const named = setLayerName(createDefaultProject('x', 2), 'decor', 'Sparkles')
+    const cleared = setLayerName(named, 'decor', '   ')
+    expect(customLayerName(cleared, 'decor')).toBeUndefined()
+    expect(cleared.layerNames ?? {}).not.toHaveProperty('decor')
+  })
+
+  it('a rename that changes nothing returns the same project', () => {
+    const named = setLayerName(createDefaultProject('x', 2), 'decor', 'Sparkles')
+    expect(setLayerName(named, 'decor', 'Sparkles')).toBe(named)
+    const plain = createDefaultProject('x', 2)
+    expect(setLayerName(plain, 'decor', '')).toBe(plain)
+  })
+
+  it('names survive an export and import', () => {
+    const named = setLayerName(createDefaultProject('x', 2), 'text', 'Hook')
+    const again = importProjectFromJSON(exportProjectToJSON(named))
+    expect(customLayerName(again, 'text')).toBe('Hook')
+  })
+})
+
+describe('reframeTargets', () => {
+  it('only the replaced speaker is re-framed when a photo is swapped', () => {
+    const before = createDefaultProject('x', 3)
+    const after = setSpeakerSource(before, before.speakers[1].id, 'new-photo')
+    expect(reframeTargets(before, after, before.speakers[1].id)).toEqual([before.speakers[1].id])
+  })
+
+  it('everyone is re-framed when the canvas changes shape', () => {
+    const before = createDefaultProject('x', 3)
+    const after = { ...before, canvas: { width: 720, height: 1280 } }
+    expect(reframeTargets(before, after, before.speakers[1].id)).toEqual(
+      before.speakers.map((s) => s.id)
+    )
   })
 })

@@ -175,6 +175,20 @@ export function switchProjectToLandscape(project: ThumbnailProject): ThumbnailPr
   return applyLayout(next, getDefaultLayout(next.speakers.length))
 }
 
+/**
+ * Which speakers need auto-framing after `before` became `after` because of a change
+ * to `speakerId`: just that speaker, unless the canvas changed shape, which moves everyone.
+ */
+export function reframeTargets(
+  before: ThumbnailProject,
+  after: ThumbnailProject,
+  speakerId: string
+): string[] {
+  const reshaped =
+    before.canvas.width !== after.canvas.width || before.canvas.height !== after.canvas.height
+  return reshaped ? after.speakers.map((s) => s.id) : [speakerId]
+}
+
 /** "Left · Olli": the speaker's position on the thumbnail plus their name. */
 export function speakerLabel(project: ThumbnailProject, speakerId: string): string {
   const index = project.speakers.findIndex((s) => s.id === speakerId)
@@ -182,6 +196,21 @@ export function speakerLabel(project: ThumbnailProject, speakerId: string): stri
   const position = positionLabels(project.speakers.length)[index]
   const name = project.speakers[index].name.trim()
   return name ? `${position} · ${name}` : position
+}
+
+/** The name the user gave a layer in the Layers panel, if any. */
+export function customLayerName(project: ThumbnailProject, layerId: LayerId): string | undefined {
+  return project.layerNames?.[layerId]
+}
+
+/** Names a layer. Surrounding spaces are dropped; an empty name restores the default. */
+export function setLayerName(project: ThumbnailProject, layerId: LayerId, name: string): ThumbnailProject {
+  const clean = name.trim()
+  const current = project.layerNames?.[layerId]
+  if (clean === (current ?? '')) return project
+  const { [layerId]: _old, ...others } = project.layerNames ?? {}
+  const layerNames = clean ? { ...others, [layerId]: clean } : others
+  return { ...project, updatedAt: new Date().toISOString(), layerNames }
 }
 
 /** Where auto-frame should aim this speaker, given its position in the current layout. */

@@ -48,6 +48,8 @@ import {
   setSpeakerManualMaskEnabled,
   activeManualMaskUrl,
   toggleSpeakerVisibility,
+  setLayerName,
+  reframeTargets,
   clearSpeakerImage,
   renameSpeaker,
   setSpeakerCount,
@@ -190,9 +192,10 @@ function Editor({ initialProject }) {
   }
 
   /** Re-runs auto-frame for every speaker with a cutout, aiming at their slot in `next`. */
-  const reframeSpeakers = async (next) => {
+  const reframeSpeakers = async (next, onlyIds) => {
     for (const speaker of next.speakers) {
       if (!speaker.cutoutUrl) continue
+      if (onlyIds && !onlyIds.includes(speaker.id)) continue
       const frame = slotFrameFor(next, speaker.id)
       if (!frame) continue
       try {
@@ -205,11 +208,11 @@ function Editor({ initialProject }) {
   }
 
   /** Applies a change that moves speakers between slots, then re-frames their cutouts. */
-  const applyAndReframe = (change) => {
+  const applyAndReframe = (change, speakerId) => {
     const next = change(project)
     if (next === project) return
     setProject(next)
-    reframeSpeakers(next)
+    reframeSpeakers(next, speakerId ? reframeTargets(project, next, speakerId) : undefined)
   }
 
   const handleSelectLayout = (layout) => {
@@ -285,7 +288,7 @@ function Editor({ initialProject }) {
       return metadata.height > metadata.width
         ? switchProjectToPortrait(withSource)
         : switchProjectToLandscape(withSource)
-    })
+    }, slotId)
     setSelectedLayer(slotId)
   }
 
@@ -585,6 +588,12 @@ function Editor({ initialProject }) {
   // Layer Actions
   const handleReorderLayers = (newOrder) => {
     setProject((prev) => reorderLayers(prev, newOrder))
+  }
+
+  const handleRenameLayer = (layerId, name) => {
+    setProject((prev) =>
+      isSpeakerLayer(layerId) ? renameSpeaker(prev, layerId, name) : setLayerName(prev, layerId, name)
+    )
   }
 
   const handleToggleVisibility = (layerId) => {
@@ -927,6 +936,7 @@ function Editor({ initialProject }) {
             onSelectLayer={setSelectedLayer}
             onReorderLayers={handleReorderLayers}
             onToggleVisibility={handleToggleVisibility}
+            onRenameLayer={handleRenameLayer}
             onAddElement={() => setShowElementPicker(true)}
             onAddText={handleAddText}
             onAddBug={handleAddBug}
@@ -955,8 +965,6 @@ function Editor({ initialProject }) {
             onUpdateBackground={handleUpdateBackground}
             onResetSpeakerTransform={handleResetSpeakerTransform}
             onUpdateSpeakerMaskOptions={handleUpdateSpeakerMaskOptions}
-            onEditMask={setMaskBrushSlot}
-            onToggleManualMask={handleToggleManualMask}
           />
           </div>
         </div>
@@ -966,6 +974,10 @@ function Editor({ initialProject }) {
           <SpeakerSlotsPanel
             project={project}
             {...speakerCardHandlers}
+            selectedLayer={selectedLayer}
+            onSelectSpeaker={setSelectedLayer}
+            onEditMask={setMaskBrushSlot}
+            onToggleManualMask={handleToggleManualMask}
             onUploadBackgroundImage={handleUploadBackgroundImage}
             onClearBackgroundImage={handleClearBackgroundImage}
             onOpenVideoScan={(speakerId) => setVideoScan({ targetSpeakerId: speakerId })}

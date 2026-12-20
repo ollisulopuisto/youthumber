@@ -47,6 +47,10 @@ const SpeakerCard = memo(function SpeakerCard({
   onRenameSpeaker,
   onMoveSpeaker,
   onOpenVideoScan,
+  onSelectSpeaker,
+  onEditMask,
+  onToggleManualMask,
+  selected,
 }) {
   const inputRef = useRef(null)
   const hasSource = !!speaker.sourceImageUrl
@@ -56,7 +60,11 @@ const SpeakerCard = memo(function SpeakerCard({
   return (
     <div
       data-speaker-id={speaker.id}
-      className="flex-1 min-w-[240px] bg-gray-900 border border-gray-800 rounded-xl p-3 flex flex-col gap-2.5 shadow-lg transition-shadow data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-accent-400 data-[drop-target=true]:border-accent-500"
+      aria-current={selected ? 'true' : undefined}
+      onClick={() => onSelectSpeaker?.(speaker.id)}
+      className={`flex-1 min-w-[240px] bg-gray-900 border rounded-xl p-3 flex flex-col gap-2.5 shadow-lg transition-shadow data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-accent-400 data-[drop-target=true]:border-accent-500 ${
+        selected ? 'border-accent-500/70 ring-1 ring-accent-500/40' : 'border-gray-800'
+      }`}
     >
       {/* Header: position, editable name, move left/right, clear */}
       <div className="flex items-center justify-between gap-2 border-b border-gray-800 pb-1.5">
@@ -211,6 +219,29 @@ const SpeakerCard = memo(function SpeakerCard({
               )}
             </div>
           )}
+
+          {speaker.maskUrl && !speaker.isProcessing && (
+            <div className="flex flex-col gap-1.5">
+              <button
+                onClick={() => onEditMask?.(speaker.id)}
+                className="w-full py-1.5 rounded text-xs font-medium border bg-gray-800 border-gray-700 text-gray-200 hover:bg-gray-700"
+                title="Paint the mask with a brush to fix what the remover got wrong"
+              >
+                {speaker.manualMaskUrl ? 'Edit hand-painted mask…' : 'Edit mask by hand…'}
+              </button>
+              {speaker.manualMaskUrl && (
+                <label className="flex items-center gap-2 text-[12px] text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={speaker.manualMaskEnabled !== false}
+                    onChange={(e) => onToggleManualMask?.(speaker.id, e.target.checked)}
+                    className="accent-accent-500"
+                  />
+                  Use hand edits (kept when background removal runs again)
+                </label>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -236,6 +267,10 @@ function SpeakerSlotsPanel({
   onUploadBackgroundImage,
   onClearBackgroundImage,
   onOpenVideoScan,
+  selectedLayer,
+  onSelectSpeaker,
+  onEditMask,
+  onToggleManualMask,
 }) {
   const bgInputRef = useRef(null)
   const videoScanAvailable = useDesktopVideoScanAvailable()
@@ -270,6 +305,10 @@ function SpeakerSlotsPanel({
             onRenameSpeaker={onRenameSpeaker}
             onMoveSpeaker={onMoveSpeaker}
             onOpenVideoScan={onOpenVideoScan}
+            onSelectSpeaker={onSelectSpeaker}
+            onEditMask={onEditMask}
+            onToggleManualMask={onToggleManualMask}
+            selected={selectedLayer === speaker.id}
           />
         ))}
 
