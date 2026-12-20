@@ -2,7 +2,7 @@
 
 All notable changes to YouThumber will be documented in this file.
 
-## [Unreleased]
+## [26.12.20.1] - 2026-12-20
 
 - Layers can be renamed: double-click a layer's name or press F2. An empty name restores the default; a speaker layer edits the speaker's own name.
 - Clicking a speaker card under the canvas selects that speaker's layer for moving and adjusting.

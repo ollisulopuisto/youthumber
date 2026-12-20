@@ -265,3 +265,9 @@ changelog release notes and appcast dispatch steps.
 Replaces 26.12.18.2, whose tag build failed in Create DMG (hdiutil create "Resource busy")
 and published nothing. Tag v26.12.18.2 is to be deleted from the remote by the owner.
 Tag v26.12.18.3 only after this merges, on the owner's word.
+
+## 2026-12-20: version bump 26.12.20.1
+
+Bump for the editor changes in #199: layer renaming, speaker-card selection,
+mask editing from the speaker card, and preserving the other speakers’ framing
+when replacing one photo. No tag or release in this PR.
