@@ -4,6 +4,10 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Match head sizes: scales every speaker so their heads are the same size on the canvas, each head staying where it is. Face sizes come from Apple Vision on the engine (macOS); the face on a speaker's cutout is theirs even when the photo holds several people. Button above the speaker cards, and in the command palette and View menu.
+
 - Layers can be renamed: double-click a layer's name or press F2. An empty name restores the default; a speaker layer edits the speaker's own name.
 - Clicking a speaker card under the canvas selects that speaker's layer for moving and adjusting.
 - The mask refinement ("Edit mask by hand…") moved to the speaker card, next to Re-run remover.

@@ -108,7 +108,7 @@ export function buildNativeMenuSpec() {
     {
       id: 'view',
       label: 'View',
-      items: [commandOnlyItem('toggleOrientation'), commandItem('palette')],
+      items: [commandOnlyItem('toggleOrientation'), commandOnlyItem('matchHeadSizes'), commandItem('palette')],
     },
     {
       id: 'window',

@@ -93,6 +93,8 @@ import {
 import { defaultRemoverRegistry } from './services/background-removal'
 import { compositeFromDataUrls } from './services/background-removal/composite'
 import { autoFrameSpeaker } from './modules/thumbnail/autoFrame'
+import { matchHeadSizes } from './modules/thumbnail/headSize'
+import { measureSpeakerFace } from './modules/thumbnail/speakerFace'
 
 const blobToDataUrl = async (source) => {
   if (typeof source === 'string') return source
@@ -354,6 +356,32 @@ function Editor({ initialProject }) {
       }
     } catch (err) {
       console.warn('Auto-frame failed:', err)
+    }
+  }
+
+  /** Scales every speaker so their heads end up the same size, each head staying put. */
+  const handleMatchHeadSizes = async (referenceId) => {
+    const candidates = project.speakers.filter((s) => s.sourceImageUrl && s.visible !== false)
+    try {
+      const measured = await Promise.all(
+        candidates.map(async (speaker) => {
+          const found = await measureSpeakerFace(speaker)
+          return found
+            ? { id: speaker.id, transform: speaker.transform, imageSize: found.imageSize, face: found.face }
+            : { id: speaker.id, face: null }
+        })
+      )
+      const { transforms } = matchHeadSizes(measured, { referenceId })
+      const ids = Object.keys(transforms)
+      if (ids.length < 2) {
+        alert('Could not find a face in at least two of the photos.')
+        return
+      }
+      setProject((prev) => ids.reduce((acc, id) => updateSpeakerTransform(acc, id, transforms[id]), prev))
+      const missed = measured.filter((m) => !m.face).length
+      if (missed) alert(`No face found in ${missed} photo${missed > 1 ? 's' : ''}; those were left as they are.`)
+    } catch (err) {
+      alert(err.message)
     }
   }
 
@@ -789,6 +817,7 @@ function Editor({ initialProject }) {
     resetMask: handleResetMask,
     removeBackground: handleTriggerRemoveBackground,
     autoFrame: (id) => handleAutoFrameSpeaker(id),
+    matchHeadSizes: () => handleMatchHeadSizes(),
     nudge: (id, dx, dy) => setProject((prev) => nudgeLayer(prev, id, dx, dy)),
     reorderLayers: handleReorderLayers,
   })
@@ -978,6 +1007,7 @@ function Editor({ initialProject }) {
             onSelectSpeaker={setSelectedLayer}
             onEditMask={setMaskBrushSlot}
             onToggleManualMask={handleToggleManualMask}
+            onMatchHeadSizes={handleMatchHeadSizes}
             onUploadBackgroundImage={handleUploadBackgroundImage}
             onClearBackgroundImage={handleClearBackgroundImage}
             onOpenVideoScan={(speakerId) => setVideoScan({ targetSpeakerId: speakerId })}
