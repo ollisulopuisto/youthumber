@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.20.1] - 2026-12-20
+
 ### Added
 
 - Match head sizes: scales every speaker so their heads are the same size on the canvas, each head staying where it is. Face sizes come from Apple Vision on the engine (macOS); the face on a speaker's cutout is theirs even when the photo holds several people. Button above the speaker cards, and in the command palette and View menu.
@@ -14,6 +16,7 @@ All notable changes to YouThumber will be documented in this file.
 ### Fixed
 
 - Swapping one host's photo no longer re-frames the other hosts; only that host is placed again.
+- A layer's custom name is removed together with the layer.
 
 ## [26.12.18.3] - 2026-12-19
 
