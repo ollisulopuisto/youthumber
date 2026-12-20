@@ -79,3 +79,12 @@ export function pickFace(faces, alpha) {
   }
   return best
 }
+
+/** A normalised face box as `{ cx, cy, height }` in source-image pixels. */
+export function faceToPixels(face, imageSize) {
+  return {
+    cx: (face.x + face.width / 2) * imageSize.width,
+    cy: (face.y + face.height / 2) * imageSize.height,
+    height: face.height * imageSize.height,
+  }
+}
