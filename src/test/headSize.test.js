@@ -4,6 +4,7 @@ import {
   faceToPixels,
   headCenterOnCanvas,
   matchHeadSizes,
+  measurementsStillValid,
   pickFace,
 } from '../modules/thumbnail/headSize'
 
@@ -101,5 +102,42 @@ describe('faceToPixels', () => {
       cy: 280,
       height: 240,
     })
+  })
+})
+
+describe('measurementsStillValid', () => {
+  const speaker = (id, over = {}) => ({
+    id,
+    sourceImageUrl: 'photo-' + id,
+    cutoutUrl: 'cut-' + id,
+    transform: t(),
+    ...over,
+  })
+  const project = (...speakers) => ({ speakers })
+
+  it('holds when nothing about the measured speakers changed', () => {
+    const before = project(speaker('a'), speaker('b'))
+    const now = project(speaker('a'), speaker('b'))
+    expect(measurementsStillValid(before, now, ['a', 'b'])).toBe(true)
+  })
+
+  it('fails when a speaker was moved or resized meanwhile', () => {
+    const before = project(speaker('a'), speaker('b'))
+    const now = project(speaker('a', { transform: t({ x: 10 }) }), speaker('b'))
+    expect(measurementsStillValid(before, now, ['a', 'b'])).toBe(false)
+  })
+
+  it('fails when a photo or cutout was replaced under the same id', () => {
+    const before = project(speaker('a'), speaker('b'))
+    expect(
+      measurementsStillValid(before, project(speaker('a', { sourceImageUrl: 'new' }), speaker('b')), ['a', 'b'])
+    ).toBe(false)
+    expect(
+      measurementsStillValid(before, project(speaker('a'), speaker('b', { cutoutUrl: 'new' })), ['a', 'b'])
+    ).toBe(false)
+  })
+
+  it('fails when a measured speaker disappeared', () => {
+    expect(measurementsStillValid(project(speaker('a'), speaker('b')), project(speaker('a')), ['a', 'b'])).toBe(false)
   })
 })
