@@ -429,3 +429,25 @@ def test_internal_server_errors_do_not_leak_exception_details(
     assert poll_res["status"] == "error"
     assert poll_res["error"] == "Video scan failed"
     assert secret_leak not in str(poll_res)
+
+
+def test_detect_faces_needs_vision(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setattr("youthumber.server.HAS_FACES", False)
+    res = client.post("/detect-faces", json={"image": _png_data_url()})
+    assert res.status_code == 501
+
+
+def test_detect_faces_returns_boxes(client: TestClient, monkeypatch) -> None:
+    box = {"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4}
+    monkeypatch.setattr("youthumber.server.HAS_FACES", True)
+    monkeypatch.setattr("youthumber.server.detect_faces", lambda _bytes: [box])
+    res = client.post("/detect-faces", json={"image": _png_data_url()})
+    assert res.status_code == 200
+    assert res.json() == {"faces": [box]}
+
+
+def test_detect_faces_rejects_corrupt_image(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setattr("youthumber.server.HAS_FACES", True)
+    bad = "data:image/png;base64," + base64.b64encode(b"nope").decode()
+    res = client.post("/detect-faces", json={"image": bad})
+    assert res.status_code == 400
