@@ -175,6 +175,20 @@ export function switchProjectToLandscape(project: ThumbnailProject): ThumbnailPr
   return applyLayout(next, getDefaultLayout(next.speakers.length))
 }
 
+/**
+ * Which speakers need auto-framing after `before` became `after` because of a change
+ * to `speakerId`: just that speaker, unless the canvas changed shape, which moves everyone.
+ */
+export function reframeTargets(
+  before: ThumbnailProject,
+  after: ThumbnailProject,
+  speakerId: string
+): string[] {
+  const reshaped =
+    before.canvas.width !== after.canvas.width || before.canvas.height !== after.canvas.height
+  return reshaped ? after.speakers.map((s) => s.id) : [speakerId]
+}
+
 /** "Left · Olli": the speaker's position on the thumbnail plus their name. */
 export function speakerLabel(project: ThumbnailProject, speakerId: string): string {
   const index = project.speakers.findIndex((s) => s.id === speakerId)

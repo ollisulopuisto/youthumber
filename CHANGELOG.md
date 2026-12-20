@@ -8,6 +8,10 @@ All notable changes to YouThumber will be documented in this file.
 - Clicking a speaker card under the canvas selects that speaker's layer for moving and adjusting.
 - The mask refinement ("Edit mask by hand…") moved to the speaker card, next to Re-run remover.
 
+### Fixed
+
+- Swapping one host's photo no longer re-frames the other hosts; only that host is placed again.
+
 ## [26.12.18.3] - 2026-12-19
 
 - The Mac installer image is built more reliably.
