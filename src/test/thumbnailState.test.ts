@@ -14,6 +14,7 @@ import {
   renameSpeaker,
   setLayerName,
   customLayerName,
+  reframeTargets,
   slotFrameFor,
   speakerLabel,
   isSpeakerLayer,
@@ -388,5 +389,21 @@ describe('layer names', () => {
     const named = setLayerName(createDefaultProject('x', 2), 'text', 'Hook')
     const again = importProjectFromJSON(exportProjectToJSON(named))
     expect(customLayerName(again, 'text')).toBe('Hook')
+  })
+})
+
+describe('reframeTargets', () => {
+  it('only the replaced speaker is re-framed when a photo is swapped', () => {
+    const before = createDefaultProject('x', 3)
+    const after = setSpeakerSource(before, before.speakers[1].id, 'new-photo')
+    expect(reframeTargets(before, after, before.speakers[1].id)).toEqual([before.speakers[1].id])
+  })
+
+  it('everyone is re-framed when the canvas changes shape', () => {
+    const before = createDefaultProject('x', 3)
+    const after = { ...before, canvas: { width: 720, height: 1280 } }
+    expect(reframeTargets(before, after, before.speakers[1].id)).toEqual(
+      before.speakers.map((s) => s.id)
+    )
   })
 })
