@@ -2,6 +2,12 @@
 
 All notable changes to YouThumber will be documented in this file.
 
+## [Unreleased]
+
+- Layers can be renamed: double-click a layer's name or press F2. An empty name restores the default; a speaker layer edits the speaker's own name.
+- Clicking a speaker card under the canvas selects that speaker's layer for moving and adjusting.
+- The mask refinement ("Edit mask by hand…") moved to the speaker card, next to Re-run remover.
+
 ## [26.12.18.3] - 2026-12-19
 
 - The Mac installer image is built more reliably.

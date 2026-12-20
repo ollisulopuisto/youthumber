@@ -963,8 +963,6 @@ function Editor({ initialProject }) {
             onUpdateBackground={handleUpdateBackground}
             onResetSpeakerTransform={handleResetSpeakerTransform}
             onUpdateSpeakerMaskOptions={handleUpdateSpeakerMaskOptions}
-            onEditMask={setMaskBrushSlot}
-            onToggleManualMask={handleToggleManualMask}
           />
           </div>
         </div>
@@ -974,6 +972,10 @@ function Editor({ initialProject }) {
           <SpeakerSlotsPanel
             project={project}
             {...speakerCardHandlers}
+            selectedLayer={selectedLayer}
+            onSelectSpeaker={setSelectedLayer}
+            onEditMask={setMaskBrushSlot}
+            onToggleManualMask={handleToggleManualMask}
             onUploadBackgroundImage={handleUploadBackgroundImage}
             onClearBackgroundImage={handleClearBackgroundImage}
             onOpenVideoScan={(speakerId) => setVideoScan({ targetSpeakerId: speakerId })}
