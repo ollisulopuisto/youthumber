@@ -566,7 +566,7 @@ export function addTextLayer(project: ThumbnailProject, layer: ExtraTextState): 
 
 export function removeTextLayer(project: ThumbnailProject, layerId: LayerId): ThumbnailProject {
   return {
-    ...project,
+    ...setLayerName(project, layerId, ''),
     updatedAt: new Date().toISOString(),
     textLayers: (project.textLayers ?? []).filter((t) => t.id !== layerId),
     layerOrder: project.layerOrder.filter((id) => id !== layerId),
@@ -597,7 +597,7 @@ export function updateBug(
 
 export function removeBug(project: ThumbnailProject, bugId: string): ThumbnailProject {
   return {
-    ...project,
+    ...setLayerName(project, bugId, ''),
     updatedAt: new Date().toISOString(),
     bugs: (project.bugs ?? []).filter((b) => b.id !== bugId),
     layerOrder: project.layerOrder.filter((id) => id !== bugId),
@@ -697,7 +697,7 @@ export function updateSticker(
 
 export function removeSticker(project: ThumbnailProject, stickerId: string): ThumbnailProject {
   return {
-    ...project,
+    ...setLayerName(project, stickerId, ''),
     updatedAt: new Date().toISOString(),
     stickers: (project.stickers ?? []).filter((s) => s.id !== stickerId),
     layerOrder: project.layerOrder.filter((id) => id !== stickerId),
