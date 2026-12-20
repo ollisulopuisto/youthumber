@@ -6,6 +6,9 @@ import { createDefaultProject } from '../modules/thumbnail/thumbnailState'
 import { listStoredProjects, loadProjectFromStorage } from '../modules/thumbnail/thumbnailStorage'
 
 const exportThumbnail = vi.hoisted(() => vi.fn().mockResolvedValue({}))
+const measureSpeakerFace = vi.hoisted(() => vi.fn())
+const observeCanvas = vi.hoisted(() => vi.fn())
+vi.mock('../modules/thumbnail/speakerFace', () => ({ measureSpeakerFace }))
 vi.mock('../modules/thumbnail/thumbnailStorage', () => ({
   listStoredProjects: vi.fn().mockResolvedValue([]),
   loadProjectFromStorage: vi.fn().mockResolvedValue(null),
@@ -13,7 +16,9 @@ vi.mock('../modules/thumbnail/thumbnailStorage', () => ({
 }))
 vi.mock('../components/ThumbnailEditor/ThumbnailStudioCanvas', async () => {
   const { useImperativeHandle, createElement } = await import('react')
-  return { default: function Canvas({ ref }) {
+  return { default: function Canvas(props) {
+    const { ref } = props
+    observeCanvas(props)
     useImperativeHandle(ref, () => ({ exportThumbnail }))
     return createElement('div', null, 'Canvas fixture')
   } }
@@ -70,6 +75,33 @@ describe('workspace and export defaults', () => {
     await act(async () => exportButton().click())
     expect(exportThumbnail).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 1, filename: expect.stringContaining('1280x720') }))
   })
+  it('does not include a speaker hidden while face detection was pending', async () => {
+    const restored = createDefaultProject('Two speakers')
+    restored.speakers = restored.speakers.map((speaker, index) => ({
+      ...speaker, sourceImageUrl: `data:image/png;base64,fixture${index}`,
+    }))
+    listStoredProjects.mockResolvedValue([{ id: restored.id }])
+    loadProjectFromStorage.mockResolvedValue(restored)
+    const finish = []
+    measureSpeakerFace.mockImplementation(() => new Promise((resolve) => finish.push(resolve)))
+    await mount()
+    const target = restored.speakers[0].id
+    const second = restored.speakers[1]
+    const currentCanvas = () => observeCanvas.mock.lastCall[0]
+    const match = [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Match head sizes')
+    await act(async () => match.click())
+    expect(finish).toHaveLength(2)
+    const hide = [...host.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Hide Left · Host')
+    expect(hide).toBeTruthy()
+    await act(async () => hide.click())
+    expect(currentCanvas().project.speakers.find((s) => s.id === target).visible).toBe(false)
+    await act(async () => finish.forEach((resolve, index) => resolve({
+      face: { cx: 150, cy: 150, height: index ? 80 : 40 }, imageSize: { width: 400, height: 400 },
+    })))
+    expect(currentCanvas().project.speakers[0].transform).toEqual(restored.speakers[0].transform)
+    expect(currentCanvas().project.speakers[1].transform).toEqual(second.transform)
+  })
+
   it('keeps a restored portrait canvas and uses its 1080p dimensions', async () => {
     const restored = createDefaultProject('Saved portrait')
     restored.canvas = { ...restored.canvas, width: 720, height: 1280 }
