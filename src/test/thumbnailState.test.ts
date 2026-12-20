@@ -26,6 +26,8 @@ import {
   addBug,
   updateBug,
   removeBug,
+  addSticker,
+  removeSticker,
   setBackgroundGradient,
   setBackgroundColor,
   updateBackground,
@@ -35,8 +37,30 @@ import {
   CANVAS_HEIGHT,
 } from '../modules/thumbnail/thumbnailState'
 import { getDefaultLayout, getLayout } from '../modules/thumbnail/layouts'
+import { findElement } from '../data/elements'
+import { newSticker } from '../modules/thumbnail/elementFit'
 
 describe('Thumbnail State Management', () => {
+  it('does not save or export names of deleted layers', () => {
+    let project = createDefaultProject()
+    const text = createTextLayer(project)
+    const bug = createBug(project, 'data:image/png;base64,logo', 'Logo', 20, 20)
+    const sticker = newSticker(findElement('live')!, 'stk_deletion')
+    project = addTextLayer(project, text)
+    project = addBug(project, bug)
+    project = addSticker(project, sticker, false)
+    project = setLayerName(project, 'background', 'Keep this label')
+    for (const [id, remove] of [
+      [text.id, removeTextLayer], [bug.id, removeBug], [sticker.id, removeSticker],
+    ] as const) {
+      const renamed = setLayerName(project, id, `Discard label ${id}`)
+      const deleted = remove(renamed, id)
+      expect(deleted.layerOrder).not.toContain(id)
+      expect(exportProjectToJSON(deleted)).not.toContain(`Discard label ${id}`)
+      expect(customLayerName(deleted, 'background')).toBe('Keep this label')
+    }
+  })
+
   it('creates a default two-speaker project on a 1280x720 canvas', () => {
     const project = createDefaultProject('My Thumbnail')
     const [host, guest] = project.speakers
