@@ -30,6 +30,7 @@ export interface CommandContext extends CommandState {
   openProjects(): void
   importVideo(): void
   toggleOrientation(): void
+  matchHeadSizes(): void
   openHelp(): void
   openPalette(): void
   addText(): void
@@ -372,6 +373,14 @@ export const COMMANDS: Command[] = [
     keywords: 'portrait landscape vertical horizontal 9:16 16:9 rotate',
     appliesTo: always,
     run: (ctx) => ctx.toggleOrientation(),
+  },
+  {
+    id: 'matchHeadSizes',
+    label: 'Match head sizes',
+    scope: 'app',
+    keywords: 'scale heads faces same size equal',
+    appliesTo: (_id, project) => project.speakers.filter((s) => s.sourceImageUrl).length >= 2,
+    run: (ctx) => ctx.matchHeadSizes(),
   },
   { id: 'palette', label: 'Find a command', shortcutId: 'palette', scope: 'key', appliesTo: always, run: (ctx) => ctx.openPalette() },
   {

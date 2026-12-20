@@ -271,6 +271,7 @@ function SpeakerSlotsPanel({
   onSelectSpeaker,
   onEditMask,
   onToggleManualMask,
+  onMatchHeadSizes,
 }) {
   const bgInputRef = useRef(null)
   const videoScanAvailable = useDesktopVideoScanAvailable()
@@ -279,6 +280,15 @@ function SpeakerSlotsPanel({
     <div className="w-full bg-gray-950/90 border-t border-gray-800 p-3 sm:p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MattingModelBanner />
+        {project.speakers.filter((s) => s.sourceImageUrl).length >= 2 && (
+          <button
+            onClick={() => onMatchHeadSizes()}
+            className="text-xs px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700 transition-colors"
+            title="Scale everyone so their heads are the same size, keeping each head in place"
+          >
+            Match head sizes
+          </button>
+        )}
         {videoScanAvailable && (
           <button
             onClick={() => onOpenVideoScan(null)}

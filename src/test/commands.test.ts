@@ -368,3 +368,27 @@ describe('toggleOrientation', () => {
     expect(toggleOrientation).toHaveBeenCalled()
   })
 })
+
+describe('matchHeadSizes', () => {
+  const command = COMMANDS.find((c) => c.id === 'matchHeadSizes')!
+  const withPhotos = (count: number) => {
+    const base = createDefaultProject('T', 3)
+    return {
+      ...base,
+      speakers: base.speakers.map((s, i) => (i < count ? { ...s, sourceImageUrl: 'data:,photo' } : s)),
+    }
+  }
+
+  it('is an app command, offered once two speakers have photos', () => {
+    expect(command).toBeDefined()
+    expect(command.scope).toBe('app')
+    expect(command.appliesTo(null, withPhotos(1))).toBe(false)
+    expect(command.appliesTo(null, withPhotos(2))).toBe(true)
+  })
+
+  it('runs the context handler', () => {
+    const matchHeadSizes = vi.fn()
+    command.run({ matchHeadSizes } as never)
+    expect(matchHeadSizes).toHaveBeenCalled()
+  })
+})
