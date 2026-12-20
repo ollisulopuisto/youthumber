@@ -95,6 +95,9 @@ export function faceToPixels(face, imageSize) {
  * an old snapshot must not overwrite what the user did meanwhile.
  */
 export function measurementsStillValid(before, now, ids) {
+  if (ids.some((id) => !now.speakers.some((s) => s.id === id && s.sourceImageUrl && s.visible !== false))) return false
+  // A newly visible speaker also changes the group average; don't match the old group.
+  if (now.speakers.filter((s) => s.sourceImageUrl && s.visible !== false).length !== ids.length) return false
   return ids.every((id) => {
     const a = before.speakers.find((s) => s.id === id)
     const b = now.speakers.find((s) => s.id === id)
