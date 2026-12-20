@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   apparentHeadHeight,
+  faceToPixels,
   headCenterOnCanvas,
   matchHeadSizes,
   pickFace,
@@ -90,5 +91,15 @@ describe('pickFace', () => {
   })
   it('returns null for no faces', () => {
     expect(pickFace([], grid)).toBeNull()
+  })
+})
+
+describe('faceToPixels', () => {
+  it('turns a normalised box into a centre and height in source pixels', () => {
+    expect(faceToPixels({ x: 0.1, y: 0.2, width: 0.2, height: 0.3 }, { width: 1000, height: 800 })).toEqual({
+      cx: 200,
+      cy: 280,
+      height: 240,
+    })
   })
 })
