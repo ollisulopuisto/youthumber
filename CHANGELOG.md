@@ -4,6 +4,11 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Portrait phone photos no longer come out sideways when the background is removed, and "Match head sizes" measures them correctly.
+- A speaker you have moved or resized keeps that place and size when the remover runs again or the photo is replaced. "Auto-frame" still puts them back in their slot.
+
 ## [26.12.20.1] - 2026-12-20
 
 ### Added

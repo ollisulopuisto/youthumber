@@ -79,7 +79,7 @@ async function click(label) {
   await settle()
 }
 async function upload() {
-  const input = host.querySelector('input[type="file"][accept^="image"]')
+  const input = host.querySelector('input[type="file"][accept="image/jpeg,image/png,image/webp"]')
   Object.defineProperty(input, 'files', { configurable: true, value: [new File(['new'], 'new.png', { type: 'image/png' })] })
   await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })) })
   await settle()

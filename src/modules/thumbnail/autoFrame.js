@@ -1,3 +1,5 @@
+import { headCenterOnCanvas } from './headSize'
+
 const SAMPLE_WIDTH = 240
 const ALPHA_THRESHOLD = 24
 
@@ -129,6 +131,32 @@ export function computeAutoFrameTransform(bbox, frame) {
     scaleX: Number(scale.toFixed(3)),
     scaleY: Number(scale.toFixed(3)),
   }
+}
+
+const personIn = ({ nx1, ny1, nx2, ny2, width, height }) => ({
+  cx: ((nx1 + nx2) / 2) * width,
+  cy: ((ny1 + ny2) / 2) * height,
+  height: (ny2 - ny1) * height,
+})
+
+/** The inverse of auto-framing: where a placed cutout's person is on the canvas, and how tall. */
+export function computePersonFrame(bbox, transform) {
+  const person = personIn(bbox)
+  const { x, y } = headCenterOnCanvas(transform, bbox, person)
+  return { centerX: x, centerY: y, personHeight: person.height * transform.scaleY }
+}
+
+/**
+ * Puts the person exactly on `frame`, given the layer's own rotation, flip and stretch
+ * (which stay as they are). Unlike auto-frame this is used to keep a hand-made placement.
+ */
+export function computeFrameTransform(bbox, frame, { rotation = 0, flipX = false, scaleX = 1, scaleY = 1 } = {}) {
+  const person = personIn(bbox)
+  if (person.height <= 0) return null
+  const scale = frame.personHeight / person.height
+  const scales = { scaleX: scale * (scaleX / scaleY), scaleY: scale }
+  const offset = headCenterOnCanvas({ x: 0, y: 0, ...scales, rotation, flipX }, bbox, person)
+  return { x: frame.centerX - offset.x, y: frame.centerY - offset.y, ...scales }
 }
 
 /** Computes a nice auto-framed transform for a speaker cutout, or null if detection failed. */

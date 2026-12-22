@@ -42,6 +42,8 @@ export interface SpeakerState {
   error?: string | null
   visible: boolean
   transform: TransformState
+  /** The user moved or resized this speaker, so auto-framing after a background removal leaves them be. */
+  placedByHand?: boolean
   maskOptions?: MaskRefinementOptions
   removerId?: string
   /** Part of the photo trimmed away, as fractions of its edges. Missing means uncropped. */

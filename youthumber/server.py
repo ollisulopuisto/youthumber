@@ -38,6 +38,7 @@ from .segmentation import (
     image_to_data_url,
     segment_image,
     segment_with_matting,
+    upright_image_bytes,
 )
 from .textures import HAS_CORE_IMAGE, TEXTURE_PRESETS, render_texture
 from .videoscan import (
@@ -469,6 +470,7 @@ def create_app(dist_dir: Path | None = None, desktop: bool = False) -> FastAPI:
             image_bytes = decode_base64_image(req.image)
             with Image.open(io.BytesIO(image_bytes)) as img:
                 img.verify()
+            image_bytes = upright_image_bytes(image_bytes)
         except (
             binascii.Error,
             ValueError,
@@ -491,6 +493,7 @@ def create_app(dist_dir: Path | None = None, desktop: bool = False) -> FastAPI:
             image_bytes = decode_base64_image(req.image)
             with Image.open(io.BytesIO(image_bytes)) as img:
                 img.verify()
+            image_bytes = upright_image_bytes(image_bytes)
         except (
             binascii.Error,
             ValueError,

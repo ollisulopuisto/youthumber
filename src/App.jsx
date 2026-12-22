@@ -41,7 +41,8 @@ import {
   setSpeakerProcessing,
   setSpeakerCutout,
   activeMaskUrl,
-  updateSpeakerTransform,
+  autoPlaceSpeaker,
+  placeSpeakerByHand,
   setSpeakerCrop,
   updateSpeakerMaskOptions,
   setSpeakerManualMask,
@@ -92,7 +93,12 @@ import {
 
 import { defaultRemoverRegistry } from './services/background-removal'
 import { compositeFromDataUrls } from './services/background-removal/composite'
-import { autoFrameSpeaker } from './modules/thumbnail/autoFrame'
+import {
+  autoFrameSpeaker,
+  computeCutoutBBox,
+  computeFrameTransform,
+  computePersonFrame,
+} from './modules/thumbnail/autoFrame'
 import { matchHeadSizes, measurementsStillValid } from './modules/thumbnail/headSize'
 import { measureSpeakerFace } from './modules/thumbnail/speakerFace'
 
@@ -202,7 +208,7 @@ function Editor({ initialProject }) {
       if (!frame) continue
       try {
         const transform = await autoFrameSpeaker(speaker.cutoutUrl, frame)
-        if (transform) setProject((prev) => updateSpeakerTransform(prev, speaker.id, transform))
+        if (transform) setProject((prev) => autoPlaceSpeaker(prev, speaker.id, transform))
       } catch (err) {
         console.warn('Auto-frame failed:', err)
       }
@@ -283,7 +289,28 @@ function Editor({ initialProject }) {
   }, [])
 
   // Speaker Actions
+  // Where a hand-placed speaker stood when their photo was replaced, so the new photo's
+  // person can take over the spot once its background is removed: slotId -> { sourceUrl, slot, frame }.
+  const heldPlacesRef = useRef(new Map())
+
+  const holdPlace = (slotId, sourceUrl) => {
+    const old = getSpeaker(project, slotId)
+    const slot = slotFrameFor(project, slotId)
+    const held = heldPlacesRef.current.get(slotId)
+    heldPlacesRef.current.delete(slotId)
+    if (old?.placedByHand && old.cutoutUrl) {
+      const frame = computeCutoutBBox(old.cutoutUrl)
+        .then((bbox) => bbox && computePersonFrame(bbox, old.transform))
+        .catch(() => null)
+      heldPlacesRef.current.set(slotId, { sourceUrl, slot, frame })
+    } else if (held && held.sourceUrl === old?.sourceImageUrl) {
+      // Replaced again before the background was removed: the place is still held.
+      heldPlacesRef.current.set(slotId, { ...held, sourceUrl })
+    }
+  }
+
   const handleUploadSpeakerSource = (slotId, sourceUrl, metadata) => {
+    holdPlace(slotId, sourceUrl)
     applyAndReframe((prev) => {
       const withSource = setSpeakerSource(prev, slotId, sourceUrl)
       if (!metadata?.fromVideo) return withSource
@@ -336,8 +363,7 @@ function Editor({ initialProject }) {
         )
       )
 
-      // Auto-frame using the Vision-generated cutout mask to find a nice spot
-      handleAutoFrameSpeaker(slotId, cutoutUrl)
+      await placeAfterRemoval(slotId, cutoutUrl)
     } catch (err) {
       console.error('Background removal failed:', err)
       alert(`Background removal failed: ${err.message}`)
@@ -345,14 +371,32 @@ function Editor({ initialProject }) {
     }
   }
 
+  /** Finds a fresh cutout its spot: the user's own if they chose one, else auto-frame. */
+  const placeAfterRemoval = async (slotId, cutoutUrl) => {
+    const speaker = getSpeaker(getProject(), slotId)
+    const held = heldPlacesRef.current.get(slotId)
+    heldPlacesRef.current.delete(slotId)
+    if (!speaker || speaker.placedByHand) return
+    // A layout change since then gave the speaker a new slot, so the old spot no longer applies.
+    if (held?.sourceUrl === speaker.sourceImageUrl && held?.slot === slotFrameFor(getProject(), slotId)) {
+      const [frame, bbox] = await Promise.all([held.frame, computeCutoutBBox(cutoutUrl).catch(() => null)])
+      const transform = frame && bbox && computeFrameTransform(bbox, frame, speaker.transform)
+      if (transform) {
+        setProject((prev) => placeSpeakerByHand(prev, slotId, transform))
+        return
+      }
+    }
+    await handleAutoFrameSpeaker(slotId, cutoutUrl)
+  }
+
   const handleAutoFrameSpeaker = async (slotId, cutoutUrlOverride) => {
     const cutoutUrl = cutoutUrlOverride || getSpeaker(project, slotId)?.cutoutUrl
-    const frame = slotFrameFor(project, slotId)
+    const frame = slotFrameFor(getProject(), slotId)
     if (!cutoutUrl || !frame) return
     try {
       const transform = await autoFrameSpeaker(cutoutUrl, frame)
       if (transform) {
-        setProject((prev) => updateSpeakerTransform(prev, slotId, transform))
+        setProject((prev) => autoPlaceSpeaker(prev, slotId, transform))
       }
     } catch (err) {
       console.warn('Auto-frame failed:', err)
@@ -384,7 +428,7 @@ function Editor({ initialProject }) {
         alert('The photos or positions changed while the faces were measured. Try Match head sizes again.')
         return
       }
-      setProject((prev) => ids.reduce((acc, id) => updateSpeakerTransform(acc, id, transforms[id]), prev))
+      setProject((prev) => ids.reduce((acc, id) => placeSpeakerByHand(acc, id, transforms[id]), prev))
       const missed = measured.filter((m) => !m.face).length
       if (missed) alert(`No face found in ${missed} photo${missed > 1 ? 's' : ''}; those were left as they are.`)
     } catch (err) {
@@ -397,7 +441,7 @@ function Editor({ initialProject }) {
   }
 
   const handleUpdateSpeakerTransform = useCallback((slotId, transform) => {
-    setProject((prev) => updateSpeakerTransform(prev, slotId, transform))
+    setProject((prev) => placeSpeakerByHand(prev, slotId, transform))
   }, [])
 
   const handleSetSpeakerCrop = useCallback((slotId, crop) => {
@@ -408,7 +452,7 @@ function Editor({ initialProject }) {
     const index = project.speakers.findIndex((s) => s.id === slotId)
     const slot = currentLayout(project).slots[index]
     if (!slot) return
-    setProject((prev) => updateSpeakerTransform(prev, slotId, { ...slot.transform }))
+    setProject((prev) => autoPlaceSpeaker(prev, slotId, { ...slot.transform }))
   }
 
   // Mask sliders fire on every pixel of a drag, and each recomposite decodes, masks and
