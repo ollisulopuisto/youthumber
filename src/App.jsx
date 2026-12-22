@@ -381,11 +381,16 @@ function Editor({ initialProject }) {
     const snapshot = getProject()
     const speaker = getSpeaker(snapshot, slotId)
     const held = heldPlacesRef.current.get(slotId)
-    heldPlacesRef.current.delete(slotId)
-    if (!speaker || speaker.placedByHand) return
+    const letGo = () => {
+      if (heldPlacesRef.current.get(slotId) === held) heldPlacesRef.current.delete(slotId)
+    }
+    if (!speaker || speaker.placedByHand) return letGo()
     // A layout change since then gave the speaker a new slot, so the old spot no longer applies.
     if (held?.sourceUrl === speaker.sourceImageUrl && held?.slot === slotFrameFor(snapshot, slotId)) {
       const [frame, bbox] = await Promise.all([held.frame, computeCutoutBBox(cutoutUrl).catch(() => null)])
+      // The remover ran again meanwhile: that run places its own cutout, in the same held place.
+      if (getSpeaker(getProject(), slotId)?.cutoutUrl !== speaker.cutoutUrl) return
+      letGo()
       const transform = frame && bbox && computeFrameTransform(bbox, frame, speaker.transform)
       if (transform) {
         setProject((prev) =>
@@ -394,6 +399,7 @@ function Editor({ initialProject }) {
         return
       }
     }
+    letGo()
     // The wait above may have let the user move the speaker.
     if (placementStillWanted(snapshot, getProject(), slotId)) await handleAutoFrameSpeaker(slotId, cutoutUrl)
   }

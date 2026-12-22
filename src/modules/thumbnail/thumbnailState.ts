@@ -347,7 +347,7 @@ export function autoPlaceSpeaker(
 
 /**
  * Whether a placement worked out for the speaker in `before` may still be applied to `now`.
- * Measuring a cutout takes a moment; a move, a new photo or a new slot meanwhile wins.
+ * Measuring a cutout takes a moment; a move, a new photo, cutout or slot meanwhile wins.
  */
 export function placementStillWanted(before: ThumbnailProject, now: ThumbnailProject, speakerId: string): boolean {
   const a = getSpeaker(before, speakerId)
@@ -356,6 +356,7 @@ export function placementStillWanted(before: ThumbnailProject, now: ThumbnailPro
     !!a &&
     !!b &&
     a.sourceImageUrl === b.sourceImageUrl &&
+    a.cutoutUrl === b.cutoutUrl &&
     slotFrameFor(before, speakerId) === slotFrameFor(now, speakerId) &&
     PLACEMENT_KEYS.every((k) => a.transform[k] === b.transform[k])
   )
