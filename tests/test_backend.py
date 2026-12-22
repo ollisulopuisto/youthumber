@@ -451,3 +451,36 @@ def test_detect_faces_rejects_corrupt_image(client: TestClient, monkeypatch) -> 
     bad = "data:image/png;base64," + base64.b64encode(b"nope").decode()
     res = client.post("/detect-faces", json={"image": bad})
     assert res.status_code == 400
+
+
+def _sideways_phone_photo() -> str:
+    """A portrait photo stored as 80x60 with "rotate 90 degrees" in EXIF, as phones do."""
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    buf = io.BytesIO()
+    Image.new("RGB", (80, 60), (200, 50, 50)).save(buf, format="JPEG", exif=exif)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def test_remove_background_honours_exif_rotation(client: TestClient) -> None:
+    # The browser shows the photo upright (60x80); the cutout and mask must match it.
+    res = client.post("/remove", json={"image": _sideways_phone_photo()})
+    assert res.status_code == 200
+    for key in ("image", "mask"):
+        encoded = res.json()[key].split(",", 1)[1]
+        assert Image.open(io.BytesIO(base64.b64decode(encoded))).size == (60, 80)
+
+
+def test_detect_faces_honours_exif_rotation(client: TestClient, monkeypatch) -> None:
+    sizes = []
+
+    def fake_detect(image_bytes: bytes) -> list:
+        img = Image.open(io.BytesIO(image_bytes))
+        sizes.append((img.size, img.getexif().get(0x0112, 1)))
+        return []
+
+    monkeypatch.setattr("youthumber.server.HAS_FACES", True)
+    monkeypatch.setattr("youthumber.server.detect_faces", fake_detect)
+    res = client.post("/detect-faces", json={"image": _sideways_phone_photo()})
+    assert res.status_code == 200
+    assert sizes == [((60, 80), 1)]

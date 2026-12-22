@@ -101,6 +101,7 @@ function placeInSlots(speakers: SpeakerState[], layout: LayoutPreset): SpeakerSt
   return speakers.map((speaker, i) => ({
     ...speaker,
     transform: { ...layout.slots[i].transform },
+    placedByHand: undefined,
   }))
 }
 
@@ -257,6 +258,7 @@ export function setSpeakerSource(
     objectsMaskUrl: null,
     manualMaskUrl: null,
     manualMaskEnabled: undefined,
+    placedByHand: undefined,
     isProcessing: false,
     processingProgress: 0,
     error: null,
@@ -315,6 +317,49 @@ export function updateSpeakerTransform(
     ...s,
     transform: { ...s.transform, ...transform },
   }))
+}
+
+const PLACEMENT_KEYS = ['x', 'y', 'scaleX', 'scaleY', 'rotation'] as const
+
+/** A move, resize or rotation by the user. Flipping alone doesn't count as placing. */
+export function placeSpeakerByHand(
+  project: ThumbnailProject,
+  speakerId: string,
+  transform: Partial<TransformState>
+): ThumbnailProject {
+  const old = getSpeaker(project, speakerId)?.transform
+  const moved = PLACEMENT_KEYS.some((k) => transform[k] !== undefined && transform[k] !== old?.[k])
+  const next = updateSpeakerTransform(project, speakerId, transform)
+  return moved ? updateSpeaker(next, speakerId, (s) => ({ ...s, placedByHand: true })) : next
+}
+
+/** A placement the app worked out (auto-frame, reset): later removals may re-frame it. */
+export function autoPlaceSpeaker(
+  project: ThumbnailProject,
+  speakerId: string,
+  transform: Partial<TransformState>
+): ThumbnailProject {
+  return updateSpeaker(updateSpeakerTransform(project, speakerId, transform), speakerId, (s) => ({
+    ...s,
+    placedByHand: undefined,
+  }))
+}
+
+/**
+ * Whether a placement worked out for the speaker in `before` may still be applied to `now`.
+ * Measuring a cutout takes a moment; a move, a new photo, cutout or slot meanwhile wins.
+ */
+export function placementStillWanted(before: ThumbnailProject, now: ThumbnailProject, speakerId: string): boolean {
+  const a = getSpeaker(before, speakerId)
+  const b = getSpeaker(now, speakerId)
+  return (
+    !!a &&
+    !!b &&
+    a.sourceImageUrl === b.sourceImageUrl &&
+    a.cutoutUrl === b.cutoutUrl &&
+    slotFrameFor(before, speakerId) === slotFrameFor(now, speakerId) &&
+    PLACEMENT_KEYS.every((k) => a.transform[k] === b.transform[k])
+  )
 }
 
 /** Trims (or with `undefined` restores) a speaker's photo. The crop is normalized so a hand-edited value cannot hide the photo. */
@@ -416,8 +461,8 @@ export function moveSpeaker(project: ThumbnailProject, speakerId: string, delta:
   const speakers = [...project.speakers]
   ;[speakers[from], speakers[to]] = [speakers[to], speakers[from]]
   const layout = currentLayout(project)
-  speakers[from] = { ...speakers[from], transform: { ...layout.slots[from].transform } }
-  speakers[to] = { ...speakers[to], transform: { ...layout.slots[to].transform } }
+  speakers[from] = { ...speakers[from], transform: { ...layout.slots[from].transform }, placedByHand: undefined }
+  speakers[to] = { ...speakers[to], transform: { ...layout.slots[to].transform }, placedByHand: undefined }
 
   return { ...project, updatedAt: new Date().toISOString(), speakers }
 }
@@ -734,7 +779,7 @@ export function nudgeLayer(project: ThumbnailProject, layerId: LayerId, dx: numb
   const speaker = getSpeaker(project, layerId)
   if (speaker) {
     const { x, y } = speaker.transform
-    return updateSpeakerTransform(project, layerId, { x: x + dx, y: y + dy })
+    return placeSpeakerByHand(project, layerId, { x: x + dx, y: y + dy })
   }
   const text = layerId === 'text' ? project.text : project.textLayers?.find((t) => t.id === layerId)
   if (text) {

@@ -6,7 +6,7 @@ import logging
 import sys
 from importlib.util import find_spec
 
-from PIL import Image, ImageFilter
+from PIL import ExifTags, Image, ImageFilter, ImageOps
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,22 @@ def decode_base64_image(image_str: str) -> bytes:
     else:
         encoded = image_str
     return base64.b64decode(encoded, validate=True)
+
+
+def upright_image_bytes(image_bytes: bytes) -> bytes:
+    """The image with its EXIF rotation applied to the pixels.
+
+    Phones store portrait photos sideways plus a "rotate me" tag. Browsers obey the tag,
+    but PIL and CGImage hand out the raw pixels, so masks and face boxes made from them
+    would not line up with what the editor shows. Upright images are returned untouched.
+    """
+    with Image.open(io.BytesIO(image_bytes)) as img:
+        if img.getexif().get(ExifTags.Base.Orientation, 1) == 1:
+            return image_bytes
+        upright = ImageOps.exif_transpose(img)
+    buf = io.BytesIO()
+    upright.convert("RGB").save(buf, format="PNG", compress_level=1)
+    return buf.getvalue()
 
 
 def image_to_data_url(image: Image.Image, format: str = "PNG") -> str:
