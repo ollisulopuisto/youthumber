@@ -60,7 +60,7 @@ jobs:
     name: Build macOS Standalone App (Apple Silicon)
     needs: [changes, credential-scope]
     if: >-
-      always() && needs.credential-scope.outputs.package == 'true' &&
+      !cancelled() && needs.credential-scope.outputs.package == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
        startsWith(github.ref, 'refs/tags/v') ||
        needs.changes.outputs.packaging == 'true')

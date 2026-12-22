@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -62,23 +63,51 @@ DETACH_ATTEMPTS = 5
 DETACH_DELAY_SECONDS = 3
 
 
-def detach(mounted: Path) -> None:
-    """Detach the styling volume. A busy disk is never forced, but a short-lived refusal
-    is retried, and a volume that is already gone counts as detached.
+def attached_device(image: Path) -> str | None:
+    """The disk (/dev/diskN) the image file is attached as, or None when it is not."""
+    try:
+        images = plistlib.loads(run("hdiutil", "info", "-plist")).get("images", [])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    for entry in images:
+        if os.path.realpath(entry.get("image-path", "")) != os.path.realpath(image):
+            continue
+        names = [e.get("dev-entry", "") for e in entry.get("system-entities", [])]
+        disks = [
+            int(m[1]) for m in (re.fullmatch(r"/dev/disk(\d+)", n) for n in names) if m
+        ]
+        # An APFS image is its own disk plus a container made from it, numbered later.
+        if disks:
+            return f"/dev/disk{min(disks)}"
+    return None
 
-    CI once failed here with "hdiutil: detach failed - No such file or directory" on a
-    run whose identical tag build passed. The layout was already saved and synced before
-    this point, so a volume that is no longer mounted needs nothing more.
+
+def detach(mounted: Path, image: Path) -> None:
+    """Detach the styling volume and its disk image, retrying a short-lived refusal.
+
+    hdiutil can unmount the volume and still fail to eject the image ("couldn't eject
+    disk5 - Resource busy"). CI once took that as detached, and every convert after it
+    failed on the attached image. So it is done only when the volume is unmounted and
+    the image is no longer attached. A volume that is already gone counts as detached.
+
+    A mounted volume is never forced. An image without one is, as the last attempt: the
+    layout was saved and synced before this point, so there is nothing left to lose.
     """
+    target, force = str(mounted), []
     for attempt in range(1, DETACH_ATTEMPTS + 1):
         try:
-            run("hdiutil", "detach", str(mounted))
+            run("hdiutil", "detach", target, *force)
             return
         except subprocess.CalledProcessError as exc:
             detail = exc.output.decode(errors="replace").strip()
             if not os.path.ismount(mounted):
-                print(f"hdiutil detach said {detail!r}; {mounted} is no longer mounted")
-                return
+                device = attached_device(image)
+                if device is None:
+                    print(f"hdiutil detach said {detail!r}; {mounted} is gone")
+                    return
+                target = device
+                if attempt == DETACH_ATTEMPTS - 1:
+                    force = ["-force"]
             if attempt == DETACH_ATTEMPTS:
                 # Make the cause visible next time: which images and volumes exist now.
                 try:
@@ -88,7 +117,7 @@ def detach(mounted: Path) -> None:
                 raise
             print(
                 f"hdiutil detach attempt {attempt}/{DETACH_ATTEMPTS} failed "
-                f"({detail!r}); retrying in {DETACH_DELAY_SECONDS}s"
+                f"({detail!r}); retrying {target} in {DETACH_DELAY_SECONDS}s"
             )
             time.sleep(DETACH_DELAY_SECONDS)
 
@@ -245,7 +274,7 @@ def restyle(image: Path, app_name: str, background: Path) -> None:
             if not ds_store.is_file() or ds_store.stat().st_size == 0:
                 raise RuntimeError("Finder did not save the layout")
             run("sync")
-            detach(mounted)
+            detach(mounted, writable)
             attached = False
             final = work / "styled.dmg"
             print(convert(writable, final).decode())
@@ -253,8 +282,8 @@ def restyle(image: Path, app_name: str, background: Path) -> None:
             os.replace(final, image)
         finally:
             if attached:
-                # Do not force-detach a possibly busy disk. Failure is visible.
-                detach(mounted)
+                # A mounted volume is never forced. Failure is visible.
+                detach(mounted, writable)
     print(f"DMG welcome layout saved: {image.name}; sign/notarize only after this step")
     if (
         os.environ.get("DMG_WELCOME_CAPTURE_LOG") == "1"
