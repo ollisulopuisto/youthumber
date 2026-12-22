@@ -77,3 +77,12 @@ def test_only_the_build_workflow_itself_triggers_a_macos_build() -> None:
 def test_every_workflow_change_still_runs_the_linux_tests() -> None:
     for name in ("frontend", "backend"):
         assert ".github/workflows/**" in _filter_paths(name)
+
+
+def test_a_newer_merge_really_replaces_an_older_macos_build() -> None:
+    # `if: always()` ignores cancellation: GitHub ran a superseded build to its end.
+    # !cancelled() still lets the job start when the skipped "changes" job is a need.
+    text = (WORKFLOW.parent / "build-binaries.yml").read_text()
+    job = text[text.index("  build-macos:") :].split("    runs-on:")[0]
+    assert "!cancelled()" in job
+    assert "always()" not in job

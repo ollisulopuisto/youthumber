@@ -178,6 +178,113 @@ class Contract(unittest.TestCase):
             detaches, 5, "a busy volume is retried several times before giving up"
         )
 
+    def _stuck_image_case(self, ejects_after):
+        """The volume unmounts but its disk image stays attached, and convert fails on it.
+
+        The image lets go on the `ejects_after`th detach of its device (None: never,
+        "force": only when forced).
+        """
+        with tempfile.TemporaryDirectory() as td:
+            image = Path(td) / "test image.dmg"
+            image.write_bytes(b"original signed image")
+            background = HERE / next(HERE.glob("welcome*.png")).name
+            state = {"writable": None, "mounted": False}
+            device_detaches = []
+
+            def fail(args, text):
+                raise subprocess.CalledProcessError(1, args, text)
+
+            def fake_run(*args):
+                if args[:2] == ("hdiutil", "convert"):
+                    if "UDZO" in args and state["writable"]:
+                        fail(
+                            args,
+                            b"hdiutil: convert failed - Resource temporarily unavailable",
+                        )
+                    Path(args[-1]).write_bytes(b"new image")
+                elif args[:2] == ("hdiutil", "attach"):
+                    mount = Path(args[args.index("-mountpoint") + 1])
+                    (mount / "Test App.app").mkdir()
+                    state.update(writable=args[2], mounted=True)
+                    return plistlib.dumps(
+                        {"system-entities": [{"mount-point": str(mount)}]}
+                    )
+                elif args[:3] == ("hdiutil", "info", "-plist"):
+                    images = [
+                        {
+                            "image-path": "/somewhere/else.dmg",
+                            "system-entities": [{"dev-entry": "/dev/disk2"}],
+                        }
+                    ]
+                    if state["writable"]:
+                        # An APFS image: its own disk, plus the container made from it.
+                        images.append(
+                            {
+                                "image-path": state["writable"],
+                                "system-entities": [
+                                    {"dev-entry": "/dev/disk10s1"},
+                                    {"dev-entry": "/dev/disk10"},
+                                    {"dev-entry": "/dev/disk9"},
+                                    {"dev-entry": "/dev/disk9s1"},
+                                ],
+                            }
+                        )
+                    return plistlib.dumps({"images": images})
+                elif args[0] == "osascript":
+                    (Path(args[2]) / ".DS_Store").write_bytes(b"layout")
+                elif args[:2] == ("hdiutil", "detach"):
+                    if args[2] == "/dev/disk9":
+                        device_detaches.append(args)
+                        if ejects_after == len(device_detaches) or (
+                            ejects_after == "force" and "-force" in args
+                        ):
+                            state["writable"] = None
+                            return b"ok"
+                    else:
+                        self.assertTrue(state["mounted"], args)
+                        self.assertNotIn("-force", args)
+                        state["mounted"] = False
+                    fail(args, b'hdiutil: couldn\'t eject "disk10" - Resource busy')
+                return b"ok"
+
+            with (
+                mock.patch.object(layout.sys, "platform", "darwin"),
+                mock.patch.object(layout, "run", fake_run),
+                mock.patch.object(
+                    layout.os.path, "ismount", lambda _p: state["mounted"]
+                ),
+                mock.patch("time.sleep"),
+                mock.patch.dict(os.environ, {"DMG_WELCOME_CAPTURE_LOG": "0"}),
+            ):
+                try:
+                    layout.restyle(image, "Test App.app", background)
+                    error = None
+                except subprocess.CalledProcessError as exc:
+                    error = exc
+            return error, image.read_bytes(), device_detaches
+
+    def test_an_image_left_attached_after_its_volume_unmounts_is_ejected(self):
+        # CI: "couldn't eject disk5 - Resource busy" with the volume gone counted as
+        # detached, and all five converts then failed on the still attached image.
+        error, final, detaches = self._stuck_image_case(ejects_after=2)
+        self.assertIsNone(error)
+        self.assertEqual(final, b"new image")
+        self.assertFalse(any("-force" in d for d in detaches))
+
+    def test_a_stuck_image_without_a_volume_is_forced_only_as_the_last_resort(self):
+        error, final, detaches = self._stuck_image_case(ejects_after="force")
+        self.assertIsNone(error)
+        self.assertEqual(final, b"new image")
+        self.assertGreaterEqual(len(detaches), 3)
+        self.assertEqual(
+            ["-force" in d for d in detaches].index(True), len(detaches) - 1
+        )
+
+    def test_an_image_that_never_ejects_fails_and_keeps_the_original(self):
+        error, final, _ = self._stuck_image_case(ejects_after=None)
+        self.assertIsNotNone(error)
+        self.assertEqual(final, b"original signed image")
+
     def _convert_case(self, failures):
         """Run restyle where the first `failures` final `hdiutil convert` calls fail."""
         with tempfile.TemporaryDirectory() as td:
