@@ -46,5 +46,5 @@ packaging:
   - 'assets/**'
   - 'icons/**'
   - 'resources/**'
-  - '.github/workflows/**'
-  - '.github/filters.yml'
+  # Of the workflows only this one makes the app; the rest need no macOS build.
+  - '.github/workflows/build-binaries.yml'
