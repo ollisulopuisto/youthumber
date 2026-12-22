@@ -50,3 +50,30 @@ def test_macos_suite_runs_nightly_and_on_demand_but_never_on_prs_or_pushes() -> 
     assert "runs-on: macos" in text
     assert 'YOUTHUMBER_REQUIRE_MACOS: "1"' in text
     assert "uv run pytest" in text
+
+
+FILTERS = Path(__file__).resolve().parents[1] / ".github" / "filters.yml"
+
+
+def _filter_paths(name: str) -> list[str]:
+    lines = FILTERS.read_text().splitlines()
+    start = lines.index(f"{name}:")
+    paths = []
+    for line in lines[start + 1 :]:
+        if line and not line.startswith(" "):
+            break
+        if line.strip().startswith("- "):
+            paths.append(line.strip()[2:].strip("'\""))
+    return paths
+
+
+def test_only_the_build_workflow_itself_triggers_a_macos_build() -> None:
+    # Bumping a pinned action in security-pilot.yml used to rebuild, sign and notarize
+    # the whole app. No other workflow can change what ends up in the DMG.
+    github = [p for p in _filter_paths("packaging") if p.startswith(".github")]
+    assert github == [".github/workflows/build-binaries.yml"]
+
+
+def test_every_workflow_change_still_runs_the_linux_tests() -> None:
+    for name in ("frontend", "backend"):
+        assert ".github/workflows/**" in _filter_paths(name)
