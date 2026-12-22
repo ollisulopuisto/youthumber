@@ -1,68 +1,96 @@
 @import "tailwindcss";
-@config "../../tailwind.config.js";
+@import "./selkea-tokens.css";
+@import "./content-tokens.css";
 
 /*
- * Design tokens. One system accent (Apple system blue) for selection, focus and primary
- * actions; red only for destructive actions; green only for success. Neutrals follow the
- * dark system grays. Components use the stock Tailwind class names, so redefining the
- * scales here restyles the whole app consistently.
+ * The interface follows Selkeä, the shared design system: selkea-tokens.css is its
+ * tokens-vars.css, copied as it is (never edit the copy; copy the file again). This block gives
+ * its tokens to Tailwind and takes Tailwind's own scales away, so a class outside the system
+ * (bg-gray-800, rounded-xl, shadow-2xl) makes nothing and src/test/selkeaTokens.test.ts says so.
  */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui,
-    "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
 
-  /* Neutrals: gray-400/500 keep at least 4.5:1 on gray-900 for body-size text. */
-  --color-gray-50: #f5f5f7;
-  --color-gray-100: #ececf0;
-  --color-gray-200: #d8d8de;
-  --color-gray-300: #c0c0c7;
-  --color-gray-400: #a8a8af;
-  --color-gray-500: #92929a;
-  --color-gray-600: #5a5a61;
-  --color-gray-700: #3d3d42;
-  --color-gray-750: #333338;
-  --color-gray-800: #2a2a2e;
-  --color-gray-850: #232326;
-  --color-gray-900: #1a1a1d;
-  --color-gray-950: #0e0e10;
+  /* Selkeä's type scale at its comfortable density, and its three weights. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-md: 14px;
+  --text-md--line-height: 20px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+}
 
-  /* Accent scale (system blue). 600 is the filled-button color: white on it is >= 4.5:1. */
-  --color-accent-50: #eaf3ff;
-  --color-accent-100: #d6e8ff;
-  --color-accent-200: #b3d4ff;
-  --color-accent-300: #85baff;
-  --color-accent-400: #4da0ff;
-  --color-accent-500: #2b8cff;
-  --color-accent-600: #0071e3;
-  --color-accent-700: #0062c4;
-  --color-accent-800: #004e9c;
-  --color-accent-900: #003b75;
-  --color-accent-950: #00264d;
+@theme inline reference {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-mono);
 
-  /* Softer corners across stock rounded / rounded-lg / rounded-xl / rounded-2xl. */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --color-surface-app: var(--surface-app);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-scrim: var(--surface-scrim);
+  --color-line-subtle: var(--border-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-ink-disabled: var(--text-disabled);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-on-accent: var(--text-on-accent-fill);
+  --color-focus: var(--focus-ring);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-on-danger: var(--text-on-danger);
+  --color-ok: var(--ok);
+  --color-ok-text: var(--ok-text);
+  --color-on-image: var(--on-image-line);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-dialog: var(--shadow-dialog);
+  --ease-standard: var(--ease-standard);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
   padding: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.4;
-  letter-spacing: -0.003em;
-  background-color: var(--color-gray-950);
-  color: var(--color-gray-100);
+  background-color: var(--surface-app);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -73,13 +101,15 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent-500) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* One consistent keyboard focus ring (system-style 2px accent ring with offset). */
-:where(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-accent-500);
-  outline-offset: 2px;
+@layer base {
+  :where(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Pointer interactions should not flash a ring; keyboard ones keep it. */
@@ -90,10 +120,10 @@ body {
 /* Controls: smooth, brief state changes. */
 :where(button, select, input, textarea, [role="button"]) {
   transition:
-    background-color 0.15s var(--ease-standard),
-    border-color 0.15s var(--ease-standard),
-    color 0.15s var(--ease-standard),
-    opacity 0.15s var(--ease-standard);
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
 }
 
 :where(button:not(:disabled), [role="button"]):active {
@@ -107,7 +137,7 @@ body {
 /* Overlay-style scrollbars: thin, neutral, hidden until needed. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -120,14 +150,14 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(255 255 255 / 0.22);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
   border: 3px solid transparent;
   background-clip: content-box;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 255 255 / 0.38);
+  background: color-mix(in srgb, var(--text) 50%, transparent);
   background-clip: content-box;
 }
 
@@ -143,8 +173,8 @@ body {
 }
 
 @media (prefers-contrast: more) {
-  :root {
-    --color-gray-400: #b4b4bb;
-    --color-gray-500: #a0a0a8;
+  html[data-theme] {
+    --text-tertiary: var(--text-secondary);
+    --border: var(--border-strong);
   }
 }

@@ -123,12 +123,12 @@ function TexturePicker({ initialColors, onPick }) {
             aria-label={`Texture colour ${i + 1}`}
             value={colors[i]}
             onChange={(e) => setColors((prev) => prev.map((c, j) => (j === i ? e.target.value : c)))}
-            className="w-8 h-8 rounded border border-gray-700 cursor-pointer bg-transparent"
+            className="w-8 h-8 rounded-sm border border-line cursor-pointer bg-transparent"
           />
         ))}
         <button
           onClick={() => setSeed(randomSeed())}
-          className="text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700"
+          className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           title="New random variation of every texture"
         >
           Shuffle
@@ -140,28 +140,28 @@ function TexturePicker({ initialColors, onPick }) {
             key={preset.id}
             onClick={() => pick(preset.id)}
             disabled={picking !== null}
-            className="relative aspect-video rounded overflow-hidden border border-gray-700/80 hover:border-emerald-400 bg-gray-950 disabled:opacity-60"
+            className="relative aspect-video rounded-sm overflow-hidden border border-line hover:border-accent bg-surface-sunken disabled:opacity-60"
             title={preset.name}
             aria-label={`${preset.name} texture`}
           >
             {previews[preset.id] && (
               <img src={previews[preset.id]} alt="" className="w-full h-full object-cover" />
             )}
-            <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[11px] text-gray-200 px-1 truncate">
+            <span className="absolute bottom-0 inset-x-0 bg-surface-raised text-xs text-ink px-1 truncate">
               {picking === preset.id ? 'Rendering…' : preset.name}
             </span>
           </button>
         ))}
       </div>
       {available === false && (
-        <p className="text-[11px] text-gray-500">
+        <p className="text-xs text-ink-tertiary">
           More textures come from the YouThumber app&apos;s local engine, which isn&apos;t reachable here.{' '}
-          <button onClick={() => checkEngine()} className="underline text-gray-300 hover:text-white">
+          <button onClick={() => checkEngine()} className="underline text-ink-secondary hover:text-ink">
             Try again
           </button>
         </p>
       )}
-      {error && <p className="text-[11px] text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-text">{error}</p>}
     </div>
   )
 }

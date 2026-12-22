@@ -23,6 +23,7 @@ import { DECOR_LAYER_ID, withDecorLayer } from '../../modules/thumbnail/decor'
 import { DecorLayer } from '../../modules/thumbnail/decorObject'
 import { installAlphaHitTest } from '../../modules/thumbnail/alphaHitTest'
 import { intersectRect } from '../../modules/thumbnail/floatingPosition'
+import { handleColors } from '../../modules/thumbnail/handleColors'
 import { preferActiveTarget } from '../../modules/thumbnail/selectionTarget'
 
 const MAX_BACKGROUND_SIDE = 4096
@@ -97,6 +98,17 @@ function ThumbnailStudioCanvas(
   const canvasWidth = project.canvas?.width || 1280
   const canvasHeight = project.canvas?.height || 720
   const aspectRatio = canvasWidth / canvasHeight
+
+  // The handles follow the system's accent, light and dark.
+  useEffect(() => {
+    const recolor = () => {
+      const canvas = fabricCanvasRef.current
+      canvas?.getObjects().forEach((object) => object.set(handleColors()))
+      canvas?.requestRenderAll()
+    }
+    window.addEventListener('appearancechange', recolor)
+    return () => window.removeEventListener('appearancechange', recolor)
+  }, [])
 
   // 1. Initialize Fabric.js Canvas in the project's selected aspect ratio.
   useEffect(() => {
@@ -449,10 +461,9 @@ function ThumbnailStudioCanvas(
           // Clicks on a cutout's transparent area reach whatever is visible below it.
           perPixelTargetFind: true,
           targetFindTolerance: 6,
-          cornerColor: '#38BDF8',
+          ...handleColors(),
           cornerSize: 12,
           transparentCorners: false,
-          borderColor: '#0A84FF',
           borderScaleFactor: 2,
           hasRotatingPoint: true,
         })
@@ -531,11 +542,9 @@ function ThumbnailStudioCanvas(
         angle: textState.transform.rotation,
         originX: 'center',
         originY: 'center',
-        cornerColor: '#0A84FF',
-        cornerStrokeColor: '#FFFFFF',
+        ...handleColors(),
         cornerSize: 12,
         transparentCorners: false,
-        borderColor: '#0A84FF',
       })
       applyTextColorEffects(textObj, textState)
 
@@ -643,10 +652,9 @@ function ThumbnailStudioCanvas(
           originY: 'center',
           perPixelTargetFind: true,
           targetFindTolerance: 6,
-          cornerColor: '#38BDF8',
+          ...handleColors(),
           cornerSize: 12,
           transparentCorners: false,
-          borderColor: '#0A84FF',
           lockUniScaling: false,
         })
         place(img)
@@ -806,11 +814,11 @@ function ThumbnailStudioCanvas(
   }))
 
   return (
-    <div className="w-full h-full min-h-0 flex items-center justify-center p-2 sm:p-4 bg-gray-950/80 rounded-xl border border-gray-800 shadow-2xl">
+    <div className="w-full h-full min-h-0 flex items-center justify-center p-2 sm:p-4 bg-surface-sunken rounded-md border border-line-subtle">
       <div ref={fitRef} className="w-full h-full min-h-0 flex items-center justify-center">
         <div
           ref={containerRef}
-          className="relative overflow-hidden rounded-lg shadow-inner bg-black flex items-center justify-center"
+          className="relative overflow-hidden rounded-md bg-surface-sunken flex items-center justify-center"
           style={{ aspectRatio, maxHeight: '100%', maxWidth: '100%' }}
         >
           <canvas ref={canvasElRef} />

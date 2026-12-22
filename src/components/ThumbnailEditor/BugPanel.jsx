@@ -1,11 +1,11 @@
 import CropControls from './CropControls'
 import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
 
-const BUTTON = 'text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700'
+const BUTTON = 'text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
 
 function Slider({ label, value, min, max, step, format, onChange }) {
   return (
-    <label className="flex items-center gap-2 text-[11px] text-gray-400">
+    <label className="flex items-center gap-2 text-xs text-ink-secondary">
       <span className="w-14 shrink-0">{label}</span>
       <input
         type="range"
@@ -14,9 +14,9 @@ function Slider({ label, value, min, max, step, format, onChange }) {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-accent-500"
+        className="flex-1 accent-accent"
       />
-      <span className="tabular-nums w-10 text-right text-gray-300">{format(value)}</span>
+      <span className="tabular-nums w-10 text-right text-ink-secondary">{format(value)}</span>
     </label>
   )
 }
@@ -27,11 +27,11 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
   const aspect = bug.width / (bug.height || 1)
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-xl p-3.5 flex flex-col gap-2.5 shadow-lg text-xs text-gray-200">
-      <div className="flex items-center justify-between border-b border-gray-800 pb-1.5 gap-2">
+    <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-2.5 text-sm text-ink">
+      <div className="flex items-center justify-between border-b border-line-subtle pb-1.5 gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <img src={bug.imageUrl} alt="" className="w-8 h-8 object-contain shrink-0 rounded bg-gray-800" />
-          <h3 className="font-bold text-accent-400 text-[12px] truncate">{bug.name}</h3>
+          <img src={bug.imageUrl} alt="" className="w-8 h-8 object-contain shrink-0 rounded-sm bg-surface-raised" />
+          <h3 className="font-semibold text-ink text-sm truncate">{bug.name}</h3>
         </div>
         <div className="flex gap-1 shrink-0">
           <button
@@ -46,7 +46,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
             onClick={() => onRemove(bug.id)}
             title={shortcutTitle('delete', 'Delete')}
             aria-keyshortcuts={ariaKeyShortcuts('delete')}
-            className="text-[11px] px-2 py-1 rounded bg-red-900/60 hover:bg-red-800 text-red-100 border border-red-800"
+            className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
           >
             Delete
           </button>
@@ -87,12 +87,12 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
         <button onClick={() => update({ flipX: !bug.flipX })} className={BUTTON}>
           ↔ Flip
         </button>
-        <label className="flex items-center gap-2 text-[12px] text-gray-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-sm text-ink-secondary cursor-pointer">
           <input
             type="checkbox"
             checked={bug.shadow}
             onChange={(e) => update({ shadow: e.target.checked })}
-            className="accent-accent-500"
+            className="accent-accent"
           />
           Drop shadow
         </label>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Icon from '../Icon'
 import { activeMaskUrl } from '../../modules/thumbnail/thumbnailState'
 import { createStrokeHistory } from '../../modules/thumbnail/maskStrokes'
 import { applyManualEdits } from '../../services/background-removal/composite'
@@ -229,40 +230,40 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
   }
 
   const toolClass = (active) =>
-    `px-3 py-1.5 rounded-md text-[12px] font-medium border transition-colors ${
+    `px-3 py-1.5 rounded-md text-sm font-medium border transition-colors ${
       active
-        ? 'bg-accent-600 border-accent-500 text-white'
-        : 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
+        ? 'bg-surface-active font-semibold border-line-strong text-ink'
+        : 'bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover'
     }`
   const pill =
-    'px-3 py-1.5 rounded-md text-[12px] border bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 disabled:opacity-40 disabled:hover:bg-gray-800'
+    'px-3 py-1.5 rounded-md text-sm border bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover disabled:opacity-40 disabled:hover:bg-surface-hover'
   const hint = (id) => formatBinding(getShortcut(id).bindings[0])
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Edit mask by hand"
     >
       <div
-        className="bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col"
+        className="bg-surface-raised rounded-lg shadow-dialog w-full max-w-5xl max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
-          <h2 className="text-sm font-bold text-gray-100">Edit mask by hand</h2>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
+          <h2 className="text-md font-semibold text-ink">Edit mask by hand</h2>
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm rounded px-1"
+            className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-gray-800">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-line-subtle">
           <div className="flex gap-1.5" role="group" aria-label="Brush">
             <button className={toolClass(mode === 'erase')} aria-pressed={mode === 'erase'} onClick={() => setMode('erase')}>
               Erase
@@ -271,7 +272,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
               Restore
             </button>
           </div>
-          <label className="flex items-center gap-2 text-[12px] text-gray-300">
+          <label className="flex items-center gap-2 text-sm text-ink-secondary">
             Size
             <input
               type="range"
@@ -280,9 +281,9 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
               value={size}
               onChange={(e) => setSize(Number(e.target.value))}
               aria-label="Brush size"
-              className="accent-accent-500 w-36"
+              className="accent-accent w-36"
             />
-            <span className="tabular-nums text-gray-400 w-10">{size}px</span>
+            <span className="tabular-nums text-ink-secondary w-10">{size}px</span>
           </label>
           <div className="flex gap-1.5 ml-auto">
             <button className={pill} onClick={undo} disabled={!canStep.undo} title={`Undo ${hint('undo')}`}>
@@ -294,12 +295,12 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
           </div>
         </div>
 
-        <div className="relative flex-1 min-h-0 overflow-auto p-4 flex items-center justify-center bg-gray-950">
-          {failed && <p className="text-[12px] text-gray-300">The photo or its mask could not be loaded.</p>}
+        <div className="relative flex-1 min-h-0 overflow-auto p-4 flex items-center justify-center bg-surface-sunken">
+          {failed && <p className="text-sm text-ink-secondary">The photo or its mask could not be loaded.</p>}
           <div className="relative inline-block" style={failed ? { display: 'none' } : undefined}>
             <canvas
               ref={displayRef}
-              className="block max-w-full max-h-[62vh] touch-none rounded"
+              className="block max-w-full max-h-[62vh] touch-none rounded-sm"
               style={{ cursor: 'none', opacity: ready ? 1 : 0 }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -310,7 +311,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
             />
             {cursor && ready && (
               <div
-                className="pointer-events-none absolute rounded-full border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
+                className="pointer-events-none absolute rounded-pill border border-on-image outline-1 outline-(--on-image-halo)"
                 style={{
                   width: size,
                   height: size,
@@ -322,8 +323,8 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-800">
-          <p className="text-[11px] text-gray-500">Red shows what is cut away. Edits stay when background removal runs again.</p>
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-line-subtle">
+          <p className="text-xs text-ink-tertiary">Red shows what is cut away. Edits stay when background removal runs again.</p>
           <div className="flex gap-1.5">
             {speaker.manualMaskUrl && (
               <button className={pill} onClick={() => onApply(null)}>

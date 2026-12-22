@@ -97,7 +97,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
     <>
       {hover && overCard && (
         <div
-          className="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-xl border border-accent-500 bg-gray-900 px-4 py-2.5 text-[12px] font-medium text-gray-100 shadow-2xl"
+          className="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-md bg-surface-raised px-4 py-2.5 text-sm font-medium text-ink shadow-raised"
           aria-hidden="true"
         >
           Drop to use the video for {describeSpeaker ? describeSpeaker(overCard) : 'this position'}
@@ -105,11 +105,11 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
       )}
       {hover && !overCard && (
         <div
-          className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-accent-600/15 backdrop-blur-sm"
+          className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-surface-scrim"
           aria-hidden="true"
         >
-          <div className="absolute inset-3 rounded-2xl border-2 border-dashed border-accent-400" />
-          <p className="relative rounded-xl bg-gray-900/90 border border-gray-700 px-5 py-3 text-sm font-medium text-gray-100">
+          <div className="absolute inset-3 rounded-md border-2 border-dashed border-accent" />
+          <p className="relative rounded-md bg-surface-panel border border-line px-5 py-3 text-md font-medium text-ink">
             Drop a video to scan it for speaker frames
           </p>
         </div>
@@ -117,16 +117,16 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
       {waitingFor && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2.5 rounded-xl border border-gray-700 bg-gray-900 px-4 py-2.5 text-[12px] text-gray-100 shadow-2xl"
+          className="fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2.5 rounded-lg bg-surface-raised px-4 py-2.5 text-sm text-ink shadow-raised"
         >
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-600 border-t-accent-500" />
+          <span className="h-3.5 w-3.5 animate-spin rounded-pill border-2 border-line-strong border-t-accent" />
           Opening {waitingFor}…
         </div>
       )}
       {problem && (
         <div
           role="alert"
-          className="fixed bottom-5 left-1/2 z-[70] max-w-md -translate-x-1/2 rounded-xl border border-red-500/50 bg-gray-900 px-4 py-2.5 text-[12px] text-red-300 shadow-2xl"
+          className="fixed bottom-5 left-1/2 z-[70] max-w-md -translate-x-1/2 rounded-md bg-surface-raised px-4 py-2.5 text-sm text-danger-text shadow-raised"
         >
           {problem}
         </div>

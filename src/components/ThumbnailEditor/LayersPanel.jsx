@@ -10,32 +10,32 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
   const [editing, setEditing] = useState(null) // { id, draft } while a name is being edited
   const editDone = useRef(false)
   const layerLabels = {
-    text: { name: 'Headline Text', icon: 'T', color: 'text-accent-400' },
-    decor: { name: 'Graphics', icon: 'G', color: 'text-accent-400' },
-    background: { name: 'Background', icon: 'B', color: 'text-emerald-400' },
+    text: { name: 'Headline text', icon: 'T', color: 'text-ink-secondary' },
+    decor: { name: 'Graphics', icon: 'G', color: 'text-ink-secondary' },
+    background: { name: 'Background', icon: 'B', color: 'text-ink-secondary' },
   }
   ;(project.stickers ?? []).forEach((sticker) => {
     layerLabels[sticker.id] = {
       name: findElement(sticker.elementId)?.name ?? 'Element',
       icon: '★',
-      color: 'text-accent-400',
+      color: 'text-ink-secondary',
     }
   })
   ;(project.textLayers ?? []).forEach((layer) => {
     layerLabels[layer.id] = {
       name: layer.text.split('\n')[0].trim() || 'Text',
       icon: 'T',
-      color: 'text-accent-300',
+      color: 'text-ink-secondary',
     }
   })
   ;(project.bugs ?? []).forEach((bug) => {
-    layerLabels[bug.id] = { name: bug.name || 'Logo', icon: '◆', color: 'text-accent-400' }
+    layerLabels[bug.id] = { name: bug.name || 'Logo', icon: '◆', color: 'text-ink-secondary' }
   })
   project.speakers.forEach((speaker, i) => {
     layerLabels[speaker.id] = {
       name: speakerLabel(project, speaker.id),
       icon: String(i + 1),
-      color: 'text-accent-400',
+      color: 'text-ink-secondary',
     }
   })
 
@@ -102,23 +102,23 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
   }
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-xl p-3.5 flex flex-col gap-2.5 shadow-lg h-full">
-      <div className="flex items-center justify-between border-b border-gray-800 pb-2">
-        <h3 className="text-xs font-bold text-gray-400 flex items-center gap-1.5">
+    <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-2.5 h-full">
+      <div className="flex items-center justify-between border-b border-line-subtle pb-2">
+        <h3 className="text-sm font-semibold text-ink-secondary flex items-center gap-1.5">
           <span>Layers</span>
-          <span className="text-[11px] lowercase text-gray-500 font-normal">(top to bottom)</span>
+          <span className="text-xs text-ink-tertiary font-normal">(top to bottom)</span>
         </h3>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-gray-500 tabular-nums">{layerOrder.length} items</span>
+          <span className="text-xs text-ink-tertiary tabular-nums">{layerOrder.length} items</span>
           <button
             onClick={onAddText}
-            className="text-[11px] px-2 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white font-bold"
+            className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           >
             + Text
           </button>
           <button
             onClick={() => bugInput.current?.click()}
-            className="text-[11px] px-2 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white font-bold"
+            className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             title="Add a logo or bug image"
           >
             + Bug
@@ -136,7 +136,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
           />
           <button
             onClick={onAddElement}
-            className="text-[11px] px-2 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white font-bold"
+            className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           >
             + Element
           </button>
@@ -145,7 +145,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
 
       <div role="listbox" aria-label="Layers" className="flex flex-col gap-1.5">
         {displayOrder.map((layerId) => {
-          const info = layerLabels[layerId] || { name: layerId, icon: '•', color: 'text-gray-300' }
+          const info = layerLabels[layerId] || { name: layerId, icon: '•', color: 'text-ink-secondary' }
           const isSelected = selectedLayer === layerId
           const visible = isVisible(layerId)
           const actualIndex = layerOrder.indexOf(layerId)
@@ -170,15 +170,15 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   startRename(layerId, info.name)
                 }
               }}
-              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs cursor-pointer border transition-all select-none focus-visible:outline-2 focus-visible:outline-accent-300 ${
+              className={`flex items-center justify-between px-2.5 py-2 rounded-md text-sm cursor-pointer border transition-colors select-none ${
                 isSelected
-                  ? 'bg-accent-500/15 border-accent-500/50 text-white shadow-xs'
-                  : 'bg-gray-800/60 hover:bg-gray-850 border-gray-700/60 text-gray-300'
+                  ? 'bg-accent-subtle border-accent/55 text-ink'
+                  : 'bg-surface-raised hover:bg-surface-hover border-line text-ink-secondary'
               }`}
             >
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`w-5 h-5 rounded flex items-center justify-center font-bold text-[11px] bg-gray-950 border border-gray-700 ${info.color}`}
+                  className={`w-5 h-5 rounded-sm flex items-center justify-center font-semibold text-xs bg-surface-sunken border border-line ${info.color}`}
                 >
                   {info.icon}
                 </span>
@@ -198,7 +198,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                     }}
                     onBlur={() => finishRename(layerId, info.name, true)}
                     onFocus={(e) => e.target.select()}
-                    className="w-[130px] rounded bg-gray-950 border border-accent-500 px-1 py-0.5 text-xs text-white outline-none"
+                    className="w-[130px] rounded-sm bg-surface-sunken border border-accent px-1 py-0.5 text-sm text-ink"
                   />
                 ) : (
                   <span
@@ -220,7 +220,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   <button
                     onClick={() => onDeleteLayer(layerId)}
                     aria-label={`Delete ${info.name}`}
-                    className="w-6 h-6 rounded flex items-center justify-center text-xs text-red-400 hover:bg-red-950 hover:text-red-300 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                    className="w-6 h-6 rounded-sm flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle transition-colors"
                     title="Delete layer (Delete)"
                   >
                     <Icon name="trash" />
@@ -232,8 +232,8 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   <button
                     onClick={() => onToggleVisibility(layerId)}
                     aria-label={visible ? `Hide ${info.name}` : `Show ${info.name}`}
-                    className={`w-6 h-6 rounded flex items-center justify-center text-xs hover:bg-gray-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400 ${
-                      visible ? 'text-gray-300' : 'text-gray-600'
+                    className={`w-6 h-6 rounded-sm flex items-center justify-center text-sm hover:bg-surface-hover transition-colors ${
+                      visible ? 'text-ink-secondary' : 'text-ink-disabled'
                     }`}
                     title={visible ? 'Hide layer' : 'Show layer'}
                   >
@@ -246,7 +246,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   onClick={() => moveLayer(layerId, 'up')}
                   disabled={!canMoveUp}
                   aria-label={`Move ${info.name} up`}
-                  className="w-5 h-5 rounded flex items-center justify-center text-[11px] bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:hover:bg-gray-800 text-gray-300 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400"
+                  className="w-5 h-5 rounded-sm flex items-center justify-center text-xs bg-surface-panel hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-surface-hover text-ink-secondary transition-colors"
                   title="Move layer up"
                 >
                   ▲
@@ -257,7 +257,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   onClick={() => moveLayer(layerId, 'down')}
                   disabled={!canMoveDown}
                   aria-label={`Move ${info.name} down`}
-                  className="w-5 h-5 rounded flex items-center justify-center text-[11px] bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:hover:bg-gray-800 text-gray-300 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400"
+                  className="w-5 h-5 rounded-sm flex items-center justify-center text-xs bg-surface-panel hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-surface-hover text-ink-secondary transition-colors"
                   title="Move layer down"
                 >
                   ▼

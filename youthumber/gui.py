@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import diagnostics, native_menu, updater
+from . import appearance, diagnostics, native_menu, updater
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .paths import get_app_icon_path, get_dist_dir, get_user_data_dir
 
@@ -58,6 +58,10 @@ class DesktopApi:
         #: Paths the Save panel returned that already exist, waiting for the page's
         #: Replace / Keep both answer. ``save_image_to`` writes nowhere else.
         self._pending: set[str] = set()
+
+    def system_accent(self) -> str | None:
+        """The accent colour chosen in System Settings, ``#rrggbb``, or None."""
+        return appearance.system_accent()
 
     def save_image(self, data_url: str, filename: str) -> dict[str, str]:
         """Asks where to save an exported thumbnail via a native Save dialog, then writes it.
@@ -311,7 +315,8 @@ def preload_frameworks() -> None:
 
 STARTUP_FAILED_HTML = """
 <html>
-    <body style="background:#030712;color:#f3f4f6;font-family:sans-serif;padding:40px;text-align:center;">
+    <head><meta name="color-scheme" content="light dark"></head>
+    <body style="font-family:system-ui,sans-serif;padding:40px;text-align:center;">
         <h2>YouThumber's engine didn't start</h2>
         <p>{error}</p>
     </body>
@@ -351,7 +356,7 @@ def launch_gui(
         width=1360,
         height=880,
         min_size=(1024, 700),
-        background_color="#030712",
+        background_color=appearance.window_background(),
         js_api=DesktopApi(),
     )
 

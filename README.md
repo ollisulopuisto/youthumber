@@ -10,7 +10,7 @@ Compose 1280×720 thumbnails (or 1080×1920 for Shorts) from speaker photos with
 
 - **1 to 4 speakers**: pick the count in the toolbar. Each speaker has a photo, a name and a position on the canvas.
 - **Layouts for each count**: landscape (16:9) layouts such as Side by Side, Host & Guest Spotlight, Dramatic Clash, Panel of Three and Panel of Four, plus portrait (9:16) layouts for Shorts.
-- **Show presets**: three ready-made setups (Dual Speaker Debate, Solo Deep Dive, Interview Spotlight) that set the layout, speakers and text for a recurring format. Manage them with **Manage Shows**.
+- **Show presets**: three ready-made setups (Dual Speaker Debate, Solo Deep Dive, Interview Spotlight) that set the layout, speakers and text for a recurring format. Manage them with **Manage shows…**.
 - **Photo upload and video scan**: add a still, or scan an uploaded video for well-framed frames of a speaker and use one.
 - **Background removal**: runs in the browser with an on-device model. Choose the model in the toolbar; the sharper, larger model downloads once when you pick it.
 - **Auto-framing and mask reset**: frame a speaker automatically after removing the background, and reset the mask or position at any time.

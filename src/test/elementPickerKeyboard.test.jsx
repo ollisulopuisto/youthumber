@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { act, createElement as h } from 'react'
 import { vi, describe, it, expect, afterEach } from 'vitest'
 import ElementPickerModal from '../components/ThumbnailEditor/ElementPickerModal'
+import { expectFocusRing } from './focusRing'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -66,9 +67,7 @@ describe('ElementPickerModal keyboard accessibility', () => {
     const elementButtons = container.querySelectorAll('section button')
     expect(elementButtons.length).toBeGreaterThan(0)
     for (const btn of elementButtons) {
-      expect(btn.className).toContain('focus-visible:outline')
-      expect(btn.className).toContain('focus-visible:outline-2')
-      expect(btn.className).toContain('focus-visible:outline-accent-500')
+      expectFocusRing(btn)
     }
   })
 })

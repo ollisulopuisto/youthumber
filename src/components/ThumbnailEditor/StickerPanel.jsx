@@ -6,13 +6,13 @@ import ElementPreview from './ElementPreview'
 function ColorRow({ label, value, onChange }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-14 text-[11px] text-gray-400 shrink-0">{label}</span>
+      <span className="w-14 text-xs text-ink-secondary shrink-0">{label}</span>
       <input
         type="color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={`${label} colour`}
-        className="w-6 h-6 rounded border border-gray-700 cursor-pointer bg-transparent shrink-0"
+        className="w-6 h-6 rounded-sm border border-line cursor-pointer bg-transparent shrink-0"
       />
       <div className="flex flex-wrap gap-1">
         {[...LOUD_COLORS, '#111111'].map((hex) => (
@@ -20,7 +20,7 @@ function ColorRow({ label, value, onChange }) {
             key={hex}
             onClick={() => onChange(hex)}
             style={{ backgroundColor: hex }}
-            className="w-3.5 h-3.5 rounded-xs border border-gray-700 hover:scale-110 transition-transform"
+            className="w-3.5 h-3.5 rounded-xs border border-line hover:scale-110 transition-transform"
             aria-label={`${label} colour: ${hex}`}
           />
         ))}
@@ -31,7 +31,7 @@ function ColorRow({ label, value, onChange }) {
 
 function Slider({ label, value, min, max, step, format, onChange }) {
   return (
-    <label className="flex items-center gap-2 text-[11px] text-gray-400">
+    <label className="flex items-center gap-2 text-xs text-ink-secondary">
       <span className="w-14 shrink-0">{label}</span>
       <input
         type="range"
@@ -40,14 +40,14 @@ function Slider({ label, value, min, max, step, format, onChange }) {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-accent-500"
+        className="flex-1 accent-accent"
       />
-      <span className="tabular-nums w-10 text-right text-gray-300">{format(value)}</span>
+      <span className="tabular-nums w-10 text-right text-ink-secondary">{format(value)}</span>
     </label>
   )
 }
 
-const BUTTON = 'text-[11px] px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700'
+const BUTTON = 'text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
 
 /** Properties of one placed element: colours, text, line weight, sticker border, shadow, placement. */
 function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit, onBehindText }) {
@@ -60,13 +60,13 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
   const update = (changes) => onUpdate(sticker.id, changes)
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-xl p-3.5 flex flex-col gap-2.5 shadow-lg text-xs text-gray-200">
-      <div className="flex items-center justify-between border-b border-gray-800 pb-1.5 gap-2">
+    <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-2.5 text-sm text-ink">
+      <div className="flex items-center justify-between border-b border-line-subtle pb-1.5 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-8 h-8 shrink-0">
             <ElementPreview elementId={spec.id} colors={sticker.colors} text={sticker.text} />
           </div>
-          <h3 className="font-bold text-accent-400 text-[12px] truncate">{spec.name}</h3>
+          <h3 className="font-semibold text-ink text-sm truncate">{spec.name}</h3>
         </div>
         <div className="flex gap-1 shrink-0">
           <button
@@ -81,7 +81,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
             onClick={() => onRemove(sticker.id)}
             title={shortcutTitle('delete', 'Delete')}
             aria-keyshortcuts={ariaKeyShortcuts('delete')}
-            className="text-[11px] px-2 py-1 rounded bg-red-900/60 hover:bg-red-800 text-red-100 border border-red-800"
+            className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
           >
             Delete
           </button>
@@ -91,11 +91,11 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
       {/* How it sits with the headline */}
       <div className="flex flex-wrap gap-1.5">
         {spec.fit && (
-          <button onClick={() => onFit(sticker.id)} className="text-[11px] px-2 py-1 rounded bg-accent-600 hover:bg-accent-500 text-white font-bold">
+          <button onClick={() => onFit(sticker.id)} className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong">
             Fit to headline
           </button>
         )}
-        <div className="flex rounded border border-gray-700 overflow-hidden text-[11px]" role="group" aria-label="Order">
+        <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label="Order">
           {[
             { behind: true, label: 'Behind text' },
             { behind: false, label: 'In front' },
@@ -105,7 +105,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
               onClick={() => onBehindText(sticker.id, option.behind)}
               aria-pressed={isBehindText === option.behind}
               className={`px-2 py-1 ${
-                isBehindText === option.behind ? 'bg-accent-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                isBehindText === option.behind ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
               }`}
             >
               {option.label}
@@ -118,13 +118,13 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
       </div>
 
       {hasLabel && (
-        <label className="flex items-center gap-2 text-[11px] text-gray-400">
+        <label className="flex items-center gap-2 text-xs text-ink-secondary">
           <span className="w-14 shrink-0">Text</span>
           <input
             type="text"
             value={sticker.text ?? spec.text ?? ''}
             onChange={(e) => update({ text: e.target.value })}
-            className="flex-1 bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-white outline-none focus:border-accent-500"
+            className="flex-1 bg-surface-sunken border border-line rounded-sm px-2 py-1 text-sm text-ink"
           />
         </label>
       )}
@@ -170,16 +170,16 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
           value={sticker.outlineColor}
           onChange={(e) => update({ outlineColor: e.target.value })}
           aria-label="Border colour"
-          className="w-6 h-6 rounded border border-gray-700 cursor-pointer bg-transparent shrink-0"
+          className="w-6 h-6 rounded-sm border border-line cursor-pointer bg-transparent shrink-0"
         />
       </div>
 
-      <label className="flex items-center gap-2 text-[12px] text-gray-300 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-ink-secondary cursor-pointer">
         <input
           type="checkbox"
           checked={sticker.shadow}
           onChange={(e) => update({ shadow: e.target.checked })}
-          className="accent-accent-500"
+          className="accent-accent"
         />
         Drop shadow
       </label>

@@ -33,19 +33,19 @@ const WIDE_PANEL: PanelRect = { x: 0, y: 0, width: PORTRAIT_WIDTH, height: WIDE_
 const CLOSE_PANEL: PanelRect = { x: 0, y: WIDE_PANEL_HEIGHT, width: PORTRAIT_WIDTH, height: 1280 - WIDE_PANEL_HEIGHT }
 
 const PORTRAIT_LAYOUTS: LayoutPreset[] = [
-  { id: 'portrait-solo-spotlight', name: 'Solo Spotlight', description: 'One large speaker beneath a bold title', speakerCount: 1,
+  { id: 'portrait-solo-spotlight', name: 'Solo spotlight', description: 'One large speaker beneath a bold title', speakerCount: 1,
     slots: [{ transform: { x: 360, y: 850, scaleX: 1.15, scaleY: 1.15, rotation: 0 }, frame: { centerX: 360, centerY: 800, personHeight: 1000 } }], textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-stacked-duo', name: 'Stacked Duo', description: 'Two speakers arranged top and bottom for portrait video', speakerCount: 2,
+  { id: 'portrait-stacked-duo', name: 'Stacked duo', description: 'Two speakers arranged top and bottom for portrait video', speakerCount: 2,
     slots: [320, 930].map((y) => ({ transform: { x: 360, y, scaleX: 0.76, scaleY: 0.76, rotation: 0 }, frame: { centerX: 360, centerY: y, personHeight: 570 } })), textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-stacked-panels', name: 'Stacked Panels', description: 'Two speakers in equal 720x640 panels, top and bottom, like the stacked vertical video', speakerCount: 2,
+  { id: 'portrait-stacked-panels', name: 'Stacked panels', description: 'Two speakers in equal 720x640 panels, top and bottom, like the stacked vertical video', speakerCount: 2,
     slots: [0, 1].map((i) => panelSlot({ x: 0, y: i * HALF_PANEL_HEIGHT, width: PORTRAIT_WIDTH, height: HALF_PANEL_HEIGHT }, 560, 0.7)), textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-wide-top', name: 'Wide on Top', description: 'Wide-shot panel above a large close-up panel', speakerCount: 2,
+  { id: 'portrait-wide-top', name: 'Wide on top', description: 'Wide-shot panel above a large close-up panel', speakerCount: 2,
     slots: [panelSlot(WIDE_PANEL, 360, 0.45), panelSlot(CLOSE_PANEL, 800, 1.0)], textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-wide-bottom', name: 'Wide on Bottom', description: 'Large close-up panel above a wide-shot panel', speakerCount: 2,
+  { id: 'portrait-wide-bottom', name: 'Wide on bottom', description: 'Large close-up panel above a wide-shot panel', speakerCount: 2,
     slots: [panelSlot({ ...CLOSE_PANEL, y: 0 }, 800, 1.0), panelSlot({ ...WIDE_PANEL, y: 1280 - WIDE_PANEL_HEIGHT }, 360, 0.45)], textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-three-up', name: 'Three-Up Panel', description: 'Three speakers in a vertical stack', speakerCount: 3,
+  { id: 'portrait-three-up', name: 'Three-up panel', description: 'Three speakers in a vertical stack', speakerCount: 3,
     slots: [280, 650, 1020].map((y) => ({ transform: { x: 360, y, scaleX: 0.58, scaleY: 0.58, rotation: 0 }, frame: { centerX: 360, centerY: y, personHeight: 390 } })), textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-four-grid', name: 'Four-Corner Grid', description: 'Four speakers in a compact two-by-two grid', speakerCount: 4,
+  { id: 'portrait-four-grid', name: 'Four-corner grid', description: 'Four speakers in a compact two-by-two grid', speakerCount: 4,
     slots: [{ x: 205, y: 440 }, { x: 515, y: 440 }, { x: 205, y: 900 }, { x: 515, y: 900 }].map(({ x, y }) => ({ transform: { x, y, scaleX: 0.48, scaleY: 0.48, rotation: 0 }, frame: { centerX: x, centerY: y, personHeight: 340 } })), textStyleAndPosition: portraitTextStyle },
 ]
 
@@ -95,7 +95,7 @@ function evenSlots(count: number, scale: number, personHeight: number): SlotLayo
 export const LAYOUT_PRESETS: LayoutPreset[] = [
   {
     id: 'solo-centre',
-    name: 'Solo Centre',
+    name: 'Solo centre',
     description: 'One speaker centred and large, headline across the top',
     speakerCount: 1,
     slots: [slot(640, 430, 1.05, CANVAS_HEIGHT * 1.1)],
@@ -103,7 +103,7 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'side-by-side',
-    name: 'Dual Speaker Debate',
+    name: 'Dual speaker debate',
     description: 'Balanced side-by-side layout with bold centered headline',
     speakerCount: 2,
     slots: [
@@ -114,7 +114,7 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'host-guest-spotlight',
-    name: 'Host & Guest Spotlight',
+    name: 'Host & guest spotlight',
     description: 'Prominent guest on right, host on left with angled headline',
     speakerCount: 2,
     slots: [
@@ -139,7 +139,7 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'dramatic-clash',
-    name: 'Dramatic Clash',
+    name: 'Dramatic clash',
     description: 'Overlapping centered speakers with high-impact uppercase headline',
     speakerCount: 2,
     slots: [
@@ -164,7 +164,7 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'panel-of-three',
-    name: 'Panel of Three',
+    name: 'Panel of three',
     description: 'Three speakers in equal thirds',
     speakerCount: 3,
     slots: evenSlots(3, 0.7, CANVAS_HEIGHT * 0.95),
@@ -172,7 +172,7 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'panel-of-four',
-    name: 'Panel of Four',
+    name: 'Panel of four',
     description: 'Four speakers in equal quarters; neighbours overlap slightly',
     speakerCount: 4,
     slots: evenSlots(4, 0.55, CANVAS_HEIGHT * 0.85),

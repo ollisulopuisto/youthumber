@@ -63,7 +63,7 @@ describe('LayersPanel renaming', () => {
   it('shows the custom name instead of the default', async () => {
     await setup({ ...baseProject, layerNames: { text: 'Main hook' } })
     expect(nameOf('Main hook')).toBeTruthy()
-    expect(nameOf('Headline Text')).toBeUndefined()
+    expect(nameOf('Headline text')).toBeUndefined()
   })
 
   it('uses the custom name in button labels', async () => {
@@ -73,19 +73,19 @@ describe('LayersPanel renaming', () => {
 
   it('double-clicking the name opens an input holding the current name', async () => {
     await setup()
-    await doubleClick(nameOf('Headline Text'))
-    expect(input().value).toBe('Headline Text')
+    await doubleClick(nameOf('Headline text'))
+    expect(input().value).toBe('Headline text')
   })
 
   it('F2 on a focused row opens the input too', async () => {
     await setup()
-    await key(rowOf('Headline Text'), 'F2')
+    await key(rowOf('Headline text'), 'F2')
     expect(input()).toBeTruthy()
   })
 
   it('Enter keeps the new name', async () => {
     const props = await setup()
-    await doubleClick(nameOf('Headline Text'))
+    await doubleClick(nameOf('Headline text'))
     type(input(), 'Main hook')
     await key(input(), 'Enter')
     expect(props.onRenameLayer).toHaveBeenCalledWith('text', 'Main hook')
@@ -94,7 +94,7 @@ describe('LayersPanel renaming', () => {
 
   it('leaving the field keeps the new name', async () => {
     const props = await setup()
-    await doubleClick(nameOf('Headline Text'))
+    await doubleClick(nameOf('Headline text'))
     type(input(), 'Main hook')
     await act(async () => input().blur())
     expect(props.onRenameLayer).toHaveBeenCalledWith('text', 'Main hook')
@@ -102,12 +102,12 @@ describe('LayersPanel renaming', () => {
 
   it('Escape cancels without renaming', async () => {
     const props = await setup()
-    await doubleClick(nameOf('Headline Text'))
+    await doubleClick(nameOf('Headline text'))
     type(input(), 'Main hook')
     await key(input(), 'Escape')
     expect(props.onRenameLayer).not.toHaveBeenCalled()
     expect(input()).toBeNull()
-    expect(nameOf('Headline Text')).toBeTruthy()
+    expect(nameOf('Headline text')).toBeTruthy()
   })
 
   it('an emptied field restores the default name', async () => {
@@ -120,14 +120,14 @@ describe('LayersPanel renaming', () => {
 
   it('an unchanged name is not reported', async () => {
     const props = await setup()
-    await doubleClick(nameOf('Headline Text'))
+    await doubleClick(nameOf('Headline text'))
     await key(input(), 'Enter')
     expect(props.onRenameLayer).not.toHaveBeenCalled()
   })
 
   it('typing in the field does not select or move the layer', async () => {
     const props = await setup()
-    await doubleClick(nameOf('Headline Text'))
+    await doubleClick(nameOf('Headline text'))
     props.onSelectLayer.mockClear()
     await key(input(), 'Enter')
     expect(props.onReorderLayers).not.toHaveBeenCalled()

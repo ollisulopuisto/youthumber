@@ -59,7 +59,7 @@ export class CachedBackgroundRemover implements BackgroundRemover {
   constructor(inner: BackgroundRemover, maxEntries = 50, maxBytes = DEFAULT_MAX_BYTES) {
     this.inner = inner
     this.id = `cached-${inner.id}`
-    this.name = `Cached ${inner.name}`
+    this.name = inner.name
     this.maxCacheEntries = maxEntries
     this.maxCacheBytes = maxBytes
   }

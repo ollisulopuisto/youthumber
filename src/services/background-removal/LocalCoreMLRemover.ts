@@ -2,7 +2,7 @@ import type { BackgroundRemover, ImageSource, RemovalOptions, RemovalResult } fr
 
 export class LocalCoreMLRemover implements BackgroundRemover {
   readonly id = 'coreml-local'
-  readonly name = 'Apple Silicon Core ML (BiRefNet / RMBG-2)'
+  readonly name = 'This Mac’s own engine'
   baseUrl: string
 
   constructor(baseUrl?: string) {
@@ -53,7 +53,7 @@ export class LocalCoreMLRemover implements BackgroundRemover {
   async remove(image: ImageSource, options: RemovalOptions = {}): Promise<RemovalResult> {
     const { onProgress, signal } = options
 
-    onProgress?.(10, 'Connecting to Apple Silicon Core ML service')
+    onProgress?.(10, 'Connecting to this Mac’s own engine')
 
     // Convert source to string data URL if Blob
     let sourceDataUrl: string

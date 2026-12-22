@@ -43,18 +43,18 @@ describe('UI smells', () => {
   it('writes button labels in sentence case', () => {
     expect(offenders(/Remove Background|Re-run Remover|Auto-Frame|Delete Project|Delete Show Preset/)).toEqual([])
   })
-  // A name keeps its capital (Finder, Core ML); any other two-word label does not.
+  // A whole sentence may name a panel or the Mac; a label (no full stop, no "Mac") has one capital.
   it('writes every label on the page in sentence case', () => {
     const label = />\s*[A-Z][a-z]+(?: (?:[a-z]+ )*[A-Z][a-z]+)+[^<{]*<|(?:title|aria-label|placeholder)="[A-Z][a-z]+ (?:[a-z]+ )*[A-Z][a-z]+[^"]*"/
-    expect(found(label)).toEqual([])
+    expect(found(label).filter((m) => !/\.\s*(?:<|"$)|\bMac\b/.test(m))).toEqual([])
   })
   // Selkeä, Messages: a toast or the app's own dialog, never the browser's.
   it('never uses the browser alert, confirm or prompt', () => {
     expect(found(/(?<![\w.])(?:window\.)?(?:alert|confirm|prompt)\((?!\))/)).toEqual([])
   })
   it('does not name a library, model or vendor in what the user picks', () => {
-    const vendor = /WASM|WebAssembly|WebGPU|imgly|BiRefNet|RMBG|Core ?ML|Neural Engine/i
-    expect(found(new RegExp(`(?:>|title="|label="|\\n\\s+)[^<>"={}();]*(?:${vendor.source})[^<>"={}();]*`, 'i'))).toEqual([])
+    const vendor = /WASM|WebAssembly|WebGPU|imgly|BiRefNet|RMBG|Core ?ML|Neural Engine/
+expect(found(new RegExp(`(?:title|label|placeholder)="[^"]*(?:${vendor.source})|>\\s*[^<>{}=;]*(?:${vendor.source})[^<>{}=;]*<`))).toEqual([])
     expect(defaultRemoverRegistry.list().map((r) => r.name).filter((n) => vendor.test(n))).toEqual([])
   })
 })

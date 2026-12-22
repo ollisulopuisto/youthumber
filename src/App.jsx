@@ -3,6 +3,8 @@ import { useUndoableState } from './hooks/useUndoableState'
 import { useStableCallback } from './hooks/useStableCallback'
 import { useAutosaveProject } from './hooks/useAutosaveProject'
 import { describeSaveError, flushAndStartNewProject } from './modules/thumbnail/newProject'
+import Toasts from './components/Toasts'
+import { showError, showToast } from './services/toasts'
 import Toolbar from './components/ThumbnailEditor/Toolbar'
 import ThumbnailStudioCanvas from './components/ThumbnailEditor/ThumbnailStudioCanvas'
 import LayersPanel from './components/ThumbnailEditor/LayersPanel'
@@ -238,11 +240,15 @@ function Editor({ initialProject }) {
 
   const handleSetSpeakerCount = (count) => {
     const dropped = project.speakers.slice(count).filter((s) => s.sourceImageUrl)
-    if (dropped.length && !confirm(`Remove ${dropped.map((s) => s.name).join(', ')} and their photos?`)) {
-      return
-    }
     if (dropped.some((s) => s.id === selectedLayer)) setSelectedLayer(null)
+    const before = historyHead
     applyAndReframe((prev) => setSpeakerCount(prev, count))
+    if (dropped.length) {
+      // Back to the moment before, whatever auto-frame has moved since; later edits stay in
+      // their own branch of the history.
+      const back = { label: 'Undo', run: () => gotoHistory(before) }
+      showToast(`Removed ${dropped.map((s) => s.name).join(', ')} and their photos`, { action: back })
+    }
   }
 
   const handleMoveSpeaker = (speakerId, delta) => {
@@ -260,7 +266,7 @@ function Editor({ initialProject }) {
       setSaveStatus('saved')
     } catch (err) {
       setSaveStatus('idle')
-      alert(`Could not save the project: ${err.message}`)
+      showError(`Could not save the project: ${err.message}`)
     }
   }
 
@@ -279,9 +285,8 @@ function Editor({ initialProject }) {
         filename: createExportFilename(project, exportWidth, exportHeight, format),
         askReplace: (path) => new Promise((resolve) => setExportPrompt({ kind: 'exists', path, resolve })),
       })
-      if (result?.savedPath) alert(`Exported to ${result.savedPath}`)
+      if (result?.savedPath) showToast(`Exported to ${result.savedPath}`)
     } catch (err) {
-      // A dialog, not only an alert: the desktop window may not show alerts.
       setExportPrompt({ kind: 'error', message: err.message })
     }
   }
@@ -371,7 +376,7 @@ function Editor({ initialProject }) {
       await placeAfterRemoval(slotId, cutoutUrl)
     } catch (err) {
       console.error('Background removal failed:', err)
-      alert(`Background removal failed: ${err.message}`)
+      showError(`Background removal failed: ${err.message}`)
       setProject((prev) => setSpeakerProcessing(prev, slotId, false, 0, undefined, err.message))
     }
   }
@@ -437,20 +442,20 @@ function Editor({ initialProject }) {
       const { transforms } = matchHeadSizes(measured, { referenceId })
       const ids = Object.keys(transforms)
       if (ids.length < 2) {
-        alert('Could not find a face in at least two of the photos.')
+        showError('Could not find a face in at least two of the photos.')
         return
       }
       // Detection takes a while; if anything about these speakers changed meanwhile, the
       // result is stale and applying it would overwrite the newer edit.
       if (!measurementsStillValid(snapshot, getProject(), measured.map((m) => m.id))) {
-        alert('The photos or positions changed while the faces were measured. Try Match head sizes again.')
+        showError('The photos or positions changed while the faces were measured. Try Match head sizes again.')
         return
       }
       setProject((prev) => ids.reduce((acc, id) => placeSpeakerByHand(acc, id, transforms[id]), prev))
       const missed = measured.filter((m) => !m.face).length
-      if (missed) alert(`No face found in ${missed} photo${missed > 1 ? 's' : ''}; those were left as they are.`)
+      if (missed) showToast(`No face found in ${missed} photo${missed > 1 ? 's' : ''}; those were left as they are.`)
     } catch (err) {
-      alert(err.message)
+      showError(err.message)
     }
   }
 
@@ -595,7 +600,7 @@ function Editor({ initialProject }) {
       setProject((prev) => addBug(prev, bug))
       setSelectedLayer(bug.id)
     } catch (err) {
-      alert(err.message)
+      showError(err.message)
     }
   }
 
@@ -805,7 +810,7 @@ function Editor({ initialProject }) {
    * when the desktop app's video machinery is not there. */
   const handleImportVideo = () => {
     if (!isDesktopVideoScanAvailable()) {
-      alert('Importing a video needs the YouThumber desktop app.')
+      showError('Importing a video needs the YouThumber desktop app.')
       return
     }
     setVideoScan({ targetSpeakerId: null })
@@ -859,10 +864,10 @@ function Editor({ initialProject }) {
         fresh: () => createDefaultProject('YouTube Thumbnail'),
         // A silent failure reads as a dead menu item; say what happened.
         onSaveError: (err) =>
-          alert(`Could not save the current project, so the new project was not started: ${describeSaveError(err)}`),
+          showError(`Could not save the current project, so the new project was not started: ${describeSaveError(err)}`),
       }).then((switched) => {
         if (!switched)
-          console.warn('New Project cancelled: the current project could not be saved first')
+          console.warn('New project cancelled: the current project could not be saved first')
       })
     },
     save: handleSaveProject,
@@ -936,7 +941,7 @@ function Editor({ initialProject }) {
   }, [runNativeMenuCommand])
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-gray-950 text-gray-100 overflow-hidden font-sans select-none">
+    <div className="flex flex-col h-screen w-screen bg-surface-app text-ink overflow-hidden font-sans select-none">
       {/* 1. Header Toolbar */}
       <Toolbar
         project={project}
@@ -968,7 +973,7 @@ function Editor({ initialProject }) {
       {/* Main Workspace Area */}
       <div className="flex-1 min-h-0 overflow-y-auto xl:grid xl:grid-cols-[minmax(0,1.2fr)_minmax(440px,0.8fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:overflow-hidden">
         {/* Keep the canvas in view while the editing controls scroll independently. */}
-        <div ref={canvasAreaRef} className="relative flex items-center justify-center p-3 sm:p-4 min-h-[50vh] bg-gray-900/60 overflow-hidden xl:min-h-0 xl:h-full">
+        <div ref={canvasAreaRef} className="relative flex items-center justify-center p-3 sm:p-4 min-h-[50vh] bg-surface-app overflow-hidden xl:min-h-0 xl:h-full">
           <div className="w-full max-w-5xl h-full min-h-0 flex items-center justify-center">
             <ThumbnailStudioCanvas
               ref={canvasRef}
@@ -1026,7 +1031,7 @@ function Editor({ initialProject }) {
         </div>
 
         {/* Editing controls share one scroll area; individual panels grow to fit their content. */}
-        <div className="min-w-0 bg-gray-950 px-4 py-3 border-t border-gray-800 flex flex-col gap-4 items-stretch xl:min-h-0 xl:row-span-2 xl:col-start-2 xl:row-start-1 xl:overflow-y-auto xl:border-t-0 xl:border-l">
+        <div className="min-w-0 bg-surface-app px-4 py-3 border-t border-line-subtle flex flex-col gap-4 items-stretch xl:min-h-0 xl:row-span-2 xl:col-start-2 xl:row-start-1 xl:overflow-y-auto xl:border-t-0 xl:border-l">
           {/* Layers Panel */}
           <LayersPanel
             project={project}
@@ -1138,6 +1143,7 @@ function Editor({ initialProject }) {
         />
       )}
       </Suspense>
+      <Toasts />
     </div>
   )
 }

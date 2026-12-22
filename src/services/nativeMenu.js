@@ -8,6 +8,7 @@
  */
 import { formatBinding, getShortcut } from '../modules/shortcuts/shortcuts'
 import { commandForId } from '../modules/commands/commands'
+import { titleCase } from '../modules/commands/titleCase'
 
 /** A binding as it appears in a menu: the same text the tooltips show on a Mac (⌘S, ⇧⌘Z). Display only. */
 function keyHint(binding) {
@@ -19,7 +20,7 @@ function commandItem(shortcutId, label) {
   return {
     kind: 'item',
     id: shortcutId,
-    label: label || shortcut.label,
+    label: titleCase(label || shortcut.label),
     keys: keyHint(shortcut.bindings[0]),
     enabled: true,
   }
@@ -31,7 +32,7 @@ function clipboardItem(id, label, keys) {
 
 /** A command with no keyboard shortcut: the menu is where it can be found. */
 function commandOnlyItem(id) {
-  return { kind: 'item', id, label: commandForId(id)?.label ?? id, keys: '', enabled: true }
+  return { kind: 'item', id, label: titleCase(commandForId(id)?.label ?? id), keys: '', enabled: true }
 }
 
 /**

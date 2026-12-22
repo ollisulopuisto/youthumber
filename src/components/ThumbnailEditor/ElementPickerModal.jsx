@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import Icon from '../Icon'
 import { elementsByCategory } from '../../data/elements'
 import ElementPreview from './ElementPreview'
 
@@ -33,46 +34,46 @@ function ElementPickerModal({ onPick, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Add element"
     >
       <div
-        className="bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col"
+        className="bg-surface-raised rounded-lg shadow-dialog w-full max-w-3xl max-h-[85vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
-          <h2 className="text-sm font-bold text-gray-100">Add element</h2>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
+          <h2 className="text-md font-semibold text-ink">Add element</h2>
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
         <div className="overflow-y-auto p-4 flex flex-col gap-4">
           {elementsByCategory().map((category) => (
             <section key={category.id}>
-              <h3 className="text-[11px] font-bold text-gray-500 mb-2">{category.name}</h3>
+              <h3 className="text-xs font-semibold text-ink-tertiary mb-2">{category.name}</h3>
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                 {category.elements.map((element) => (
                   <button
                     key={element.id}
                     onClick={() => onPick(element.id)}
                     title={element.fit ? `${element.name}: ${FIT_HINTS[element.fit.mode]}` : element.name}
-                    className="flex flex-col items-center gap-1 p-2 rounded-lg bg-gray-800/70 hover:bg-gray-700 border border-gray-700/60 hover:border-accent-500/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                    className="flex flex-col items-center gap-1 p-2 rounded-sm bg-surface-panel hover:bg-surface-hover border border-line-strong hover:border-accent/55 transition-colors"
                   >
                     <div
-                      className="w-full h-14 flex items-center justify-center rounded"
-                      style={{ background: 'repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 12px 12px' }}
+                      className="w-full h-14 flex items-center justify-center rounded-sm"
+                      style={{ background: 'repeating-conic-gradient(var(--preview-check-a) 0% 25%, var(--preview-check-b) 0% 50%) 50% / 12px 12px' }}
                     >
                       <ElementPreview elementId={element.id} className="max-w-[90%] max-h-[90%]" />
                     </div>
-                    <span className="text-[11px] text-gray-300 leading-tight text-center">{element.name}</span>
+                    <span className="text-xs text-ink-secondary leading-tight text-center">{element.name}</span>
                   </button>
                 ))}
               </div>
