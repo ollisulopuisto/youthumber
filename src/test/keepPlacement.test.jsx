@@ -23,6 +23,9 @@ vi.mock('../components/ThumbnailEditor/ThumbnailStudioCanvas', () => ({
 const OLD = { width: 1000, height: 800, nx1: 0.4, ny1: 0.25, nx2: 0.6, ny2: 0.75 }
 const NEW = { width: 3000, height: 4000, nx1: 0.1, ny1: 0.2, nx2: 0.5, ny2: 0.9 }
 
+/** While an array, cutouts stay loading until its callbacks are run. */
+let heldImages = null
+
 /** jsdom draws nothing: images report the size, and the canvas the alpha box, of their fixture. */
 function stubImages() {
   vi.stubGlobal('Image', class {
@@ -30,7 +33,9 @@ function stubImages() {
       this.box = url.includes('new') ? NEW : OLD
       this.naturalWidth = this.box.width
       this.naturalHeight = this.box.height
-      queueMicrotask(() => this.onload?.())
+      const loaded = () => this.onload?.()
+      if (heldImages && url.includes('cut-')) heldImages.push(loaded)
+      else queueMicrotask(loaded)
     }
   })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => {
@@ -68,7 +73,7 @@ beforeEach(async () => {
   root = createRoot(host)
   await act(async () => { root.render(h(App)) })
 })
-afterEach(() => { act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(() => { heldImages = null; act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 const speaker = () => canvas.props.project.speakers.find((s) => s.id === id)
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 50)) })
@@ -124,5 +129,37 @@ describe('a host placed by hand', () => {
     await act(async () => finish({ image: 'data:,cut-old', mask: 'data:,mask-old' }))
     await settle()
     expect(speaker().transform).toMatchObject(HAND)
+  })
+
+  const release = async () => {
+    const waiting = heldImages
+    heldImages = null
+    expect(waiting.length).toBeGreaterThan(0)
+    await act(async () => waiting.forEach((loaded) => loaded()))
+    await settle()
+  }
+
+  it.each([['replaced', true], ['auto-framed', false]])(
+    'keeps a move made while the new cutout is being measured (%s)',
+    async (_name, replace) => {
+      if (replace) {
+        await move({ x: 500, y: 300 })
+        await upload()
+      }
+      heldImages = []
+      await click(replace ? 'Remove background' : 'Re-run remover')
+      await move(HAND)
+      await release()
+      expect(speaker().transform).toMatchObject(HAND)
+    }
+  )
+
+  it('ignores a measurement of a photo that has since been replaced', async () => {
+    heldImages = []
+    await click('Re-run remover')
+    await upload()
+    const before = speaker().transform
+    await release()
+    expect(speaker().transform).toEqual(before)
   })
 })
