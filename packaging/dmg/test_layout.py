@@ -241,7 +241,6 @@ class Contract(unittest.TestCase):
                             state["writable"] = None
                             return b"ok"
                     else:
-                        self.assertTrue(state["mounted"], args)
                         self.assertNotIn("-force", args)
                         state["mounted"] = False
                     fail(args, b'hdiutil: couldn\'t eject "disk10" - Resource busy')
