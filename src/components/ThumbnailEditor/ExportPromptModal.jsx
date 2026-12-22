@@ -36,22 +36,22 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
 
   const name = path ? path.split(/[\\/]/).pop() : ''
   const button =
-    'px-3 py-1.5 rounded text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500'
+    'px-3 py-1.5 rounded-sm text-md'
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       ref={dialogRef}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="export-prompt-title"
       aria-describedby="export-prompt-body"
     >
-      <div className="bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-md p-5">
-        <h2 id="export-prompt-title" className="text-base font-semibold text-gray-100">
+      <div className="bg-surface-raised rounded-lg shadow-dialog w-full max-w-md p-5">
+        <h2 id="export-prompt-title" className="text-lg font-semibold text-ink">
           {kind === 'exists' ? `"${name}" already exists` : 'Export failed'}
         </h2>
-        <p id="export-prompt-body" className="mt-2 text-sm text-gray-300 break-words select-text">
+        <p id="export-prompt-body" className="mt-2 text-md text-ink-secondary break-words select-text">
           {kind === 'exists'
             ? 'Replace it with this thumbnail, or save this one next to it as a numbered copy?'
             : message}
@@ -59,18 +59,18 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
         <div className="mt-5 flex justify-end gap-2">
           {kind === 'exists' ? (
             <>
-              <button ref={safeRef} className={`${button} bg-gray-800 text-gray-100 hover:bg-gray-700`} onClick={() => onChoose('cancel')}>
+              <button ref={safeRef} className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('cancel')}>
                 Cancel
               </button>
-              <button className={`${button} bg-gray-800 text-gray-100 hover:bg-gray-700`} onClick={() => onChoose('keep')}>
+              <button className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('keep')}>
                 Keep both
               </button>
-              <button className={`${button} bg-red-700 text-white hover:bg-red-600`} onClick={() => onChoose('replace')}>
+              <button className={`${button} bg-danger text-on-danger font-semibold`} onClick={() => onChoose('replace')}>
                 Replace
               </button>
             </>
           ) : (
-            <button ref={safeRef} className={`${button} bg-accent-600 text-black hover:bg-accent-500`} onClick={() => onChoose('cancel')}>
+            <button ref={safeRef} className={`${button} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`} onClick={() => onChoose('cancel')}>
               OK
             </button>
           )}

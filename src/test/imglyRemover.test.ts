@@ -16,7 +16,7 @@ describe('ImglyBackgroundRemover Adapter', () => {
   it('identifies with id imgly-wasm', () => {
     const remover = new ImglyBackgroundRemover()
     expect(remover.id).toBe('imgly-wasm')
-    expect(remover.name).toContain('@imgly')
+    expect(remover.name).toBe('Built-in engine')
   })
 
   it('removes background and produces both cutout and mask blobs', async () => {

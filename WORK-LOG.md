@@ -1,5 +1,14 @@
 # Work log
 
+## 2026-12-23: version 26.12.23.1, aligned with Selkeä
+
+The interface takes its colours, radii, shadows and type from Selkeä. `src/styles/selkea-tokens.css`
+is Selkeä's `tokens-vars.css` copied as it is; `index.css` maps it to Tailwind and removes the stock
+scales; `content-tokens.css` holds what is drawn on the user's picture. `selkeaTokens.test.ts` and
+`uiSmells.test.ts` are Selkeä's checks 1 to 3. Not done: locale files and Finnish (check 4),
+a choice of density and 32 px controls, Title Case on the page's own buttons, a hint and an icon for
+every command (check 5). Tag `v26.12.23.1` is created by hand.
+
 ## 2026-12-16: version 26.12.16.1
 
 Bump for a fresh signed Mac build with #182 (faster person-mask cleanup), the Dependabot updates

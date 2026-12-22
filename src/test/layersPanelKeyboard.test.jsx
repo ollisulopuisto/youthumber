@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { act, createElement as h } from 'react'
 import { vi, describe, it, expect, afterEach } from 'vitest'
 import LayersPanel from '../components/ThumbnailEditor/LayersPanel'
+import { expectFocusRing } from './focusRing'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -36,7 +37,7 @@ async function setup() {
   document.body.appendChild(container)
   root = createRoot(container)
   await act(async () => root.render(h(LayersPanel, props)))
-  const label = [...container.querySelectorAll('span')].find((s) => s.textContent === 'Headline Text')
+  const label = [...container.querySelectorAll('span')].find((s) => s.textContent === 'Headline text')
   const row = label.closest('[class*="cursor-pointer"]')
   return { props, row, container }
 }
@@ -73,15 +74,15 @@ describe('LayersPanel layer row keyboard operability', () => {
     const moveDownBtn = row.querySelector('button[title="Move layer down"]')
 
     expect(visibilityBtn).toBeTruthy()
-    expect(visibilityBtn.getAttribute('aria-label')).toBe('Hide Headline Text')
-    expect(visibilityBtn.className).toContain('focus-visible:outline')
+    expect(visibilityBtn.getAttribute('aria-label')).toBe('Hide Headline text')
+    expectFocusRing(visibilityBtn)
 
     expect(moveUpBtn).toBeTruthy()
-    expect(moveUpBtn.getAttribute('aria-label')).toBe('Move Headline Text up')
-    expect(moveUpBtn.className).toContain('focus-visible:outline')
+    expect(moveUpBtn.getAttribute('aria-label')).toBe('Move Headline text up')
+    expectFocusRing(moveUpBtn)
 
     expect(moveDownBtn).toBeTruthy()
-    expect(moveDownBtn.getAttribute('aria-label')).toBe('Move Headline Text down')
-    expect(moveDownBtn.className).toContain('focus-visible:outline')
+    expect(moveDownBtn.getAttribute('aria-label')).toBe('Move Headline text down')
+    expectFocusRing(moveDownBtn)
   })
 })

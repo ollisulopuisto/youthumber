@@ -1,0 +1,16 @@
+/*
+ * YouThumber's own tokens, for what is drawn on top of the user's picture. Selkeä lets an app
+ * add a group for its content; the interface itself uses only selkea-tokens.css.
+ */
+:root {
+  /* An outline that shows on any photo: a light line with a dark halo around it. */
+  --on-image-line: rgb(255 255 255 / 0.9);
+  --on-image-halo: rgb(0 0 0 / 0.6);
+  /* The checks behind an element's preview: dark in both themes, since many elements are white. */
+  --preview-check-a: #1f2937;
+  --preview-check-b: #111827;
+  /* The handles of the selected object. */
+  --handle-line: var(--accent-fill);
+  --handle-fill: var(--accent-fill);
+  --handle-edge: var(--on-image-line);
+}

@@ -65,14 +65,14 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-start justify-center px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-start justify-center px-4 pt-[12vh]"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Find a command"
-        className="w-full max-w-md bg-gray-900 border border-gray-700 rounded-xl shadow-2xl flex flex-col max-h-[70vh]"
+        className="w-full max-w-md bg-surface-raised rounded-lg shadow-dialog flex flex-col max-h-[70vh]"
         onClick={(e) => e.stopPropagation()}
         onKeyDownCapture={handleKeyDown}
       >
@@ -90,7 +90,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
             setActive(0)
           }}
           placeholder="Type a command…"
-          className="w-full px-4 py-3 bg-transparent border-b border-gray-800 text-sm text-gray-100 placeholder-gray-500 outline-none"
+          className="w-full px-4 py-3 bg-transparent border-b border-line-subtle text-md text-ink placeholder:text-ink-tertiary outline-none"
         />
         <ul id="palette-list" role="listbox" aria-label="Commands" className="overflow-y-auto p-1.5">
           {results.map((command, index) => {
@@ -106,14 +106,14 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
                 aria-keyshortcuts={[index === highlighted ? 'Enter' : '', index > 0 && index < 9 ? ariaKeyShortcuts(`paletteRow${index + 1}`) : '', command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : ''].filter(Boolean).join(' ') || undefined}
                 onMouseMove={() => setActive(index)}
                 onClick={() => run(command)}
-                className={`flex items-center justify-between gap-6 px-3 py-2 rounded-md text-xs cursor-pointer ${
-                  isActive ? 'bg-gray-800 text-white' : 'text-gray-300'
-                } ${!enabled ? 'opacity-40 cursor-not-allowed' : ''} ${command.danger ? 'text-red-300' : ''}`}
+                className={`flex items-center justify-between gap-6 px-3 py-2 rounded-md text-sm cursor-pointer ${
+                  isActive ? 'bg-accent-subtle text-ink' : 'text-ink-secondary'
+                } ${!enabled ? 'opacity-40 cursor-not-allowed' : ''} ${command.danger ? 'text-danger-text' : ''}`}
               >
                 <span>{command.label}</span>
-                <span className="flex items-center gap-2 text-gray-500 shrink-0">
+                <span className="flex items-center gap-2 text-ink-tertiary shrink-0">
                   {index < 9 && (
-                    <kbd data-palette-row-key className="inline-flex items-center justify-center rounded-full border border-gray-500 px-2 py-0.5 tabular-nums text-[11px] text-gray-300">
+                    <kbd data-palette-row-key className="inline-flex items-center justify-center rounded-xs font-sans border border-line-strong px-2 py-0.5 tabular-nums text-xs text-ink-secondary">
                       {index === 0 ? 'Enter' : formatBinding(getShortcut(`paletteRow${index + 1}`).bindings[0], true)}
                     </kbd>
                   )}
@@ -122,7 +122,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
               </li>
             )
           })}
-          {results.length === 0 && <li className="px-3 py-6 text-center text-xs text-gray-500">No command matches “{query}”.</li>}
+          {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-tertiary">No command matches “{query}”.</li>}
         </ul>
       </div>
     </div>,

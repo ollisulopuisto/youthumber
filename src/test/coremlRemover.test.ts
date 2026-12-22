@@ -15,7 +15,7 @@ describe('LocalCoreMLRemover Adapter', () => {
   it('identifies as coreml-local with Apple Silicon description', () => {
     const remover = new LocalCoreMLRemover()
     expect(remover.id).toBe('coreml-local')
-    expect(remover.name).toContain('Apple Silicon Core ML')
+    expect(remover.name).toBe('This Mac’s own engine')
   })
 
   it('reports unavailable when server does not respond to health check', async () => {

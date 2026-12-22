@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import Icon from '../Icon'
 
 /** Changelog bullets lead with `**Lead.**` markdown bold; render it as bold. */
 function ItemText({ text }) {
@@ -6,7 +7,7 @@ function ItemText({ text }) {
   if (!match) return text
   return (
     <>
-      <strong className="text-gray-100">{match[1]}</strong> {match[2]}
+      <strong className="text-ink">{match[1]}</strong> {match[2]}
     </>
   )
 }
@@ -37,37 +38,37 @@ function WhatsNewModal({ version, entries, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="whatsnew-title"
     >
       <div
-        className="bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col"
+        className="bg-surface-raised rounded-lg shadow-dialog w-full max-w-lg max-h-[85vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-800">
-          <h2 id="whatsnew-title" className="text-base font-semibold text-gray-100">
+        <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-line-subtle">
+          <h2 id="whatsnew-title" className="text-lg font-semibold text-ink">
             What&apos;s new in YouThumber {version}
           </h2>
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
         <div className="px-5 py-3 overflow-y-auto flex-1 min-h-0">
           {entries.map((entry) => (
             <section key={entry.version} className="mb-4 last:mb-0">
-              <h3 className="text-sm font-semibold text-gray-200 mb-1.5">
+              <h3 className="text-md font-semibold text-ink mb-1.5">
                 v{entry.version}
                 {entry.date ? ` - ${entry.date}` : ''}
               </h3>
-              <ul className="list-disc pl-5 space-y-1 text-sm text-gray-400">
+              <ul className="list-disc pl-5 space-y-1 text-md text-ink-secondary">
                 {entry.items.map((item) => (
                   <li key={item}>
                     <ItemText text={item} />
@@ -77,10 +78,10 @@ function WhatsNewModal({ version, entries, onClose }) {
             </section>
           ))}
         </div>
-        <div className="px-5 py-3 border-t border-gray-800 flex justify-end">
+        <div className="px-5 py-3 border-t border-line-subtle flex justify-end">
           <button
             onClick={onClose}
-            className="px-3 py-1.5 text-sm font-medium rounded bg-accent-600 hover:bg-accent-500 text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="px-3 py-1.5 text-md font-medium rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent transition-colors"
           >
             Close
           </button>

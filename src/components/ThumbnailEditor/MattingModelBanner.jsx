@@ -39,23 +39,23 @@ function MattingModelBanner() {
   }
 
   if (model.status === 'ready') {
-    return <span className="text-[12px] text-emerald-400">✓ Sharp edges on</span>
+    return <span className="text-sm text-ok-text">✓ Sharp edges on</span>
   }
 
   if (downloading) {
     const percent = Math.round((model.progress ?? 0) * 100)
     return (
-      <div className="flex items-center gap-2 text-[12px] text-gray-300">
+      <div className="flex items-center gap-2 text-sm text-ink-secondary">
         <span>Downloading sharp-edges model…</span>
         <div
-          className="w-32 h-1.5 bg-gray-800 rounded-full overflow-hidden"
+          className="w-32 h-1.5 bg-surface-active rounded-pill overflow-hidden"
           role="progressbar"
           aria-label="Model download progress"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
         >
-          <div className="h-full bg-accent-500" style={{ width: `${percent}%` }} />
+          <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
         </div>
         <span className="tabular-nums">{percent}%</span>
       </div>
@@ -63,16 +63,16 @@ function MattingModelBanner() {
   }
 
   return (
-    <div className="flex items-center gap-2 text-[12px]">
+    <div className="flex items-center gap-2 text-sm">
       <button
         onClick={download}
-        className="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-accent-300 border border-gray-700 transition-colors"
+        className="px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-accent-text border border-line-strong transition-colors"
         title="Cleaner edges on hands and hair. One-time download."
       >
         Get sharper cutout edges ({model.sizeMb} MB download)
       </button>
       {(model.status === 'error' || error) && (
-        <span className="text-red-400">{error || model.error}</span>
+        <span className="text-danger-text">{error || model.error}</span>
       )}
     </div>
   )

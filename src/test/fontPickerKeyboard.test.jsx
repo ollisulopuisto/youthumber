@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { act, createElement as h } from 'react'
 import { describe, it, expect, afterEach } from 'vitest'
 import FontPicker from '../components/ThumbnailEditor/FontPicker'
+import { expectFocusRing } from './focusRing'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -34,9 +35,7 @@ describe('FontPicker keyboard accessibility', () => {
     const options = container.querySelectorAll('button[role="option"]')
     expect(options.length).toBeGreaterThan(0)
     for (const opt of options) {
-      expect(opt.className).toContain('focus-visible:outline')
-      expect(opt.className).toContain('focus-visible:outline-2')
-      expect(opt.className).toContain('focus-visible:outline-accent-500')
+      expectFocusRing(opt)
     }
   })
 
@@ -54,9 +53,7 @@ describe('FontPicker keyboard accessibility', () => {
     const weightButtons = weightGroup.querySelectorAll('button')
     expect(weightButtons.length).toBe(3)
     for (const btn of weightButtons) {
-      expect(btn.className).toContain('focus-visible:outline')
-      expect(btn.className).toContain('focus-visible:outline-2')
-      expect(btn.className).toContain('focus-visible:outline-accent-500')
+      expectFocusRing(btn)
     }
   })
 })

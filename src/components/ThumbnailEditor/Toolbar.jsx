@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { MAX_SPEAKERS, getLayoutsForCount } from '../../modules/thumbnail/layouts'
 import { defaultRemoverRegistry } from '../../services/background-removal'
 import { loadShowPresetsPersistent } from '../../modules/shows/showPreferences'
+import Icon from '../Icon'
 import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
 
 const TABS = [
@@ -115,28 +116,28 @@ function Toolbar({
     document.getElementById(`toolbar-tab-${next.id}`)?.focus()
   }
 
-  const labelClass = 'text-[11px] text-gray-400 font-medium'
-  const buttonClass = 'px-2.5 py-1 text-xs font-medium rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500'
+  const labelClass = 'text-xs text-ink-secondary font-medium'
+  const buttonClass = 'px-2.5 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors'
 
   return (
-    <header className="w-full bg-gray-900 border-b border-gray-800 px-4 py-2 flex flex-col gap-2 text-white">
+    <header className="w-full bg-surface-panel border-b border-line-subtle px-4 py-2 flex flex-col gap-2 text-ink">
       {/* Row 1: always there. Name, the four steps, undo/redo/save and Export. */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="w-9 h-9 -m-0.5" />
-          <span className="font-bold text-sm hidden sm:inline text-gray-200">YouThumber</span>
+          <span className="font-semibold text-md hidden sm:inline text-ink">YouThumber</span>
         </div>
 
         <input
           type="text"
           value={project.name}
           onChange={(e) => onUpdateProjectName(e.target.value)}
-          placeholder="Untitled Project"
+          placeholder="Untitled project"
           aria-label="Project name"
-          className="bg-gray-800/80 hover:bg-gray-800 focus:bg-gray-950 px-2.5 py-1 rounded text-xs sm:text-sm font-medium border border-gray-700 focus:border-accent-500 outline-none text-gray-100 transition-colors w-36 sm:w-52"
+          className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 py-1 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-36 sm:w-52"
         />
 
-        <div role="tablist" aria-label="Steps" className="flex rounded border border-gray-700 overflow-hidden text-xs">
+        <div role="tablist" aria-label="Steps" className="flex rounded-sm border border-line overflow-hidden text-sm">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -148,8 +149,8 @@ function Toolbar({
               tabIndex={tab === t.id ? 0 : -1}
               onClick={() => setTab(t.id)}
               onKeyDown={tabKeyDown}
-              className={`px-3 py-1 font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
-                tab === t.id ? 'bg-accent-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
+              className={`px-3 py-1 font-semibold transition-colors focus-visible:-outline-offset-2 ${
+                tab === t.id ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
               }`}
             >
               {t.label}
@@ -161,22 +162,22 @@ function Toolbar({
           <button
             onClick={onUndo}
             disabled={!canUndo}
-            className="w-7 h-7 text-sm rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="w-7 h-7 flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
             title={shortcutTitle('undo')}
             aria-label="Undo"
             aria-keyshortcuts={ariaKeyShortcuts('undo')}
           >
-            ↶
+            <Icon name="undo" />
           </button>
           <button
             onClick={onRedo}
             disabled={!canRedo}
-            className="w-7 h-7 text-sm rounded bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="w-7 h-7 flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
             title={shortcutTitle('redo')}
             aria-label="Redo"
             aria-keyshortcuts={ariaKeyShortcuts('redo')}
           >
-            ↷
+            <Icon name="redo" />
           </button>
 
           <button
@@ -197,7 +198,7 @@ function Toolbar({
             onClick={onExport}
             title={shortcutTitle('export')}
             aria-keyshortcuts={ariaKeyShortcuts('export')}
-            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-accent-600 hover:bg-accent-500 text-white flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="px-3.5 py-1.5 text-sm font-semibold rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent flex items-center gap-1.5"
           >
             <span>Export {exportSettings.resolution === 'fullhd' ? fullHdDimensions : hdDimensions}</span>
           </button>
@@ -209,21 +210,21 @@ function Toolbar({
         id="toolbar-step-panel"
         role="tabpanel"
         aria-labelledby={`toolbar-tab-${tab}`}
-        className="flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-gray-800 pt-2 text-xs"
+        className="flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-line-subtle pt-2 text-sm"
       >
         {tab === 'setup' && (
           <>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>Speakers</span>
-              <div className="flex items-center rounded border border-gray-700 overflow-hidden text-[12px]" role="group" aria-label="Number of speakers">
+              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label="Number of speakers">
                 {SPEAKER_COUNTS.map((n) => (
                   <button
                     key={n}
                     onClick={() => onSetSpeakerCount(n)}
                     aria-pressed={n === speakerCount}
                     title={`${n} speaker${n === 1 ? '' : 's'}`}
-                    className={`px-2.5 py-1 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
-                      n === speakerCount ? 'bg-accent-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
+                    className={`px-2.5 py-1 font-medium transition-colors focus-visible:-outline-offset-2 ${
+                      n === speakerCount ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
                     }`}
                   >
                     {n}
@@ -242,11 +243,11 @@ function Toolbar({
                   }}
                   defaultValue=""
                   aria-label="Show preset"
-                  className="bg-gray-800 text-accent-300 font-semibold border border-gray-700 rounded px-2 py-1 text-xs outline-none focus:border-accent-500 hover:bg-gray-750"
+                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover"
                   title="Load saved show styling and layout preferences"
                 >
                   <option value="" disabled>
-                    Select Show Preset...
+                    Choose a show preset…
                   </option>
                   {showPresets.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -256,10 +257,10 @@ function Toolbar({
                 </select>
                 <button
                   onClick={onOpenShows}
-                  className="px-2 py-1 text-[12px] font-bold rounded bg-accent-600/30 hover:bg-accent-600/50 text-accent-300 border border-accent-600/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                  className="px-2 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                   title="Manage saved show preferences"
                 >
-                  Manage Shows
+                  Manage shows…
                 </button>
               </div>
             </div>
@@ -272,7 +273,7 @@ function Toolbar({
                   const layout = layouts.find((l) => l.id === e.target.value)
                   if (layout) onSelectLayout(layout)
                 }}
-                className="bg-gray-800 text-gray-200 border border-gray-700 rounded px-2 py-1 text-xs outline-none focus:border-accent-500 hover:bg-gray-750"
+                className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover"
                 title={`Layouts for ${speakerCount} speaker${speakerCount === 1 ? '' : 's'}`}
                 aria-label="Layout"
               >
@@ -287,7 +288,7 @@ function Toolbar({
             <div className="flex flex-col gap-1">
               <span className={labelClass}>Orientation</span>
               {/* Manual 9:16 <-> 16:9 flip; the pressed side is the current one. */}
-              <div className="flex items-center rounded border border-gray-700 overflow-hidden text-[12px]" role="group" aria-label="Orientation">
+              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label="Orientation">
                 {[
                   { portrait: false, label: '16:9' },
                   { portrait: true, label: '9:16' },
@@ -303,8 +304,8 @@ function Toolbar({
                         ? `Current format ${o.label}`
                         : `Switch to ${o.portrait ? 'portrait 9:16' : 'landscape 16:9'} - speaker positions reset to the layout preset`
                     }
-                    className={`px-2.5 py-1 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
-                      o.portrait === isPortrait ? 'bg-accent-600 text-white' : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
+                    className={`px-2.5 py-1 font-medium transition-colors focus-visible:-outline-offset-2 ${
+                      o.portrait === isPortrait ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
                     }`}
                   >
                     {o.label}
@@ -321,17 +322,17 @@ function Toolbar({
                   value={activeRemoverId}
                   onChange={handleRemoverChange}
                   aria-label="Background removal engine"
-                  className="bg-gray-800 text-gray-200 border border-gray-700 rounded px-2 py-1 text-xs outline-none focus:border-accent-500 hover:bg-gray-750 tabular-nums"
+                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover tabular-nums"
                   title="Select local background removal engine"
                 >
                   {availableRemovers.map((remover) => {
                     const isCoreML = remover.id.includes('coreml')
                     const statusTag = isCoreML
                       ? coreMLStatus === 'checking'
-                        ? ' (Checking...)'
+                        ? ' (checking…)'
                         : coreMLStatus === 'online'
-                          ? ' (Online)'
-                          : ' (Offline)'
+                          ? ''
+                          : ' (not available)'
                       : ''
                     return (
                       <option key={remover.id} value={remover.id}>
@@ -341,21 +342,14 @@ function Toolbar({
                     )
                   })}
                 </select>
-                {coreMLStatus === 'online' ? (
+                {/* Shown only when it is not the usual engine. */}
+                {coreMLStatus === 'offline' ? (
                   <div
-                    className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-950/80 border border-emerald-600/40 text-emerald-400 text-[12px] font-medium shadow-xs"
-                    title="Apple Neural Engine / Metal acceleration active on local port"
+                    className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-sm bg-surface-raised border border-line text-ink-secondary text-sm font-medium"
+                    title="This Mac’s own engine did not answer. The built-in one is used instead: slower, and with softer edges."
                   >
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span>Core ML Online</span>
-                  </div>
-                ) : coreMLStatus === 'offline' ? (
-                  <div
-                    className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded bg-gray-800/90 border border-gray-700/80 text-gray-400 text-[12px] font-medium"
-                    title="Local Core ML service not detected. Background removal runs via in-browser WebAssembly."
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
-                    <span>WASM Fallback</span>
+                    <span className="w-1.5 h-1.5 rounded-pill bg-ink-tertiary" />
+                    <span>Softer edges</span>
                   </div>
                 ) : null}
               </div>
@@ -370,10 +364,10 @@ function Toolbar({
                 desktop app's video machinery is there and says so when it is not. */}
             <button
               onClick={onImportVideo}
-              className={buttonClass + ' text-accent-300'}
+              className={buttonClass}
               title="Scan a video and pick frames for the speakers"
             >
-              Import video
+              Import video…
             </button>
           </div>
         )}
@@ -385,7 +379,7 @@ function Toolbar({
               <select
                 aria-label="Undo branches"
                 title="Session history: choose an alternate branch, then undo to earlier edits. History ends when this app closes. No automatic pruning; images can use significant memory."
-                className="max-w-40 bg-gray-800 text-xs rounded border border-gray-700 p-1"
+                className="max-w-40 bg-surface-raised text-sm rounded-sm border border-line p-1"
                 value={historyHead}
                 onChange={(event) => onGotoHistory(event.target.value)}
               >
@@ -397,10 +391,10 @@ function Toolbar({
               <button
                 onClick={onOpenProjects}
                 className={buttonClass}
-                title={shortcutTitle('projects', 'Open Project Manager')}
+                title={shortcutTitle('projects', 'Open projects')}
                 aria-keyshortcuts={ariaKeyShortcuts('projects')}
               >
-                Projects
+                Projects…
               </button>
             </div>
             <div className="flex flex-col gap-1">
@@ -419,7 +413,7 @@ function Toolbar({
                 </button>
                 <button
                   onClick={onOpenShortcuts}
-                  className="w-7 h-7 text-sm font-bold rounded bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                  className="w-7 h-7 text-md font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
                   title={shortcutTitle('help', 'Keyboard shortcuts')}
                   aria-label="Keyboard shortcuts"
                   aria-keyshortcuts={ariaKeyShortcuts('help')}
@@ -439,7 +433,7 @@ function Toolbar({
                 value={exportSettings.format}
                 onChange={(e) => onChangeExportSettings({ format: e.target.value })}
                 aria-label="Export format"
-                className="bg-gray-800 text-gray-200 border border-gray-700 rounded px-1.5 py-1 text-xs outline-none focus:border-accent-500 tabular-nums"
+                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 py-1 text-sm tabular-nums"
               >
                 <option value="jpeg">JPG</option>
                 <option value="png">PNG</option>
@@ -451,7 +445,7 @@ function Toolbar({
                 value={exportSettings.resolution}
                 onChange={(e) => onChangeExportSettings({ resolution: e.target.value })}
                 aria-label="Export resolution"
-                className="bg-gray-800 text-gray-200 border border-gray-700 rounded px-1.5 py-1 text-xs outline-none focus:border-accent-500 tabular-nums"
+                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 py-1 text-sm tabular-nums"
                 title="Export resolution"
               >
                 <option value="hd">{hdDimensions}</option>

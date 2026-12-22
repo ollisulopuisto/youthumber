@@ -82,7 +82,7 @@ function ContextMenu({ menu, label, project, isEnabled, onRun, onClose }) {
       aria-label={`Actions for ${label}`}
       onKeyDown={handleKeyDown}
       onContextMenu={(e) => e.preventDefault()}
-      className="fixed z-50 min-w-[180px] p-1 rounded-lg bg-gray-900/95 border border-gray-700 shadow-xl text-[12px] text-gray-200"
+      className="fixed z-50 min-w-[180px] p-1 rounded-md bg-surface-raised shadow-raised text-sm text-ink"
       style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
     >
       {commands.map((command) => {
@@ -95,13 +95,13 @@ function ContextMenu({ menu, label, project, isEnabled, onRun, onClose }) {
             onClick={() => onRun(command)}
             disabled={!enabled}
             aria-keyshortcuts={command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : undefined}
-            className={`flex w-full items-center justify-between gap-6 px-2.5 py-1.5 rounded text-left whitespace-nowrap font-medium focus:outline-none focus:bg-gray-800 hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
-              command.danger ? 'text-red-300 focus:bg-red-900/60 hover:bg-red-900/60' : ''
+            className={`flex w-full items-center justify-between gap-6 px-2.5 py-1.5 rounded-sm text-left whitespace-nowrap font-medium focus:outline-none focus:bg-surface-hover hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
+              command.danger ? 'text-danger-text focus:bg-danger-subtle hover:bg-danger-subtle' : ''
             }`}
           >
             <span>{command.label}</span>
             {command.shortcutId && (
-              <span className="flex gap-0.5 text-gray-500">
+              <span className="flex gap-0.5 text-ink-tertiary">
                 <ShortcutKeys id={command.shortcutId} small />
               </span>
             )}

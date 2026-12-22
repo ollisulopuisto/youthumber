@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import Icon from '../Icon'
+import { showError, showToast } from '../../services/toasts'
 import {
   loadShowPresetsPersistent,
   saveShowPresetPersistent,
@@ -12,7 +13,6 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
   const [newShowName, setNewShowName] = useState('')
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const [saveMessage, setSaveMessage] = useState('')
   const closeRef = useRef(null)
 
   const refreshList = async () => {
@@ -49,12 +49,25 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
     onClose()
   }
 
-  const handleDelete = (e, id) => {
+  /** The Undo button of a message: writes `preset` back as it was. */
+  const bringBack = (preset) => ({
+    action: {
+      label: 'Undo',
+      run: () =>
+        saveShowPresetPersistent(preset)
+          .then(refreshList)
+          .catch((err) => showError(`Could not bring back “${preset.name}”: ${err.message}`)),
+    },
+  })
+
+  const handleDelete = async (e, item) => {
     e.stopPropagation()
-    if (confirm('Delete this show preset?')) {
-      deleteShowPresetPersistent(id)
-        .then(refreshList)
-        .catch((err) => setSaveError(`Could not delete show preset: ${err.message}`))
+    try {
+      await deleteShowPresetPersistent(item.id)
+      showToast(`Deleted “${item.name}”`, bringBack(item))
+      await refreshList()
+    } catch (err) {
+      setSaveError(`Could not delete show preset: ${err.message}`)
     }
   }
 
@@ -64,7 +77,6 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
     const newPreset = createShowPresetFromProject(newShowName.trim(), currentProject)
     setSaveError('')
-    setSaveMessage('')
     try {
       await saveShowPresetPersistent(newPreset)
       setNewShowName('')
@@ -77,7 +89,6 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
   const handleUpdateShow = async (e, item) => {
     e.stopPropagation()
-    if (!confirm(`Replace the saved style for “${item.name}” with the current style?`)) return
 
     const updatedPreset = {
       ...createShowPresetFromProject(item.name, currentProject),
@@ -85,11 +96,10 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
       createdAt: item.createdAt,
     }
     setSaveError('')
-    setSaveMessage('')
     try {
       await saveShowPresetPersistent(updatedPreset)
       await refreshList()
-      setSaveMessage(`“${item.name}” updated from the current style.`)
+      showToast(`Replaced the style of “${item.name}” with the current one`, bringBack(item))
     } catch (err) {
       setSaveError(`Could not update show preset: ${err.message}`)
     }
@@ -97,22 +107,22 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Show preferences"
     >
       <div
-        className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-lg p-5 shadow-2xl flex flex-col gap-4 text-white"
+        className="bg-surface-raised rounded-lg w-full max-w-lg p-5 shadow-dialog flex flex-col gap-4 text-ink"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div className="flex items-center justify-between border-b border-line-subtle pb-3">
           <div className="flex items-center gap-2">
             
             <div>
-              <h2 className="text-base font-bold text-gray-100">Per-Show Saved Preferences</h2>
-              <p className="text-[12px] text-gray-400">
+              <h2 className="text-lg font-semibold text-ink">Show presets</h2>
+              <p className="text-sm text-ink-secondary">
                 Presets for recurring shows: speaker count, background, headline, extra texts and logos with their words and places
               </p>
             </div>
@@ -120,30 +130,29 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-gray-400 hover:text-white text-sm font-bold w-6 h-6 flex items-center justify-center rounded hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="text-ink-secondary hover:text-ink text-md font-semibold w-6 h-6 flex items-center justify-center rounded-sm hover:bg-surface-hover"
             aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
 
-        {saveError && <p role="alert" className="text-xs text-red-300">{saveError}</p>}
-        {saveMessage && <p role="status" className="text-xs text-emerald-300">{saveMessage}</p>}
+        {saveError && <p role="alert" className="text-sm text-danger-text">{saveError}</p>}
 
         {/* Save Current Configuration Button */}
         {!showSaveDialog ? (
           <button
             onClick={() => setShowSaveDialog(true)}
-            className="w-full py-2 px-3 rounded-xl bg-accent-600 hover:bg-accent-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+            className="w-full py-2 px-3 rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm transition-colors flex items-center justify-center gap-2"
           >
             <span>Save current style as new show preset</span>
           </button>
         ) : (
           <form
             onSubmit={handleSaveCurrentAsShow}
-            className="p-3 bg-gray-800/80 rounded-xl border border-gray-700 flex flex-col gap-2"
+            className="p-3 bg-surface-raised rounded-md border border-line flex flex-col gap-2"
           >
-            <label className="text-xs font-semibold text-gray-200">Show Name:</label>
+            <label className="text-sm font-semibold text-ink">Show name</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -151,18 +160,18 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 onChange={(e) => setNewShowName(e.target.value)}
                 placeholder="e.g., Weekly Tech Breakdown"
                 autoFocus
-                className="flex-1 bg-gray-950 border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white outline-none focus:border-accent-500"
+                className="flex-1 bg-surface-sunken border border-line rounded-sm px-2.5 py-1.5 text-sm text-ink"
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 bg-accent-500 hover:bg-accent-400 text-gray-950 font-bold text-xs rounded transition-colors"
+                className="px-3 py-1.5 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm rounded-sm transition-colors"
               >
                 Save
               </button>
               <button
                 type="button"
                 onClick={() => setShowSaveDialog(false)}
-                className="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs rounded transition-colors"
+                className="px-2.5 py-1.5 bg-surface-active hover:bg-surface-active text-ink-secondary text-sm rounded-sm transition-colors"
               >
                 Cancel
               </button>
@@ -176,40 +185,46 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             <div
               key={item.id}
               onClick={() => handleApply(item)}
-              className="flex items-center justify-between p-3 rounded-xl border border-gray-800 bg-gray-800/40 hover:bg-gray-800 hover:border-gray-700 cursor-pointer transition-all group"
+              className="flex items-center justify-between p-3 rounded-md border border-line-subtle bg-surface-raised hover:bg-surface-hover hover:border-line cursor-pointer transition-colors group"
             >
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-gray-100 group-hover:text-accent-400 transition-colors">
+                  <span className="font-semibold text-md text-ink transition-colors">
                     {item.name}
                   </span>
-                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 tabular-nums border border-gray-700">
-                    {item.speakerCount} {item.speakerCount === 1 ? 'Speaker' : 'Speakers'}
+                  <span className="text-xs px-1.5 py-0.5 rounded-sm bg-surface-raised text-ink-secondary tabular-nums border border-line">
+                    {item.speakerCount} {item.speakerCount === 1 ? 'speaker' : 'speakers'}
                   </span>
                 </div>
 
                 {/* Preferences badge overview */}
-                <div className="flex items-center gap-2 text-[12px] text-gray-400 tabular-nums">
+                <div className="flex items-center gap-2 text-sm text-ink-secondary tabular-nums">
                   <span className="flex items-center gap-1">
                     <span
-                      className="w-3 h-3 rounded-full border border-gray-600"
+                      className="w-3 h-3 rounded-pill border border-line-strong"
                       style={{ backgroundColor: item.background.color }}
                     />
-                    <span>Bg</span>
+                    <span>Background</span>
                   </span>
                   <span>•</span>
                   <span>
-                    Font: <strong className="text-gray-200">{item.text.fontFamily}</strong>
+                    Font: <strong className="text-ink">{item.text.fontFamily}</strong>
                   </span>
                   <span>•</span>
-                  <span style={{ color: item.text.fillColor }}>Aa Color</span>
+                  <span className="flex items-center gap-1">
+                    <span
+                      className="w-3 h-3 rounded-pill border border-line-strong"
+                      style={{ backgroundColor: item.text.fillColor }}
+                    />
+                    <span>Text</span>
+                  </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={() => handleApply(item)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-gray-700 hover:bg-gray-600 rounded text-gray-200 transition-colors"
+                  className="px-2.5 py-1 text-sm font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                 >
                   Apply
                 </button>
@@ -217,7 +232,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 {!item.id.startsWith('preset_') && (
                   <button
                     onClick={(e) => handleUpdateShow(e, item)}
-                    className="px-2.5 py-1 text-xs font-semibold bg-accent-700/60 hover:bg-accent-600 rounded text-accent-100 transition-colors"
+                    className="px-2.5 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                     title="Replace this preset with the current style"
                   >
                     Update
@@ -226,8 +241,8 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
                 {!item.id.startsWith('preset_') && (
                   <button
-                    onClick={(e) => handleDelete(e, item.id)}
-                    className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                    onClick={(e) => handleDelete(e, item)}
+                    className="w-7 h-7 flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle rounded-sm transition-colors"
                     title="Delete show preset"
                     aria-label={`Delete ${item.name}`}
                   >

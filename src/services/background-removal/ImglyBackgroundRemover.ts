@@ -2,7 +2,7 @@ import type { BackgroundRemover, ImageSource, RemovalOptions, RemovalResult } fr
 
 export class ImglyBackgroundRemover implements BackgroundRemover {
   readonly id = 'imgly-wasm'
-  readonly name = '@imgly/background-removal (WebAssembly/WebGPU)'
+  readonly name = 'Built-in engine'
 
   async isAvailable(): Promise<boolean> {
     return typeof window !== 'undefined'

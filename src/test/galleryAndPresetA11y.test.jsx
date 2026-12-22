@@ -5,6 +5,7 @@ import { act, createElement as h } from 'react'
 import { vi, describe, it, expect, afterEach } from 'vitest'
 import ProjectGalleryModal from '../components/ThumbnailEditor/ProjectGalleryModal'
 import ShowPresetModal from '../components/ThumbnailEditor/ShowPresetModal'
+import { expectFocusRing } from './focusRing'
 
 vi.mock('../modules/thumbnail/thumbnailStorage', () => ({
   listStoredProjects: vi.fn().mockResolvedValue([
@@ -61,7 +62,7 @@ describe('Modal delete button accessibility', () => {
     const deleteBtn = container.querySelector('button[title="Delete project"]')
     expect(deleteBtn).toBeTruthy()
     expect(deleteBtn.getAttribute('aria-label')).toBe('Delete My Podcast Thumbnail')
-    expect(deleteBtn.className).toContain('focus-visible:outline')
+    expectFocusRing(deleteBtn)
   })
 
   it('ShowPresetModal delete button has accessible label and focus-visible class', async () => {
@@ -75,6 +76,6 @@ describe('Modal delete button accessibility', () => {
     const deleteBtn = container.querySelector('button[title="Delete show preset"]')
     expect(deleteBtn).toBeTruthy()
     expect(deleteBtn.getAttribute('aria-label')).toBe('Delete Custom Show Style')
-    expect(deleteBtn.className).toContain('focus-visible:outline')
+    expectFocusRing(deleteBtn)
   })
 })

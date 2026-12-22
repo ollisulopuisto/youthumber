@@ -4,6 +4,16 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.23.1] - 2026-12-23
+
+### Changed
+
+- YouThumber follows the Mac's light and dark appearance, and uses the accent colour chosen in System Settings.
+- Colours, type, corners and shadows now come from Selkeä, the design system shared with the other apps. Text is a little larger.
+- Deleting a project, a show preset or a speaker no longer asks first: it happens at once, and the message that tells you has an Undo button. So does replacing a show preset.
+- Errors and results show as messages at the bottom of the window instead of system alerts.
+- The Mac menus are written in Title Case, as in other Mac apps, and the background removal engines have plain names.
+
 ## [26.12.22.1] - 2026-12-22
 
 ### Fixed

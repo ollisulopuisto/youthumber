@@ -1,5 +1,6 @@
 import * as fabric from 'fabric'
 import { findElement } from '../../data/elements'
+import { handleColors } from './handleColors'
 
 const SLOT_DEFAULTS = { ink: '#111111', paper: '#FFFFFF' }
 
@@ -29,10 +30,9 @@ export class ElementObject extends fabric.FabricObject {
       originY: 'center',
       // Cached, so the shadow falls from the element's outline once, not from every part.
       objectCaching: true,
-      cornerColor: '#EC4899',
+      ...handleColors(),
       cornerSize: 12,
       transparentCorners: false,
-      borderColor: '#DB2777',
       ...options,
     })
   }

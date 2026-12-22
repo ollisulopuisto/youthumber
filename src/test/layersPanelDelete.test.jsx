@@ -108,7 +108,7 @@ describe('LayersPanel delete affordance', () => {
 
   it('offers no delete on the structural layers', async () => {
     await setup()
-    for (const name of ['Headline Text', 'Graphics', 'Background']) {
+    for (const name of ['Headline text', 'Graphics', 'Background']) {
       expect(rowOf(name)?.querySelector('button[aria-label^="Delete "]')).toBeNull()
     }
     expect(deleteButtons().length).toBe(2) // the extra text and the photo speaker

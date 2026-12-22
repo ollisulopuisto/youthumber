@@ -25,20 +25,20 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#1a1a1a] flex items-center justify-center p-8">
-          <div className="max-w-md w-full bg-[#2a2a2a] rounded-lg p-6 text-center">
-            <h1 className="text-xl font-bold text-white mb-2">
+        <div className="min-h-screen bg-surface-app flex items-center justify-center p-8">
+          <div className="max-w-md w-full bg-surface-raised rounded-md p-6 text-center">
+            <h1 className="text-lg font-semibold text-ink mb-2">
               Something went wrong
             </h1>
-            <p className="text-gray-400 mb-4 text-sm">
+            <p className="text-ink-secondary mb-4 text-md">
               An unexpected error occurred. Your saved projects are safe.
             </p>
             {this.state.error && (
               <details className="mb-4 text-left">
-                <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-400">
+                <summary className="text-sm text-ink-tertiary cursor-pointer hover:text-ink-secondary">
                   Error details
                 </summary>
-                <pre className="mt-2 p-2 bg-gray-800 rounded text-xs text-red-400 overflow-auto max-h-32">
+                <pre className="mt-2 p-2 bg-surface-sunken rounded-sm text-sm text-danger-text overflow-auto max-h-32">
                   {this.state.error.toString()}
                 </pre>
               </details>
@@ -46,15 +46,15 @@ class ErrorBoundary extends Component {
             <div className="flex gap-2 justify-center">
               <button
                 onClick={this.handleReset}
-                className="px-4 py-2 bg-gray-700 text-white rounded text-sm hover:bg-gray-600 transition-colors"
+                className="px-4 py-2 bg-surface-active text-ink rounded-sm text-md hover:bg-surface-active transition-colors"
               >
-                Try Again
+                Try again
               </button>
               <button
                 onClick={this.handleReload}
-                className="px-4 py-2 bg-[#E67E22] text-white rounded text-sm hover:bg-[#d35400] transition-colors"
+                className="px-4 py-2 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold rounded-sm text-md transition-colors"
               >
-                Reload App
+                Reload app
               </button>
             </div>
           </div>

@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import Icon from '../Icon'
+import { showError, showToast } from '../../services/toasts'
 import {
   listStoredProjects,
   loadProjectFromStorage,
   deleteStoredProject,
+  saveProjectToStorage,
   exportProjectToJSON,
   importProjectFromJSON,
 } from '../../modules/thumbnail/thumbnailStorage'
+import { describeSaveError } from '../../modules/thumbnail/newProject'
 
 function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
   const [projects, setProjects] = useState([])
@@ -44,12 +47,26 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
     }
   }
 
-  const handleDelete = async (e, id) => {
+  // Deletes at once and offers Undo, which writes the same project back.
+  const handleDelete = async (e, item) => {
     e.stopPropagation()
-    if (confirm('Delete this project?')) {
-      await deleteStoredProject(id)
-      refreshList()
+    const deleted = await loadProjectFromStorage(item.id)
+    try {
+      await deleteStoredProject(item.id)
+    } catch (err) {
+      showError(`Could not delete “${item.name}”: ${describeSaveError(err)}`)
+      return
     }
+    refreshList()
+    const undo = async () => {
+      try {
+        await saveProjectToStorage(deleted)
+        refreshList()
+      } catch (err) {
+        showError(`Could not bring back “${item.name}”: ${describeSaveError(err)}`)
+      }
+    }
+    showToast(`Deleted “${item.name}”`, deleted ? { action: { label: 'Undo', run: undo } } : {})
   }
 
   const handleExportJSON = async (e, id) => {
@@ -79,7 +96,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
         onLoadProject(imported)
         onClose()
       } catch (err) {
-        alert(`Failed to import project: ${err.message}`)
+        showError(`Could not import the project: ${err.message}`)
       }
     }
     reader.readAsText(file)
@@ -88,35 +105,35 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Saved projects"
     >
       <div
-        className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-xl p-5 shadow-2xl flex flex-col gap-4 text-white"
+        className="bg-surface-raised rounded-lg w-full max-w-xl p-5 shadow-dialog flex flex-col gap-4 text-ink"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-800 pb-3">
-          <h2 className="text-base font-bold text-gray-100 flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-line-subtle pb-3">
+          <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
             
-            <span>Saved Projects</span>
+            <span>Saved projects</span>
           </h2>
           <div className="flex items-center gap-2">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="px-2.5 py-1 text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 rounded border border-gray-700 transition-colors"
+              className="px-2.5 py-1 text-sm bg-surface-panel hover:bg-surface-hover text-ink rounded-sm border border-line-strong transition-colors"
             >
               Import JSON
             </button>
             <button
               ref={closeRef}
               onClick={onClose}
-              className="text-gray-400 hover:text-white text-sm font-bold w-6 h-6 flex items-center justify-center rounded hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+              className="text-ink-secondary hover:text-ink text-md font-semibold w-6 h-6 flex items-center justify-center rounded-sm hover:bg-surface-hover"
               aria-label="Close"
             >
-              ✕
+              <Icon name="close" />
             </button>
           </div>
         </div>
@@ -130,9 +147,9 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
         />
 
         {projects.length === 0 ? (
-          <div className="py-12 text-center text-gray-500 text-sm">
+          <div className="py-12 text-center text-ink-tertiary text-md">
             <p>No saved projects found in local storage.</p>
-            <p className="text-xs mt-1">Use the &quot;Save&quot; button in the toolbar to store compositions.</p>
+            <p className="text-sm mt-1">Use the &quot;Save&quot; button in the toolbar to store compositions.</p>
           </div>
         ) : (
           <div className="flex flex-col gap-2 max-h-[350px] overflow-y-auto">
@@ -140,15 +157,15 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
               <div
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
+                className={`flex items-center justify-between p-3 rounded-md border cursor-pointer transition-colors ${
                   item.id === currentProjectId
-                    ? 'bg-accent-500/15 border-accent-500/60 text-white'
-                    : 'bg-gray-800/50 hover:bg-gray-800 border-gray-700/60 text-gray-300'
+                    ? 'bg-accent-subtle border-accent/55 text-ink'
+                    : 'bg-surface-raised hover:bg-surface-hover border-line text-ink-secondary'
                 }`}
               >
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-bold text-sm">{item.name}</span>
-                  <span className="text-[11px] text-gray-500">
+                  <span className="font-semibold text-md">{item.name}</span>
+                  <span className="text-xs text-ink-tertiary">
                     Updated {new Date(item.updatedAt).toLocaleString()}
                   </span>
                 </div>
@@ -156,14 +173,14 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                 <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                   <button
                     onClick={(e) => handleExportJSON(e, item.id)}
-                    className="px-2 py-1 text-xs bg-gray-700/80 hover:bg-gray-700 rounded text-gray-200 border border-gray-600 transition-colors"
+                    className="px-2 py-1 text-sm bg-surface-active hover:bg-surface-hover rounded-sm text-ink border border-line-strong transition-colors"
                     title="Export JSON"
                   >
                     Export
                   </button>
                   <button
-                    onClick={(e) => handleDelete(e, item.id)}
-                    className="w-7 h-7 flex items-center justify-center text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                    onClick={(e) => handleDelete(e, item)}
+                    className="w-7 h-7 flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle rounded-sm transition-colors"
                     title="Delete project"
                     aria-label={`Delete ${item.name}`}
                   >
