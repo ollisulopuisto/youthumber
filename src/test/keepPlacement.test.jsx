@@ -22,6 +22,7 @@ vi.mock('../components/ThumbnailEditor/ThumbnailStudioCanvas', () => ({
 
 const OLD = { width: 1000, height: 800, nx1: 0.4, ny1: 0.25, nx2: 0.6, ny2: 0.75 }
 const NEW = { width: 3000, height: 4000, nx1: 0.1, ny1: 0.2, nx2: 0.5, ny2: 0.9 }
+const SECOND = { width: 3000, height: 4000, nx1: 0.5, ny1: 0.4, nx2: 0.9, ny2: 0.8 }
 
 /** While an array, cutouts stay loading until its callbacks are run. */
 let heldImages = null
@@ -30,7 +31,7 @@ let heldImages = null
 function stubImages() {
   vi.stubGlobal('Image', class {
     set src(url) {
-      this.box = url.includes('new') ? NEW : OLD
+      this.box = url.includes('second') ? SECOND : url.includes('new') ? NEW : OLD
       this.naturalWidth = this.box.width
       this.naturalHeight = this.box.height
       const loaded = () => this.onload?.()
@@ -161,5 +162,30 @@ describe('a host placed by hand', () => {
     const before = speaker().transform
     await release()
     expect(speaker().transform).toEqual(before)
+  })
+
+  it('places the newest cutout when the remover runs again before the first is measured', async () => {
+    await move(HAND)
+    const wanted = computePersonFrame(OLD, speaker().transform)
+    await upload()
+    heldImages = []
+    await click('Remove background')
+    const first = heldImages
+    heldImages = []
+    remove.mockResolvedValue({ image: 'data:,cut-second', mask: 'data:,mask-second' })
+    await click('Re-run remover')
+    expect(speaker().cutoutUrl).toBe('data:,cut-second')
+    const second = heldImages
+    heldImages = null
+    const before = speaker().transform
+    await act(async () => first.forEach((loaded) => loaded()))
+    await settle()
+    expect(speaker().transform).toEqual(before) // measured from a cutout that is gone
+    await act(async () => second.forEach((loaded) => loaded()))
+    await settle()
+    const got = computePersonFrame(SECOND, speaker().transform)
+    expect(Math.abs(got.centerX - wanted.centerX)).toBeLessThan(6)
+    expect(Math.abs(got.centerY - wanted.centerY)).toBeLessThan(6)
+    expect(Math.abs(got.personHeight - wanted.personHeight)).toBeLessThan(6)
   })
 })
