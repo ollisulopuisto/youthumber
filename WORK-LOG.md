@@ -271,3 +271,9 @@ Tag v26.12.18.3 only after this merges, on the owner's word.
 Rename layers, speaker-card selection, mask refinement on the card, head-size matching
 (Apple Vision `/detect-faces`), and the fix for photo swaps re-framing every host.
 Tag v26.12.20.1 only after this merges, on the owner's word.
+
+## 2026-12-22: version bump 26.12.22.1
+
+EXIF-rotated phone photos in `/remove` and `/detect-faces`, and hosts placed by hand keep
+their place through background removal and photo swaps (#210). Not yet tried on a Mac.
+Tag v26.12.22.1 only after this merges, on the owner's word.
