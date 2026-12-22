@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { SHORTCUTS, formatBinding } from '../modules/shortcuts/shortcuts'
+import { titleCase } from '../modules/commands/titleCase'
 import { buildNativeMenuSpec, installNativeMenus, installNativeMenusWhenReady } from '../services/nativeMenu'
 
 interface SpecItem {
@@ -121,7 +122,7 @@ describe('buildNativeMenuSpec', () => {
       expect(ids.filter((id) => id === command.id)).toHaveLength(1)
       const item = items.find((i) => i.id === command.id)
       expect(item?.label).toBe(
-        command.shortcutId ? getShortcut(command.shortcutId).label : command.label
+        titleCase(command.shortcutId ? getShortcut(command.shortcutId).label : command.label)
       )
       const expectedKeys = command.shortcutId
         ? getShortcut(command.shortcutId).bindings[0]
@@ -132,8 +133,20 @@ describe('buildNativeMenuSpec', () => {
 
   it('labels come from the shortcut registry, not a second copy', () => {
     const save = itemsOf(spec()[0]).find((i) => i.id === 'save')
-    expect(save?.label).toBe('Save project')
+    expect(save?.label).toBe('Save Project')
   })
+})
+
+// Selkeä, Mac: names are stored in sentence case, an English Mac menu shows them in Title Case.
+describe('titleCase', () => {
+  it.each([
+    ['Add element…', 'Add Element…'],
+    ['Fit to headline', 'Fit to Headline'],
+    ['In front of text', 'In Front of Text'],
+    ['Auto-frame', 'Auto-Frame'],
+    ['Find a command', 'Find a Command'],
+    ['Move 10 px', 'Move 10 px'],
+  ])('%s -> %s', (stored, shown) => expect(titleCase(stored)).toBe(shown))
 })
 
 describe('installNativeMenus', () => {
