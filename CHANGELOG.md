@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.22.1] - 2026-12-22
+
 ### Fixed
 
 - Portrait phone photos no longer come out sideways when the background is removed, and "Match head sizes" measures them correctly.
