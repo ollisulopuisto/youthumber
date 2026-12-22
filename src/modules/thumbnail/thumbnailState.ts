@@ -345,6 +345,22 @@ export function autoPlaceSpeaker(
   }))
 }
 
+/**
+ * Whether a placement worked out for the speaker in `before` may still be applied to `now`.
+ * Measuring a cutout takes a moment; a move, a new photo or a new slot meanwhile wins.
+ */
+export function placementStillWanted(before: ThumbnailProject, now: ThumbnailProject, speakerId: string): boolean {
+  const a = getSpeaker(before, speakerId)
+  const b = getSpeaker(now, speakerId)
+  return (
+    !!a &&
+    !!b &&
+    a.sourceImageUrl === b.sourceImageUrl &&
+    slotFrameFor(before, speakerId) === slotFrameFor(now, speakerId) &&
+    PLACEMENT_KEYS.every((k) => a.transform[k] === b.transform[k])
+  )
+}
+
 /** Trims (or with `undefined` restores) a speaker's photo. The crop is normalized so a hand-edited value cannot hide the photo. */
 export function setSpeakerCrop(project: ThumbnailProject, speakerId: string, crop: Crop | undefined): ThumbnailProject {
   return updateSpeaker(project, speakerId, (s) => ({ ...s, crop: normalizeCrop(crop) }))

@@ -43,6 +43,7 @@ import {
   activeMaskUrl,
   autoPlaceSpeaker,
   placeSpeakerByHand,
+  placementStillWanted,
   setSpeakerCrop,
   updateSpeakerMaskOptions,
   setSpeakerManualMask,
@@ -208,7 +209,11 @@ function Editor({ initialProject }) {
       if (!frame) continue
       try {
         const transform = await autoFrameSpeaker(speaker.cutoutUrl, frame)
-        if (transform) setProject((prev) => autoPlaceSpeaker(prev, speaker.id, transform))
+        if (transform) {
+          setProject((prev) =>
+            placementStillWanted(next, prev, speaker.id) ? autoPlaceSpeaker(prev, speaker.id, transform) : prev
+          )
+        }
       } catch (err) {
         console.warn('Auto-frame failed:', err)
       }
@@ -373,30 +378,37 @@ function Editor({ initialProject }) {
 
   /** Finds a fresh cutout its spot: the user's own if they chose one, else auto-frame. */
   const placeAfterRemoval = async (slotId, cutoutUrl) => {
-    const speaker = getSpeaker(getProject(), slotId)
+    const snapshot = getProject()
+    const speaker = getSpeaker(snapshot, slotId)
     const held = heldPlacesRef.current.get(slotId)
     heldPlacesRef.current.delete(slotId)
     if (!speaker || speaker.placedByHand) return
     // A layout change since then gave the speaker a new slot, so the old spot no longer applies.
-    if (held?.sourceUrl === speaker.sourceImageUrl && held?.slot === slotFrameFor(getProject(), slotId)) {
+    if (held?.sourceUrl === speaker.sourceImageUrl && held?.slot === slotFrameFor(snapshot, slotId)) {
       const [frame, bbox] = await Promise.all([held.frame, computeCutoutBBox(cutoutUrl).catch(() => null)])
       const transform = frame && bbox && computeFrameTransform(bbox, frame, speaker.transform)
       if (transform) {
-        setProject((prev) => placeSpeakerByHand(prev, slotId, transform))
+        setProject((prev) =>
+          placementStillWanted(snapshot, prev, slotId) ? placeSpeakerByHand(prev, slotId, transform) : prev
+        )
         return
       }
     }
-    await handleAutoFrameSpeaker(slotId, cutoutUrl)
+    // The wait above may have let the user move the speaker.
+    if (placementStillWanted(snapshot, getProject(), slotId)) await handleAutoFrameSpeaker(slotId, cutoutUrl)
   }
 
   const handleAutoFrameSpeaker = async (slotId, cutoutUrlOverride) => {
-    const cutoutUrl = cutoutUrlOverride || getSpeaker(project, slotId)?.cutoutUrl
-    const frame = slotFrameFor(getProject(), slotId)
+    const snapshot = getProject()
+    const cutoutUrl = cutoutUrlOverride || getSpeaker(snapshot, slotId)?.cutoutUrl
+    const frame = slotFrameFor(snapshot, slotId)
     if (!cutoutUrl || !frame) return
     try {
       const transform = await autoFrameSpeaker(cutoutUrl, frame)
       if (transform) {
-        setProject((prev) => autoPlaceSpeaker(prev, slotId, transform))
+        setProject((prev) =>
+          placementStillWanted(snapshot, prev, slotId) ? autoPlaceSpeaker(prev, slotId, transform) : prev
+        )
       }
     } catch (err) {
       console.warn('Auto-frame failed:', err)
