@@ -26,6 +26,16 @@ describe('portrait panel layouts (Autoraffkat 1080x1920 scaled by 2/3)', () => {
     ])
   })
 
+  it('puts each person in the middle of their panel, a little low so the head has room', () => {
+    for (const id of ['portrait-stacked-panels', 'portrait-wide-top', 'portrait-wide-bottom']) {
+      for (const { panel, frame, transform } of getLayout(id)!.slots) {
+        expect(frame.centerX).toBe(panel!.x + panel!.width / 2)
+        expect((frame.centerY - panel!.y) / panel!.height).toBeCloseTo(0.55)
+        expect([transform.x, transform.y]).toEqual([frame.centerX, frame.centerY])
+      }
+    }
+  })
+
   it('panels never overlap and cover the whole 720x1280 canvas', () => {
     for (const id of ['portrait-stacked-panels', 'portrait-wide-top', 'portrait-wide-bottom']) {
       const total = rectsOf(id).reduce((sum, r) => sum + r.width * r.height, 0)

@@ -4,6 +4,8 @@ import { ImglyBackgroundRemover } from '../services/background-removal/ImglyBack
 // Mock the heavy @imgly/background-removal module for fast isolated unit tests
 vi.mock('@imgly/background-removal', () => ({
   removeBackground: vi.fn().mockImplementation(async (_image, options) => {
+    options?.progress?.('fetch:model', 0, 0)
+    options?.progress?.('compute:inference', 1, 2)
     options?.progress?.('compute:inference', 1, 1)
     return new Blob(['fake-cutout-png'], { type: 'image/png' })
   }),
@@ -26,10 +28,15 @@ describe('ImglyBackgroundRemover Adapter', () => {
 
     const result = await remover.remove(sampleInput, { onProgress })
 
-    expect(result).toBeDefined()
-    expect(result.image).toBeDefined()
-    expect(result.mask).toBeDefined()
+    expect(await (result.image as Blob).text()).toBe('fake-cutout-png')
+    expect(await (result.mask as Blob).text()).toBe('fake-mask-png')
     expect(result.metadata?.backendId).toBe('imgly-wasm')
-    expect(onProgress).toHaveBeenCalled()
+    // Half done is 50 %, and only the end is 100 %.
+    expect(onProgress.mock.calls.map(([percent]) => percent)).toEqual([10, 50, 95, 100])
+  })
+
+  it('does not start once it is cancelled', async () => {
+    const signal = AbortSignal.abort()
+    await expect(new ImglyBackgroundRemover().remove(new Blob(['x']), { signal })).rejects.toThrow(/aborted/)
   })
 })

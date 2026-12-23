@@ -16,3 +16,7 @@ it('keeps the topmost fallback when the active object was not hit', () => {
     getViewportPoint: () => ({}), searchPossibleTargets: () => ({ subTargets: [] }) }
   expect(preferActiveTarget(canvas, {}, () => expected)).toBe(expected)
 })
+it('leaves the hit alone while nothing is selected', () => {
+  const expected = { target: {}, subTargets: [] }
+  expect(preferActiveTarget({ getActiveObject: () => undefined }, {}, () => expected)).toBe(expected)
+})
