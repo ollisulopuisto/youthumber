@@ -15,6 +15,7 @@ def _fresh_module_state():
     native_menu._kept.update({"edit": [], "view": []})
     native_menu._target = None
     native_menu._watcher = None
+    native_menu._drawn.clear()
 
 
 class FakeItem:
@@ -513,6 +514,35 @@ def test_a_default_menu_we_did_not_replace_stays():
     readd_pywebview_menus(main)
     assert native_menu.prune_duplicate_menus(main) == 0
     assert titles(main).count("Edit") == 1
+
+
+def test_finnish_menus_replace_pywebviews_english_ones_too():
+    """The titles differ, so only the id tells that ours stand in for Edit and View."""
+    main = pywebview_menu()
+    spec = [
+        {**SPEC[1], "label": "Muokkaa"},
+        {"id": "view", "label": "Näytä", "items": [item("palette")]},
+    ]
+    run_install(main, spec=spec)
+    readd_pywebview_menus(main)
+    assert native_menu.prune_duplicate_menus(main) == 2
+    assert titles(main) == ["YouThumber", "Muokkaa", "Näytä"]
+
+
+def test_settings_go_in_the_application_menu_once():
+    main = pywebview_menu()
+    app = {"id": "app", "label": "YouThumber", "items": [item("settings", "Settings…")]}
+    _, _, runs = run_install(main, spec=[app, SPEC[0]])
+    run_install(
+        main,
+        spec=[{**app, "items": [item("settings", "Asetukset…")]}, SPEC[0]],
+        runs=runs,
+    )
+    assert titles(main).count("YouThumber") == 1
+    menu = main.items[0].submenu()
+    assert titles(menu) == ["About YouThumber", "", "Asetukset…", "Quit"]
+    native_menu.dispatch(menu.items[2].target, menu.items[2])
+    assert runs == [{"id": "settings"}]
 
 
 def test_the_bar_is_watched_so_late_duplicates_go_without_another_install():

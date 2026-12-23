@@ -1,8 +1,16 @@
 import { describe, it, expect } from 'vitest'
-import { intersectRect, placeBar, placeMenu } from '../modules/thumbnail/floatingPosition'
+import { intersectRect, onPage, placeBar, placeMenu } from '../modules/thumbnail/floatingPosition'
 
 const viewport = { left: 0, top: 50, width: 1000, height: 600 }
 const bar = { width: 200, height: 30 }
+
+describe('onPage', () => {
+  it('scales an object of the picture to the size it is shown at, clipped to the picture', () => {
+    const shown = { left: 33, top: 181, width: 640, height: 360 }
+    expect(onPage({ left: 200, top: 100, width: 800, height: 80 }, 0.5, shown)).toEqual({ left: 133, top: 231, width: 400, height: 40 })
+    expect(onPage({ left: 1200, top: 0, width: 400, height: 80 }, 0.5, shown)).toEqual({ left: 633, top: 181, width: 40, height: 40 })
+  })
+})
 
 describe('placeBar', () => {
   it('centres the bar above the object', () => {
