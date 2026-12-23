@@ -1,5 +1,6 @@
 // The header shows the controls of one step at a time (Setup, Faces, Edit, Export);
-// Undo, Redo, Save and Export stay on the first row whatever the step.
+// Projects, Commands, Settings, Undo, Redo, Save and Export stay on the first row whatever
+// the step.
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -42,6 +43,7 @@ function mount(extra = {}) {
     onOpenShortcuts: () => {},
     onOpenWhatsNew: () => {},
     onOpenPalette: vi.fn(),
+    onOpenSettings: vi.fn(),
     onSetSpeakerCount: () => {},
     ...extra,
   }
@@ -70,10 +72,6 @@ it('shows each step\'s own controls when its tab is chosen', () => {
   expect(has('select[aria-label="Layout"]')).toBe(false)
 
   act(() => tab('edit').click())
-  act(() => byText('Projects…').click())
-  expect(props.onOpenProjects).toHaveBeenCalled()
-  act(() => byText('Commands').click())
-  expect(props.onOpenPalette).toHaveBeenCalled()
   expect(has('select[aria-label="Undo branches"]')).toBe(true)
 
   act(() => tab('export').click())
@@ -93,6 +91,22 @@ it('keeps Undo, Save and Export on the first row on every step', () => {
   expect(props.onUndo).toHaveBeenCalled()
   act(() => byText('Save').click())
   expect(props.onSaveProject).toHaveBeenCalled()
+})
+
+it('keeps Projects, Commands and Settings on the first row on every step', () => {
+  const props = mount()
+  for (const id of ['setup', 'faces', 'edit', 'export']) {
+    act(() => tab(id).click())
+    for (const [label, handler] of [['Projects…', 'onOpenProjects'], ['Commands', 'onOpenPalette'], ['Settings…', 'onOpenSettings']]) {
+      const buttons = node.querySelectorAll(`button[aria-label="${label}"]`)
+      expect(buttons, `${label} on ${id}`).toHaveLength(1)
+      // Outside the step's own row, so choosing a step never moves it.
+      expect(buttons[0].closest('#toolbar-step-panel')).toBeNull()
+      props[handler].mockClear()
+      act(() => buttons[0].click())
+      expect(props[handler]).toHaveBeenCalledTimes(1)
+    }
+  }
 })
 
 it('moves between tabs with the arrow keys', () => {
