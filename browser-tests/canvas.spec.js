@@ -149,3 +149,12 @@ async function textMiddle(page) {
   const handle = await rotateHandle(page)
   return { x: handle.x, y: handle.y + 62 }
 }
+
+test('without a connection the editor works in the system’s font, with no error', async ({ editor }) => {
+  for (const down of ['https://fonts.gstatic.com/**', 'https://fonts.googleapis.com/**']) {
+    await editor.route(down, (route) => route.abort())
+    await editor.reload()
+    await layer(editor, 'Headline text').click()
+    await expect(selectionBar(editor)).toBeVisible()
+  }
+})

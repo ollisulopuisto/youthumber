@@ -17,6 +17,7 @@ import {
   photoFilterValues,
   vignetteColorStops,
 } from '../../modules/thumbnail/backgroundRender'
+import { webFontArrival } from '../../services/webFonts'
 import { EffectText, applyTextColorEffects, effectsFromState } from '../../modules/thumbnail/effectText'
 import { skewXToSlant } from '../../modules/thumbnail/textEffects'
 import { DECOR_LAYER_ID, withDecorLayer } from '../../modules/thumbnail/decor'
@@ -561,19 +562,17 @@ function ThumbnailStudioCanvas(
     // and caches that, so a newly picked font didn't show until some other redraw.
     const family = textState.fontFamily || 'Montserrat'
     const fontSpec = `${textState.fontWeight || 'bold'} 64px "${family}"`
-    if (document.fonts && !document.fonts.check(fontSpec)) {
-      document.fonts.load(fontSpec).then(() => {
-        const textObj = fabricCanvasRef.current?.getObjects().find((o) => o.data?.layerId === layerId)
-        if (!textObj || textObj.fontFamily !== family) return
-        fabric.cache.clearFontCache(family)
-        textObj.initDimensions()
-        applyTextColorEffects(textObj, textState)
-        textObj.setCoords()
-        textObj.dirty = true
-        fabricCanvasRef.current.requestRenderAll()
-        reportSelectionRef.current() // its size changed, so the selection bar moves too
-      })
-    }
+    webFontArrival(fontSpec)?.then(() => {
+      const textObj = fabricCanvasRef.current?.getObjects().find((o) => o.data?.layerId === layerId)
+      if (!textObj || textObj.fontFamily !== family) return
+      fabric.cache.clearFontCache(family)
+      textObj.initDimensions()
+      applyTextColorEffects(textObj, textObj.data.lastState) // it may have been edited meanwhile
+      textObj.setCoords()
+      textObj.dirty = true
+      fabricCanvasRef.current.requestRenderAll()
+      reportSelectionRef.current() // its size changed, so the selection bar moves too
+    })
   }
 
   // Elements (stickers): one object each, rebuilt from state on every sync.
@@ -600,8 +599,8 @@ function ThumbnailStudioCanvas(
       obj.setCoords()
     }
     // Labels use a web font; redraw once it has loaded.
-    if (stickers.length && document.fonts && !document.fonts.check('40px Anton')) {
-      document.fonts.load('40px Anton').then(() => {
+    if (stickers.length) {
+      webFontArrival('40px Anton')?.then(() => {
         fabricCanvasRef.current?.getObjects().forEach((o) => {
           if (isStickerLayer(o.data?.layerId || '')) o.dirty = true
         })
