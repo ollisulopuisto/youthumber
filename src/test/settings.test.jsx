@@ -64,6 +64,20 @@ it('changes the density at once and remembers it', () => {
   expect(localStorage.getItem('density')).toBe('compact')
 })
 
+it('picks a pane from a toolbar, by position and with the arrows, and remembers it', () => {
+  const tabs = () => [...container.querySelectorAll('[role="tab"]')]
+  expect(tabs().map((tab) => tab.textContent)).toEqual(['General', 'Appearance'])
+  act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', ctrlKey: true, bubbles: true })))
+  expect(container.querySelector('h1').textContent).toBe('Appearance')
+  act(() => tabs()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })))
+  expect(container.querySelector('h1').textContent).toBe('General')
+  act(() => tabs()[1].click())
+  act(() => root.unmount())
+  root = createRoot(container)
+  act(() => root.render(h(SettingsView, { onClose })))
+  expect(container.querySelector('h1').textContent).toBe('Appearance')
+})
+
 it('closes with Escape and with the back button', () => {
   act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
   act(() => container.querySelector('button[aria-label="Back"]').click())

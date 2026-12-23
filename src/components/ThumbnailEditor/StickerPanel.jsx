@@ -42,14 +42,14 @@ function Slider({ label, value, min, max, step, format, onChange }) {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-accent"
+        className="flex-1"
       />
       <span className="tabular-nums w-10 text-right text-ink-secondary">{format(value)}</span>
     </label>
   )
 }
 
-const BUTTON = 'text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
+const BUTTON = 'text-xs px-2 py-1 button-soft'
 
 /** Properties of one placed element: colours, text, line weight, sticker border, shadow, placement. */
 function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit, onBehindText }) {
@@ -62,7 +62,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
   const update = (changes) => onUpdate(sticker.id, changes)
 
   return (
-    <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
+    <div className="p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
       <div className="flex items-center justify-between border-b border-line-subtle pb-1.5 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-8 h-8 shrink-0">
@@ -81,7 +81,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
           <button
             onClick={() => onRemove(sticker.id)}
             {...commandProps('delete')}
-            className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
+            className="text-xs px-2 py-1 button-soft button-soft-danger"
           >
             {buttonText(t('cmd.delete'))}
           </button>
@@ -91,11 +91,11 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
       {/* How it sits with the headline */}
       <div className="flex flex-wrap gap-1.5">
         {spec.fit && (
-          <button onClick={() => onFit(sticker.id)} {...commandProps('fitToHeadline')} className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong">
+          <button onClick={() => onFit(sticker.id)} {...commandProps('fitToHeadline')} className="text-xs px-2 py-1 button-soft">
             {buttonText(t('cmd.fitToHeadline'))}
           </button>
         )}
-        <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('layer.order')}>
+        <div className="segmented flex text-xs" role="group" aria-label={t('layer.order')}>
           {[
             { behind: true, label: t('cmd.behindText') },
             { behind: false, label: t('layer.inFront') },
@@ -105,9 +105,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
               onClick={() => onBehindText(sticker.id, option.behind)}
               {...commandProps(option.behind ? 'behindText' : 'inFrontOfText')}
               aria-pressed={isBehindText === option.behind}
-              className={`px-2 py-1 ${
-                isBehindText === option.behind ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-              }`}
+              className="segment px-2 py-1"
             >
               {buttonText(option.label)}
             </button>
@@ -180,7 +178,6 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
           type="checkbox"
           checked={sticker.shadow}
           onChange={(e) => update({ shadow: e.target.checked })}
-          className="accent-accent"
         />
         {t('common.dropShadow')}
       </label>

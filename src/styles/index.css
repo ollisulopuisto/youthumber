@@ -161,6 +161,68 @@ body {
   }
 }
 
+@layer components {
+  /* A command that is always on screen beside the picture: a fill and no outline. */
+  .button-soft {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface-active);
+    color: var(--text);
+  }
+  .button-soft:hover:not(:disabled) {
+    border-color: var(--text-secondary);
+  }
+  .button-soft[aria-pressed="true"] {
+    border-color: var(--border-strong);
+    font-weight: 600;
+  }
+  .button-soft:disabled {
+    background: var(--surface-panel);
+    color: var(--text-disabled);
+  }
+  .button-soft-danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: var(--danger-subtle);
+    color: var(--danger-text);
+  }
+
+  /* Buttons that touch are a choice of one; commands stand apart. */
+  .segmented {
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .segment {
+    background: var(--surface-raised);
+    box-shadow: 0 0 0 1px var(--border);
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-align: center;
+  }
+  .segment:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+  .segment:is([aria-pressed="true"], [aria-selected="true"]) {
+    background: var(--surface-active);
+    box-shadow: 0 0 0 1px var(--border), inset 0 0 0 1px var(--border-strong);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .segment:disabled {
+    color: var(--text-disabled);
+  }
+  /* Inside the edge, or the group's rounded corners cut it. */
+  .segment:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Neutral, so that the person's accent colour stays for Export and what is selected. */
+  input:is([type="range"], [type="checkbox"]) {
+    accent-color: var(--text-secondary);
+  }
+}
+
 /* Pointer interactions should not flash a ring; keyboard ones keep it. */
 :where(button, [role="button"]):focus:not(:focus-visible) {
   outline: none;

@@ -10,6 +10,14 @@ describe('onPage', () => {
     expect(onPage({ left: 200, top: 100, width: 800, height: 80 }, 0.5, shown)).toEqual({ left: 133, top: 231, width: 400, height: 40 })
     expect(onPage({ left: 1200, top: 0, width: 400, height: 80 }, 0.5, shown)).toEqual({ left: 633, top: 181, width: 40, height: 40 })
   })
+  it('counts the rotate handle in, so the bar does not cover it', () => {
+    const shown = { left: 33, top: 181, width: 640, height: 360 }
+    // The handle is 40 px above the object, at (200, 10) on the shown canvas.
+    const box = onPage({ left: 200, top: 100, width: 800, height: 80 }, 0.5, shown, { x: 200, y: 10 })!
+    expect(box).toEqual({ left: 133, top: 183, width: 400, height: 88 })
+    // Out of the picture it cannot be reached, so it takes no room.
+    expect(onPage({ left: 200, top: 20, width: 800, height: 80 }, 0.5, shown, { x: 200, y: -30 })!.top).toBe(191)
+  })
 })
 
 describe('placeBar', () => {

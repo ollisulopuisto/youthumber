@@ -4,6 +4,19 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The controls and the picture are told apart: the panels are one light surface, and their buttons have a fill instead of an outline.
+- A layer's buttons show when you point at it or select it. A hidden layer always shows its crossed-out eye, and an icon says what kind of layer each one is.
+- The outline and handles of the selected object are white with a dark edge, so they show on any photo.
+- The accent colour is kept for Export and for what is selected.
+- Settings has its panes in a toolbar at the top and opens on the one you used last. ⌘1 and ⌘2 choose a pane.
+
+### Fixed
+
+- The small bar of commands no longer covers the handle that rotates the object.
+- A new text layer starts with a Finnish text when the app is in Finnish.
+
 ## [26.12.23.2] - 2026-12-23
 
 ### Added

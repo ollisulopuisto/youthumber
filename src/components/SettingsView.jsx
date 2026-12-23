@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES, setLanguagePreference, t, useLanguage, useLanguagePreference } from '../i18n/i18n'
 import { buttonText } from '../modules/commands/buttonText'
 import { setDensity, useDensity } from '../services/density'
+import { isMacPlatform } from '../modules/shortcuts/shortcuts'
 import Icon from './Icon'
 
 /** One setting: the label in the right-aligned column, its control and a line of help beside it. */
@@ -65,15 +66,26 @@ function AppearancePane() {
 
 const PANES = [
   { id: 'general', icon: 'settings', Pane: GeneralPane },
-  { id: 'appearance', icon: 'eye', Pane: AppearancePane },
+  { id: 'appearance', icon: 'theme', Pane: AppearancePane },
 ]
+const PANE_KEY = 'settings-pane'
 
-/** The app's settings: a view over the editor, a pane at a time. Changes apply at once; Esc goes back. */
+function rememberedPane() {
+  const saved = localStorage.getItem(PANE_KEY)
+  return PANES.some((pane) => pane.id === saved) ? saved : 'general'
+}
+
+/**
+ * The app's settings (Selkeä, Settings): a view over the editor with a toolbar of panes, one pane
+ * at a time. Changes apply at once; Esc goes back. It opens on the pane it was left on.
+ */
 function SettingsView({ onClose }) {
   useLanguage()
-  const [paneId, setPaneId] = useState('general')
+  const [paneId, setPaneId] = useState(rememberedPane)
   const backRef = useRef(null)
   const { Pane } = PANES.find((pane) => pane.id === paneId)
+
+  useEffect(() => localStorage.setItem(PANE_KEY, paneId), [paneId])
 
   useEffect(() => {
     const opener = document.activeElement
@@ -86,42 +98,67 @@ function SettingsView({ onClose }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      onClose()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      }
+      // ⌘1, ⌘2: a pane by its position.
+      const pane = (isMacPlatform() ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && PANES[Number(e.key) - 1]
+      if (pane) {
+        e.preventDefault()
+        setPaneId(pane.id)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const onTabKey = (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const index = PANES.findIndex((pane) => pane.id === paneId)
+    const next = PANES[(index + step + PANES.length) % PANES.length].id
+    setPaneId(next)
+    document.getElementById(`settings-tab-${next}`)?.focus()
+  }
+
   return (
-    <section aria-label={t('settings.panes')} className="fixed inset-0 z-40 flex bg-surface-app text-ink">
-      <nav aria-label={t('settings.panes')} className="w-56 shrink-0 bg-surface-panel border-r border-line-subtle p-(--pad-panel) flex flex-col gap-1">
+    <section aria-label={t('settings.panes')} className="fixed inset-0 z-40 flex flex-col bg-surface-panel text-ink">
+      <header className="shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-4 bg-surface-raised border-b border-line-subtle px-(--pad-panel) py-2">
         <button
           ref={backRef}
           onClick={onClose}
           aria-label={t('settings.back')}
-          className="flex items-center gap-2 px-2 mb-3 rounded-sm text-md text-ink-secondary hover:bg-surface-hover hover:text-ink"
+          className="justify-self-start flex items-center gap-2 px-2 rounded-sm text-md text-ink-secondary hover:bg-surface-hover hover:text-ink"
         >
           <span aria-hidden="true">‹</span>
           {buttonText(t('settings.back'))}
         </button>
-        {PANES.map(({ id, icon }) => (
-          <button
-            key={id}
-            onClick={() => setPaneId(id)}
-            aria-current={id === paneId ? 'page' : undefined}
-            className={`flex items-center gap-2 px-2 rounded-sm text-md text-left ${
-              id === paneId ? 'bg-surface-active font-semibold text-ink' : 'text-ink-secondary hover:bg-surface-hover'
-            }`}
-          >
-            <Icon name={icon} />
-            {t(`settings.${id}`)}
-          </button>
-        ))}
-      </nav>
-      <div className="flex-1 overflow-y-auto p-8">
-        <div className="max-w-2xl flex flex-col gap-6">
+        <div role="tablist" aria-label={t('settings.panes')} onKeyDown={onTabKey} className="flex gap-1">
+          {PANES.map(({ id, icon }) => (
+            <button
+              key={id}
+              id={`settings-tab-${id}`}
+              role="tab"
+              aria-selected={id === paneId}
+              aria-controls="settings-pane"
+              tabIndex={id === paneId ? 0 : -1}
+              onClick={() => setPaneId(id)}
+              className={`min-w-20 px-2 py-1.5 rounded-sm flex flex-col items-center gap-1 text-xs ${
+                id === paneId ? 'bg-surface-active text-ink' : 'text-ink-secondary hover:bg-surface-hover'
+              }`}
+            >
+              <span className={id === paneId ? 'text-accent' : undefined}>
+                <Icon name={icon} size={26} />
+              </span>
+              {t(`settings.${id}`)}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div id="settings-pane" role="tabpanel" aria-labelledby={`settings-tab-${paneId}`} className="flex-1 overflow-y-auto p-8">
+        <div className="w-full max-w-[660px] mx-auto flex flex-col gap-6">
           <h1 className="text-lg font-semibold">{t(`settings.${paneId}`)}</h1>
           <Pane />
         </div>

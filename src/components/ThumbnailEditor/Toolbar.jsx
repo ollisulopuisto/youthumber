@@ -120,10 +120,10 @@ function Toolbar({
   }
 
   const labelClass = 'text-xs text-ink-secondary font-medium'
-  const buttonClass = 'px-2.5 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors'
+  const buttonClass = 'px-2.5 py-1 text-sm font-medium button-soft'
 
   return (
-    <header className="w-full bg-surface-panel border-b border-line-subtle px-4 py-2 flex flex-col gap-2 text-ink">
+    <header className="w-full bg-surface-raised border-b border-line-subtle px-4 py-2 flex flex-col gap-2 text-ink">
       {/* Row 1: always there. Name, the four steps, undo/redo/save and Export. */}
       <div className="controls-lg flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ function Toolbar({
           className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 py-1 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-36 sm:w-52"
         />
 
-        <div role="tablist" aria-label={t('toolbar.steps')} className="flex rounded-sm border border-line overflow-hidden text-sm">
+        <div role="tablist" aria-label={t('toolbar.steps')} className="segmented flex text-sm">
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -152,9 +152,7 @@ function Toolbar({
               tabIndex={tab === item.id ? 0 : -1}
               onClick={() => setTab(item.id)}
               onKeyDown={tabKeyDown}
-              className={`px-3 py-1 font-semibold transition-colors focus-visible:-outline-offset-2 ${
-                tab === item.id ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
-              }`}
+              className="segment px-3 py-1"
             >
               {buttonText(t(item.labelKey))}
             </button>
@@ -165,7 +163,7 @@ function Toolbar({
           <button
             onClick={onUndo}
             disabled={!canUndo}
-            className="icon-button flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
+            className="icon-button flex items-center justify-center button-soft"
             {...commandProps('undo')}
             aria-label={t('common.undo')}
           >
@@ -174,7 +172,7 @@ function Toolbar({
           <button
             onClick={onRedo}
             disabled={!canRedo}
-            className="icon-button flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
+            className="icon-button flex items-center justify-center button-soft"
             {...commandProps('redo')}
             aria-label={t('cmd.redo')}
           >
@@ -184,7 +182,7 @@ function Toolbar({
           <button
             onClick={onSaveProject}
             disabled={saveStatus === 'saving'}
-            className={buttonClass + ' disabled:opacity-60 disabled:cursor-not-allowed'}
+            className={buttonClass}
             {...commandProps('save')}
           >
             {buttonText(saveStatus === 'saving' ? t('toolbar.saving') : saveStatus === 'saved' ? t('toolbar.saved') : t('common.save'))}
@@ -215,16 +213,14 @@ function Toolbar({
           <>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.speakers')}</span>
-              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label={t('toolbar.speakersGroup')}>
+              <div className="segmented flex text-sm" role="group" aria-label={t('toolbar.speakersGroup')}>
                 {SPEAKER_COUNTS.map((n) => (
                   <button
                     key={n}
                     onClick={() => onSetSpeakerCount(n)}
                     aria-pressed={n === speakerCount}
                     title={t('toolbar.speakerCount', { count: n })}
-                    className={`px-2.5 py-1 font-medium transition-colors focus-visible:-outline-offset-2 ${
-                      n === speakerCount ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
-                    }`}
+                    className="segment px-2.5 py-1"
                   >
                     {n}
                   </button>
@@ -256,7 +252,7 @@ function Toolbar({
                 </select>
                 <button
                   onClick={onOpenShows}
-                  className="px-2 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+                  className="px-2 py-1 text-sm font-medium button-soft"
                   title={t('toolbar.manageShowsHint')}
                 >
                   {buttonText(t('toolbar.manageShows'))}
@@ -287,7 +283,7 @@ function Toolbar({
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.orientation')}</span>
               {/* Manual 9:16 <-> 16:9 flip; the pressed side is the current one. */}
-              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label={t('toolbar.orientation')}>
+              <div className="segmented flex text-sm" role="group" aria-label={t('toolbar.orientation')}>
                 {[
                   { portrait: false, label: '16:9' },
                   { portrait: true, label: '9:16' },
@@ -299,9 +295,7 @@ function Toolbar({
                     }}
                     aria-pressed={o.portrait === isPortrait}
                     {...commandProps('toggleOrientation')}
-                    className={`px-2.5 py-1 font-medium transition-colors focus-visible:-outline-offset-2 ${
-                      o.portrait === isPortrait ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
-                    }`}
+                    className="segment px-2.5 py-1"
                   >
                     {o.label}
                   </button>
@@ -332,13 +326,9 @@ function Toolbar({
                 </select>
                 {/* Shown only when it is not the usual engine. */}
                 {coreMLStatus === 'offline' ? (
-                  <div
-                    className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-sm bg-surface-raised border border-line text-ink-secondary text-sm font-medium"
-                    title={t('toolbar.softerHint')}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-pill bg-ink-tertiary" />
-                    <span>{t('toolbar.softer')}</span>
-                  </div>
+                  <span className="hidden lg:inline text-ink-secondary" title={t('toolbar.softerHint')}>
+                    {t('toolbar.softer')}
+                  </span>
                 ) : null}
               </div>
             </div>
@@ -402,7 +392,7 @@ function Toolbar({
                 </button>
                 <button
                   onClick={onOpenShortcuts}
-                  className="icon-button text-md font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
+                  className="icon-button text-md font-semibold button-soft"
                   {...commandProps('help')}
                   aria-label={t('cmd.help')}
                 >

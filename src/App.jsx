@@ -983,7 +983,7 @@ function Editor({ initialProject }) {
       {/* Main Workspace Area */}
       <div className="flex-1 min-h-0 overflow-y-auto xl:grid xl:grid-cols-[minmax(0,1.2fr)_minmax(440px,0.8fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:overflow-hidden">
         {/* Keep the canvas in view while the editing controls scroll independently. */}
-        <div ref={canvasAreaRef} className="relative flex items-center justify-center p-3 sm:p-4 min-h-[50vh] bg-surface-app overflow-hidden xl:min-h-0 xl:h-full">
+        <div ref={canvasAreaRef} className="relative flex items-center justify-center p-3 sm:p-4 min-h-[50vh] bg-surface-panel overflow-hidden xl:min-h-0 xl:h-full">
           <div className="w-full max-w-5xl h-full min-h-0 flex items-center justify-center">
             <ThumbnailStudioCanvas
               ref={canvasRef}
@@ -1041,7 +1041,7 @@ function Editor({ initialProject }) {
         </div>
 
         {/* Editing controls share one scroll area; individual panels grow to fit their content. */}
-        <div className="controls-sm min-w-0 bg-surface-app px-4 py-3 border-t border-line-subtle flex flex-col gap-4 items-stretch xl:min-h-0 xl:row-span-2 xl:col-start-2 xl:row-start-1 xl:overflow-y-auto xl:border-t-0 xl:border-l">
+        <div className="controls-sm min-w-0 bg-surface-raised border-t border-line-subtle flex flex-col divide-y divide-line-subtle items-stretch xl:min-h-0 xl:row-span-2 xl:col-start-2 xl:row-start-1 xl:overflow-y-auto xl:border-t-0 xl:border-l">
           {/* Layers Panel */}
           <LayersPanel
             project={project}

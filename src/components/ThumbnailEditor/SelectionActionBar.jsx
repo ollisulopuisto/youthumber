@@ -55,7 +55,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
       aria-label={t('common.actionsFor', { name: label })}
       onKeyDown={handleKeyDown}
       data-placement={at?.placement}
-      className="fixed z-40 flex items-center gap-0.5 p-1 rounded-md bg-surface-raised shadow-raised text-sm text-ink"
+      className="fixed z-40 flex items-center gap-0.5 p-1 rounded-md bg-surface-raised border border-line text-sm text-ink"
       style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
     >
       {commands.map((command) => {

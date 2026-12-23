@@ -100,7 +100,7 @@ function ThumbnailStudioCanvas(
   const canvasHeight = project.canvas?.height || 720
   const aspectRatio = canvasWidth / canvasHeight
 
-  // The handles follow the system's accent, light and dark.
+  // The handles' colours are read again when the page's look changes.
   useEffect(() => {
     const recolor = () => {
       const canvas = fabricCanvasRef.current
@@ -151,7 +151,7 @@ function ThumbnailStudioCanvas(
       const active = canvas.getActiveObject()
       if (!active || dragging || !canvas.upperCanvasEl) return sendRect(null)
       const el = canvas.upperCanvasEl.getBoundingClientRect()
-      const rect = onPage(active.getBoundingRect(), canvas.getZoom(), { left: el.left, top: el.top, width: el.width, height: el.height })
+      const rect = onPage(active.getBoundingRect(), canvas.getZoom(), { left: el.left, top: el.top, width: el.width, height: el.height }, active.oCoords?.mtr)
       sendRect(rect && {
         left: Math.round(rect.left),
         top: Math.round(rect.top),
@@ -811,7 +811,7 @@ function ThumbnailStudioCanvas(
   }))
 
   return (
-    <div className="w-full h-full min-h-0 flex items-center justify-center p-2 sm:p-4 bg-surface-sunken rounded-md border border-line-subtle">
+    <div className="w-full h-full min-h-0 flex items-center justify-center">
       <div ref={fitRef} className="w-full h-full min-h-0 flex items-center justify-center">
         <div
           ref={containerRef}

@@ -563,7 +563,7 @@ export function createTextLayer(project: ThumbnailProject, id = newTextLayerId()
   return {
     ...project.text,
     id,
-    text: 'NEW TEXT',
+    text: t('new.text'),
     fontSize: 48,
     splashStyle: 'none',
     accentLines: 'none',

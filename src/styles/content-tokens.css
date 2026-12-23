@@ -9,8 +9,8 @@
   /* The checks behind an element's preview: dark in both themes, since many elements are white. */
   --preview-check-a: #1f2937;
   --preview-check-b: #111827;
-  /* The handles of the selected object. */
-  --handle-line: var(--accent-fill);
-  --handle-fill: var(--accent-fill);
-  --handle-edge: var(--on-image-line);
+  /* The outline and handles of the selected object: marks on a picture, so white in both themes. */
+  --handle-line: var(--on-image-line);
+  --handle-fill: var(--on-image-line);
+  --handle-edge: var(--on-image-halo);
 }

@@ -11,6 +11,20 @@ export function handleColors() {
     cornerColor: token('--handle-fill'),
     cornerStrokeColor: token('--handle-edge'),
   }
+  if (colors.cornerStrokeColor) colors.strokeBorders = strokeWithHalo(colors.cornerStrokeColor)
   // Without the stylesheet (tests) Fabric keeps its own.
   return Object.fromEntries(Object.entries(colors).filter(([, value]) => value))
+}
+
+/** Fabric's outline drawn over a wider dark one, so that it shows on a white photo too. */
+function strokeWithHalo(halo) {
+  return (ctx, size) => {
+    const box = [-size.x / 2, -size.y / 2, size.x, size.y]
+    ctx.save()
+    ctx.strokeStyle = halo
+    ctx.lineWidth += 2
+    ctx.strokeRect(...box)
+    ctx.restore()
+    ctx.strokeRect(...box)
+  }
 }
