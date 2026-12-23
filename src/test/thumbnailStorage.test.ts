@@ -102,8 +102,8 @@ describe('Thumbnail Storage & Serialization', () => {
   })
 
   it('throws helpful error on invalid JSON import', () => {
-    expect(() => importProjectFromJSON('{ invalid json')).toThrow(/Invalid project JSON/)
-    expect(() => importProjectFromJSON('{"id": "x"}')).toThrow(/Invalid project JSON/)
+    expect(() => importProjectFromJSON('{ invalid json')).toThrow(/not a (YouThumber )?project file/)
+    expect(() => importProjectFromJSON('{"id": "x"}')).toThrow(/not a (YouThumber )?project file/)
   })
 
   describe('migrating v1 (speaker1/speaker2) projects', () => {

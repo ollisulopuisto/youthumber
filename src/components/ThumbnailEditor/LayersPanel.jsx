@@ -4,32 +4,35 @@ import { withDecorLayer } from '../../modules/thumbnail/decor'
 import { COMMANDS } from '../../modules/commands/commands'
 import { useRef, useState } from 'react'
 import { findElement } from '../../data/elements'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer }) {
   const bugInput = useRef(null)
   const [editing, setEditing] = useState(null) // { id, draft } while a name is being edited
   const editDone = useRef(false)
   const layerLabels = {
-    text: { name: 'Headline text', icon: 'T', color: 'text-ink-secondary' },
-    decor: { name: 'Graphics', icon: 'G', color: 'text-ink-secondary' },
-    background: { name: 'Background', icon: 'B', color: 'text-ink-secondary' },
+    text: { name: t('layers.headline'), icon: 'T', color: 'text-ink-secondary' },
+    decor: { name: t('common.graphics'), icon: 'G', color: 'text-ink-secondary' },
+    background: { name: t('common.background'), icon: 'B', color: 'text-ink-secondary' },
   }
   ;(project.stickers ?? []).forEach((sticker) => {
     layerLabels[sticker.id] = {
-      name: findElement(sticker.elementId)?.name ?? 'Element',
+      name: findElement(sticker.elementId)?.name ?? t('common.element'),
       icon: '★',
       color: 'text-ink-secondary',
     }
   })
   ;(project.textLayers ?? []).forEach((layer) => {
     layerLabels[layer.id] = {
-      name: layer.text.split('\n')[0].trim() || 'Text',
+      name: layer.text.split('\n')[0].trim() || t('common.text'),
       icon: 'T',
       color: 'text-ink-secondary',
     }
   })
   ;(project.bugs ?? []).forEach((bug) => {
-    layerLabels[bug.id] = { name: bug.name || 'Logo', icon: '◆', color: 'text-ink-secondary' }
+    layerLabels[bug.id] = { name: bug.name || t('common.logo'), icon: '◆', color: 'text-ink-secondary' }
   })
   project.speakers.forEach((speaker, i) => {
     layerLabels[speaker.id] = {
@@ -102,26 +105,27 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
   }
 
   return (
-    <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-2.5 h-full">
+    <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) h-full">
       <div className="flex items-center justify-between border-b border-line-subtle pb-2">
         <h3 className="text-sm font-semibold text-ink-secondary flex items-center gap-1.5">
-          <span>Layers</span>
-          <span className="text-xs text-ink-tertiary font-normal">(top to bottom)</span>
+          <span>{t('layers.title')}</span>
+          <span className="text-xs text-ink-tertiary font-normal">{t('layers.order')}</span>
         </h3>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-ink-tertiary tabular-nums">{layerOrder.length} items</span>
+          <span className="text-xs text-ink-tertiary tabular-nums">{t('layers.count', { count: layerOrder.length })}</span>
           <button
             onClick={onAddText}
+            {...commandProps('addText')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           >
-            + Text
+            {buttonText(t('layers.addText'))}
           </button>
           <button
             onClick={() => bugInput.current?.click()}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-            title="Add a logo or bug image"
+            title={t('layers.addBugHint')}
           >
-            + Bug
+            {buttonText(t('layers.addBug'))}
           </button>
           <input
             ref={bugInput}
@@ -136,14 +140,15 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
           />
           <button
             onClick={onAddElement}
+            {...commandProps('addElement')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           >
-            + Element
+            {buttonText(t('layers.addElement'))}
           </button>
         </div>
       </div>
 
-      <div role="listbox" aria-label="Layers" className="flex flex-col gap-1.5">
+      <div role="listbox" aria-label={t('layers.title')} className="flex flex-col gap-(--list-gap)">
         {displayOrder.map((layerId) => {
           const info = layerLabels[layerId] || { name: layerId, icon: '•', color: 'text-ink-secondary' }
           const isSelected = selectedLayer === layerId
@@ -170,7 +175,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   startRename(layerId, info.name)
                 }
               }}
-              className={`flex items-center justify-between px-2.5 py-2 rounded-md text-sm cursor-pointer border transition-colors select-none ${
+              className={`flex items-center justify-between px-2.5 py-(--list-pad-y) rounded-md text-sm cursor-pointer border transition-colors select-none ${
                 isSelected
                   ? 'bg-accent-subtle border-accent/55 text-ink'
                   : 'bg-surface-raised hover:bg-surface-hover border-line text-ink-secondary'
@@ -186,7 +191,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   <input
                     type="text"
                     autoFocus
-                    aria-label={`Name of ${info.name}`}
+                    aria-label={t('layers.nameOf', { name: info.name })}
                     value={editing.draft}
                     onChange={(e) => setEditing({ id: layerId, draft: e.target.value })}
                     onClick={(e) => e.stopPropagation()}
@@ -203,7 +208,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 ) : (
                   <span
                     className="font-medium truncate max-w-[130px]"
-                    title={onRenameLayer ? 'Double-click to rename (F2)' : undefined}
+                    title={onRenameLayer ? t('layers.renameHint') : undefined}
                     onDoubleClick={(e) => {
                       e.stopPropagation()
                       startRename(layerId, info.name)
@@ -219,9 +224,9 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 {onDeleteLayer && COMMANDS.find((c) => c.id === 'delete')?.appliesTo(layerId, project) && (
                   <button
                     onClick={() => onDeleteLayer(layerId)}
-                    aria-label={`Delete ${info.name}`}
-                    className="w-6 h-6 rounded-sm flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle transition-colors"
-                    title="Delete layer (Delete)"
+                    aria-label={t('common.deleteNamed', { name: info.name })}
+                    className="icon-button rounded-sm flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle transition-colors"
+                    {...commandProps('delete')}
                   >
                     <Icon name="trash" />
                   </button>
@@ -231,11 +236,11 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 {layerId !== 'background' && (
                   <button
                     onClick={() => onToggleVisibility(layerId)}
-                    aria-label={visible ? `Hide ${info.name}` : `Show ${info.name}`}
-                    className={`w-6 h-6 rounded-sm flex items-center justify-center text-sm hover:bg-surface-hover transition-colors ${
+                    aria-label={visible ? t('layers.hideNamed', { name: info.name }) : t('layers.showNamed', { name: info.name })}
+                    className={`icon-button rounded-sm flex items-center justify-center text-sm hover:bg-surface-hover transition-colors ${
                       visible ? 'text-ink-secondary' : 'text-ink-disabled'
                     }`}
-                    title={visible ? 'Hide layer' : 'Show layer'}
+                    title={visible ? t('layers.hide') : t('layers.show')}
                   >
                     <Icon name={visible ? 'eye' : 'eye-off'} />
                   </button>
@@ -245,9 +250,9 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 <button
                   onClick={() => moveLayer(layerId, 'up')}
                   disabled={!canMoveUp}
-                  aria-label={`Move ${info.name} up`}
-                  className="w-5 h-5 rounded-sm flex items-center justify-center text-xs bg-surface-panel hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-surface-hover text-ink-secondary transition-colors"
-                  title="Move layer up"
+                  aria-label={t('layers.upNamed', { name: info.name })}
+                  className="icon-button rounded-sm flex items-center justify-center text-xs bg-surface-panel hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-surface-hover text-ink-secondary transition-colors"
+                  title={t('layers.up')}
                 >
                   ▲
                 </button>
@@ -256,9 +261,9 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 <button
                   onClick={() => moveLayer(layerId, 'down')}
                   disabled={!canMoveDown}
-                  aria-label={`Move ${info.name} down`}
-                  className="w-5 h-5 rounded-sm flex items-center justify-center text-xs bg-surface-panel hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-surface-hover text-ink-secondary transition-colors"
-                  title="Move layer down"
+                  aria-label={t('layers.downNamed', { name: info.name })}
+                  className="icon-button rounded-sm flex items-center justify-center text-xs bg-surface-panel hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-surface-hover text-ink-secondary transition-colors"
+                  title={t('layers.down')}
                 >
                   ▼
                 </button>

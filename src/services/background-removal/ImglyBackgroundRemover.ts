@@ -1,8 +1,11 @@
 import type { BackgroundRemover, ImageSource, RemovalOptions, RemovalResult } from './types'
+import { t } from '../../i18n/i18n'
 
 export class ImglyBackgroundRemover implements BackgroundRemover {
   readonly id = 'imgly-wasm'
-  readonly name = 'Built-in engine'
+  get name() {
+    return t('remover.builtIn')
+  }
 
   async isAvailable(): Promise<boolean> {
     return typeof window !== 'undefined'
@@ -23,7 +26,7 @@ export class ImglyBackgroundRemover implements BackgroundRemover {
       inputSource = await resp.blob()
     }
 
-    onProgress?.(10, 'Initializing WebAssembly model')
+    onProgress?.(10, t('remover.loading'))
 
     // Loaded on first use: the library and its ONNX runtime are ~1 MB of startup parse.
     const { removeBackground, segmentForeground } = await import('@imgly/background-removal')
@@ -33,7 +36,7 @@ export class ImglyBackgroundRemover implements BackgroundRemover {
       progress: (_key: string, current: number, total: number) => {
         if (total > 0) {
           const pct = Math.min(95, Math.round((current / total) * 100))
-          onProgress?.(pct, 'Processing image')
+          onProgress?.(pct, t('remover.processing'))
         }
       },
     })
@@ -47,7 +50,7 @@ export class ImglyBackgroundRemover implements BackgroundRemover {
       maskBlob = cutoutBlob
     }
 
-    onProgress?.(100, 'Complete')
+    onProgress?.(100, t('remover.complete'))
 
     return {
       image: cutoutBlob,

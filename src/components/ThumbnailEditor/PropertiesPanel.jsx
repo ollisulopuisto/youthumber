@@ -4,7 +4,6 @@ import { useCallback } from 'react'
 import { backgroundGradientPresets } from '../../data/backgroundGradients'
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import { cssGradient } from '../../modules/thumbnail/backgroundRender'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
 import FontPicker from './FontPicker'
 import TexturePicker from './TexturePicker'
 import DecorPanel from './DecorPanel'
@@ -19,6 +18,9 @@ import {
   SPLASH_STYLES,
   newSplashSeed,
 } from '../../modules/thumbnail/textEffects'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 // "Blurred speaker photo" background: enough blur to read as a soft studio backdrop,
 // darkened so the cutouts and headline stand out. Starting points; both are sliders.
@@ -36,7 +38,7 @@ function LoudSwatches({ onPick, label }) {
           key={hex}
           onClick={() => onPick(hex)}
           style={{ backgroundColor: hex }}
-          className="w-4 h-4 rounded-xs border border-line hover:scale-110 transition-transform"
+          className="swatch w-4 h-4 rounded-xs border border-line hover:scale-110 transition-transform"
           title={hex}
           aria-label={`${label}: ${hex}`}
         />
@@ -52,7 +54,7 @@ function ColorInput({ value, onChange, label }) {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      className="w-7 h-7 rounded-sm border border-line cursor-pointer bg-transparent shrink-0"
+      className="color-well rounded-sm border border-line cursor-pointer bg-transparent shrink-0"
     />
   )
 }
@@ -60,7 +62,7 @@ function ColorInput({ value, onChange, label }) {
 function Slider({ label, value, min, max, step = 1, unit = '', onChange }) {
   return (
     <label className="flex items-center gap-2 text-xs text-ink-secondary">
-      <span className="w-12 shrink-0">{label}</span>
+      <span className="w-14 shrink-0">{label}</span>
       <input
         type="range"
         min={min}
@@ -92,7 +94,7 @@ function SegmentedButtons({ options, value, onChange, label }) {
               : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
           }`}
         >
-          {option.label}
+          {buttonText(option.label)}
         </button>
       ))}
     </div>
@@ -137,12 +139,12 @@ function PropertiesPanel({
   if (!selectedLayer) {
     return (
       <div className="bg-surface-panel border border-line-subtle rounded-md p-4 flex flex-col items-center justify-center text-center text-ink-tertiary text-sm h-full">
-        <p className="font-medium text-ink-secondary">No object selected</p>
+        <p className="font-medium text-ink-secondary">{t('props.none')}</p>
         <p className="text-sm mt-1 text-ink-tertiary">
-          Click an element on the canvas or in the Layers list to adjust its properties.
+          {t('props.noneHelp')}
         </p>
         <p className="text-sm mt-2 text-ink-tertiary">
-          Press <Kbd>?</Kbd> for keyboard shortcuts.
+          {t('shortcuts.helpBefore')} <Kbd>?</Kbd> {t('props.noneKeys')}.
         </p>
       </div>
     )
@@ -185,45 +187,42 @@ function PropertiesPanel({
     const textState = extraText ?? project.text
     const onUpdateText = extraText ? updateSelectedText : updateAnyText
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-3 text-sm text-ink">
+      <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
         <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
           <h3 className="font-semibold text-ink text-sm">
-            Text
+            {t('common.text')}
           </h3>
           {extraText ? (
             <div className="flex gap-1">
               <button
                 onClick={() => onDuplicateText(extraText.id)}
-                title={shortcutTitle('duplicate', 'Duplicate')}
-                aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+                {...commandProps('duplicate')}
                 className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
               >
-                Duplicate
+                {buttonText(t('cmd.duplicate'))}
               </button>
               <button
                 onClick={() => onRemoveText(extraText.id)}
-                title={shortcutTitle('delete', 'Delete')}
-                aria-keyshortcuts={ariaKeyShortcuts('delete')}
+                {...commandProps('delete')}
                 className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
               >
-                Delete
+                {buttonText(t('cmd.delete'))}
               </button>
             </div>
           ) : (
             <button
               onClick={() => onDuplicateText('text')}
-              title={shortcutTitle('duplicate', 'Duplicate')}
-              aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+              {...commandProps('duplicate')}
               className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             >
-              Duplicate
+              {buttonText(t('cmd.duplicate'))}
             </button>
           )}
         </div>
 
         {/* Text Input */}
         <div>
-          <label className="block text-sm font-medium text-ink-secondary mb-1">{extraText ? 'Text' : 'Headline'} content</label>
+          <label className="block text-sm font-medium text-ink-secondary mb-1">{extraText ? t('props.textContent') : t('props.headlineContent')}</label>
           <textarea
             rows={2}
             value={textState.text}
@@ -234,7 +233,7 @@ function PropertiesPanel({
 
         {/* Font */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1">Font</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1">{t('common.font')}</label>
           <FontPicker
             fontFamily={textState.fontFamily}
             fontWeight={textState.fontWeight}
@@ -246,7 +245,7 @@ function PropertiesPanel({
         <div>
           <div>
             <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Size ({textState.fontSize}px)
+              {t('props.sizePx', { size: textState.fontSize })}
             </label>
             <input
               type="range"
@@ -262,7 +261,7 @@ function PropertiesPanel({
         {/* Line spacing */}
         <div>
           <label className="block text-xs font-medium text-ink-secondary mb-1">
-            Line spacing ({Math.round((textState.lineHeight ?? 1.16) * 100)}%)
+            {t('props.lineSpacingValue', { percent: Math.round((textState.lineHeight ?? 1.16) * 100) })}
           </label>
           <input
             type="range"
@@ -272,25 +271,25 @@ function PropertiesPanel({
             value={textState.lineHeight ?? 1.16}
             onChange={(e) => onUpdateText({ lineHeight: Number(e.target.value) })}
             className="w-full accent-accent"
-            aria-label="Line spacing"
+            aria-label={t('props.lineSpacing')}
           />
         </div>
 
         {/* Text Alignment */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1">Alignment</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1">{t('props.alignment')}</label>
           <div className="grid grid-cols-3 gap-1">
             {['left', 'center', 'right'].map((align) => (
               <button
-                key={align}
+                key={t(`props.align.${align}`)}
                 onClick={() => onUpdateText({ textAlign: align })}
-                className={`py-1 rounded-sm text-center font-medium capitalize transition-colors ${
+                className={`py-1 rounded-sm text-center font-medium transition-colors ${
                   textState.textAlign === align
                     ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
                     : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
                 }`}
               >
-                {align}
+                {t(`props.align.${align}`)}
               </button>
             ))}
           </div>
@@ -298,7 +297,7 @@ function PropertiesPanel({
 
         {/* Look presets */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1">Look</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1">{t('props.look')}</label>
           <div className="grid grid-cols-3 gap-1">
             {TEXT_LOOKS.map((look) => (
               <button
@@ -306,7 +305,7 @@ function PropertiesPanel({
                 onClick={() => onUpdateText({ ...look.style, splashSeed: newSplashSeed() })}
                 className="py-1 rounded-sm bg-surface-panel text-ink hover:bg-surface-hover text-xs font-medium"
               >
-                {look.name}
+                {buttonText(look.name)}
               </button>
             ))}
           </div>
@@ -315,18 +314,18 @@ function PropertiesPanel({
         {/* Fill color & Stroke */}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Fill color</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1">{t('props.fill')}</label>
             <div className="flex items-center gap-1.5">
               <ColorInput
                 value={textState.fillColor}
                 onChange={(fillColor) => onUpdateText({ fillColor })}
-                label="Fill colour"
+                label={t('props.fill')}
               />
               {textState.fillGradient && (
                 <ColorInput
                   value={textState.fillColor2 || '#FF9F00'}
                   onChange={(fillColor2) => onUpdateText({ fillColor2 })}
-                  label="Gradient bottom colour"
+                  label={t('props.gradientBottom')}
                 />
               )}
               <label className="flex items-center gap-1 text-xs text-ink-secondary cursor-pointer">
@@ -341,21 +340,21 @@ function PropertiesPanel({
                   }
                   className="accent-accent"
                 />
-                Fade
+                {t('props.fade')}
               </label>
             </div>
-            <LoudSwatches label="Fill colour" onPick={(fillColor) => onUpdateText({ fillColor })} />
+            <LoudSwatches label={t('props.fill')} onPick={(fillColor) => onUpdateText({ fillColor })} />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-ink-secondary mb-1">
-              Outline ({textState.strokeWidth || 0}px)
+              {t('props.outlinePx', { size: textState.strokeWidth || 0 })}
             </label>
             <div className="flex items-center gap-1.5">
               <ColorInput
                 value={textState.strokeColor || '#000000'}
                 onChange={(strokeColor) => onUpdateText({ strokeColor })}
-                label="Outline colour"
+                label={t('props.outlineColour')}
               />
               <input
                 type="range"
@@ -372,25 +371,25 @@ function PropertiesPanel({
         {/* Accent lines */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-medium text-ink-secondary">Accent lines</label>
+            <label className="block text-xs font-medium text-ink-secondary">{t('props.accentLines')}</label>
             <ColorInput
               value={textState.accentColor || '#FFE600'}
               onChange={(accentColor) => onUpdateText({ accentColor })}
-              label="Accent colour"
+              label={t('common.accentColour')}
             />
           </div>
           <SegmentedButtons
-            label="Accent lines"
+            label={t('props.accentLines')}
             options={ACCENT_LINE_MODES}
             value={textState.accentLines || 'none'}
             onChange={(accentLines) =>
               onUpdateText({ accentLines, accentColor: textState.accentColor || '#FFE600' })
             }
           />
-          <LoudSwatches label="Accent colour" onPick={(accentColor) => onUpdateText({ accentColor })} />
+          <LoudSwatches label={t('common.accentColour')} onPick={(accentColor) => onUpdateText({ accentColor })} />
           {textState.accentLines && textState.accentLines !== 'none' && (
             <div className="flex items-center gap-2 mt-1.5">
-              <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label="Accent style">
+              <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('props.accentStyle')}>
                 {ACCENT_STYLES.map((style) => (
                   <button
                     key={style.id}
@@ -402,17 +401,17 @@ function PropertiesPanel({
                         : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
                     }`}
                   >
-                    {style.label}
+                    {buttonText(style.label)}
                   </button>
                 ))}
               </div>
               {textState.accentStyle === 'box' && (
                 <label className="flex items-center gap-1.5 text-xs text-ink-secondary">
-                  Text on bar
+                  {t('props.textOnBar')}
                   <ColorInput
                     value={textState.accentTextColor || '#000000'}
                     onChange={(accentTextColor) => onUpdateText({ accentTextColor })}
-                    label="Text colour on the accent bar"
+                    label={t('props.textOnBarColour')}
                   />
                 </label>
               )}
@@ -422,7 +421,7 @@ function PropertiesPanel({
 
         {/* Shadow */}
         <Slider
-          label="Shadow"
+          label={t('props.shadow')}
           value={textState.shadowBlur || 0}
           min={0}
           max={30}
@@ -431,9 +430,9 @@ function PropertiesPanel({
         />
 
         {/* Slant & tilt */}
-        <SectionTitle>Slant & tilt</SectionTitle>
+        <SectionTitle>{t('props.slantTilt')}</SectionTitle>
         <Slider
-          label="Slant"
+          label={t('props.slant')}
           value={textState.slant || 0}
           min={-30}
           max={30}
@@ -441,7 +440,7 @@ function PropertiesPanel({
           onChange={(slant) => onUpdateText({ slant })}
         />
         <Slider
-          label="Tilt"
+          label={t('props.tilt')}
           value={textState.transform.rotation || 0}
           min={-20}
           max={20}
@@ -450,16 +449,16 @@ function PropertiesPanel({
         />
 
         {/* 3D */}
-        <SectionTitle>3D depth</SectionTitle>
+        <SectionTitle>{t('props.depth3d')}</SectionTitle>
         <div className="flex items-center gap-2">
           <ColorInput
             value={textState.extrudeColor || '#000000'}
             onChange={(extrudeColor) => onUpdateText({ extrudeColor })}
-            label="3D side colour"
+            label={t('props.sideColour')}
           />
           <div className="flex-1 flex flex-col gap-1">
             <Slider
-              label="Depth"
+              label={t('props.depth')}
               value={textState.extrudeDepth || 0}
               min={0}
               max={30}
@@ -467,7 +466,7 @@ function PropertiesPanel({
               onChange={(extrudeDepth) => onUpdateText({ extrudeDepth })}
             />
             <Slider
-              label="Direction"
+              label={t('props.direction')}
               value={textState.extrudeAngle ?? 45}
               min={0}
               max={359}
@@ -478,9 +477,9 @@ function PropertiesPanel({
         </div>
 
         {/* Splash */}
-        <SectionTitle>Splash</SectionTitle>
+        <SectionTitle>{t('props.splash')}</SectionTitle>
         <SegmentedButtons
-          label="Splash shape"
+          label={t('props.splashShape')}
           options={SPLASH_STYLES}
           value={textState.splashStyle || 'none'}
           onChange={(splashStyle) =>
@@ -493,11 +492,11 @@ function PropertiesPanel({
               <ColorInput
                 value={textState.splashColor || '#FF1F6B'}
                 onChange={(splashColor) => onUpdateText({ splashColor })}
-                label="Splash colour"
+                label={t('props.splashColour')}
               />
               <div className="flex-1">
                 <Slider
-                  label="Size"
+                  label={t('common.size')}
                   value={textState.splashSize ?? 1.15}
                   min={0.6}
                   max={2}
@@ -509,12 +508,12 @@ function PropertiesPanel({
               <button
                 onClick={() => onUpdateText({ splashSeed: newSplashSeed() })}
                 className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-                title="Draw the splash with a new random shape"
+                title={t('props.splashShuffle')}
               >
-                Shuffle
+                {buttonText(t('common.shuffle'))}
               </button>
             </div>
-            <LoudSwatches label="Splash colour" onPick={(splashColor) => onUpdateText({ splashColor })} />
+            <LoudSwatches label={t('props.splashColour')} onPick={(splashColor) => onUpdateText({ splashColor })} />
           </>
         )}
       </div>
@@ -527,23 +526,24 @@ function PropertiesPanel({
     const transform = speaker.transform
 
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-3 text-sm text-ink">
+      <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
         <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
           <h3 className="font-semibold text-ink text-sm">
             {speakerLabel(project, speaker.id)}
           </h3>
           <button
             onClick={() => onResetSpeakerTransform(selectedLayer)}
+            {...commandProps('resetPosition')}
             className="text-xs text-ink-secondary hover:text-ink underline"
           >
-            Reset position
+            {buttonText(t('cmd.resetPosition'))}
           </button>
         </div>
 
         {/* Scale Slider */}
         <div>
           <div className="flex justify-between text-sm mb-1">
-            <span className="text-ink-secondary">Scale</span>
+            <span className="text-ink-secondary">{t('props.scale')}</span>
             <span className="tabular-nums text-ink">{transform.scaleX.toFixed(2)}x</span>
           </div>
           <input
@@ -563,7 +563,7 @@ function PropertiesPanel({
         {/* Rotation Slider */}
         <div>
           <div className="flex justify-between text-sm mb-1">
-            <span className="text-ink-secondary">Rotation</span>
+            <span className="text-ink-secondary">{t('props.rotation')}</span>
             <span className="tabular-nums text-ink">{transform.rotation}°</span>
           </div>
           <div className="flex items-center gap-2">
@@ -573,14 +573,14 @@ function PropertiesPanel({
               max={180}
               step={1}
               value={transform.rotation}
-              aria-label="Rotation"
+              aria-label={t('props.rotation')}
               onChange={(e) =>
                 onUpdateSpeakerTransform(selectedLayer, { rotation: Number(e.target.value) })
               }
               className="flex-1 accent-accent"
             />
             <AngleField
-              label="Rotation in degrees"
+              label={t('props.rotationDegrees')}
               value={transform.rotation}
               onChange={(rotation) => onUpdateSpeakerTransform(selectedLayer, { rotation })}
             />
@@ -595,7 +595,7 @@ function PropertiesPanel({
         {/* Coordinates X, Y */}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Position X (px)</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1">{t('props.x')}</label>
             <input
               type="number"
               value={transform.x}
@@ -607,7 +607,7 @@ function PropertiesPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Position Y (px)</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1">{t('props.y')}</label>
             <input
               type="number"
               value={transform.y}
@@ -625,13 +625,14 @@ function PropertiesPanel({
             onClick={() =>
               onUpdateSpeakerTransform(selectedLayer, { flipX: !transform.flipX })
             }
+            {...commandProps('flip')}
             className={`w-full py-1.5 rounded-sm font-medium border text-sm transition-colors flex items-center justify-center gap-1.5 ${
               transform.flipX
                 ? 'bg-surface-active border-line-strong text-ink'
                 : 'bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover'
             }`}
           >
-            <span>↔ Flip horizontally</span>
+            <span>{buttonText(t('props.flipHorizontally'))}</span>
           </button>
         </div>
 
@@ -640,7 +641,7 @@ function PropertiesPanel({
           <div className="border-t border-line-subtle pt-2.5 mt-1 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <h4 className="font-semibold text-ink text-sm">
-                Mask refinement
+                {t('props.mask')}
               </h4>
               <button
                 onClick={() =>
@@ -651,9 +652,10 @@ function PropertiesPanel({
                     invert: false,
                   })
                 }
+                {...commandProps('resetMask')}
                 className="text-xs text-ink-secondary hover:text-ink underline"
               >
-                Reset mask
+                {buttonText(t('cmd.resetMask'))}
               </button>
             </div>
 
@@ -667,14 +669,14 @@ function PropertiesPanel({
                   }
                   className="accent-accent"
                 />
-                Keep objects (mic, stand, chair)
+                {t('props.keepObjects')}
               </label>
             )}
 
             {/* Feather slider */}
             <div>
               <div className="flex justify-between text-sm mb-0.5">
-                <span className="text-ink-secondary">Edge feather</span>
+                <span className="text-ink-secondary">{t('props.feather')}</span>
                 <span className="tabular-nums text-ink">
                   {speaker.maskOptions?.feather ?? 0}px
                 </span>
@@ -697,7 +699,7 @@ function PropertiesPanel({
             {/* Edge choke / threshold slider */}
             <div>
               <div className="flex justify-between text-sm mb-0.5">
-                <span className="text-ink-secondary">Edge choke / threshold</span>
+                <span className="text-ink-secondary">{t('props.threshold')}</span>
                 <span className="tabular-nums text-ink">
                   {speaker.maskOptions?.threshold ?? 0}
                 </span>
@@ -720,7 +722,7 @@ function PropertiesPanel({
             {/* Opacity slider */}
             <div>
               <div className="flex justify-between text-sm mb-0.5">
-                <span className="text-ink-secondary">Speaker opacity</span>
+                <span className="text-ink-secondary">{t('props.speakerOpacity')}</span>
                 <span className="tabular-nums text-ink">
                   {Math.round((speaker.maskOptions?.opacity ?? 1) * 100)}%
                 </span>
@@ -760,23 +762,23 @@ function PropertiesPanel({
     const speakersWithPhotos = project.speakers.filter((s) => s.sourceImageUrl)
 
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-3 text-sm text-ink">
+      <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
         <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
           <h3 className="font-semibold text-ink text-sm">
-            Background
+            {t('common.background')}
           </h3>
           <span className="text-xs text-ink-tertiary tabular-nums">1280 × 720</span>
         </div>
 
         {/* Solid color Picker */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1.5">Solid color</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1.5">{t('props.solid')}</label>
           <div className="flex items-center gap-2">
             <input
               type="color"
               value={bg.color || '#111827'}
               onChange={(e) => onUpdateBackground({ color: e.target.value, type: 'solid' })}
-              className="w-8 h-8 rounded-sm border border-line cursor-pointer bg-transparent"
+              className="color-well rounded-sm border border-line cursor-pointer bg-transparent"
             />
             <span className="tabular-nums text-sm text-ink-secondary">{bg.color}</span>
           </div>
@@ -788,7 +790,7 @@ function PropertiesPanel({
                 key={hex}
                 onClick={() => onUpdateBackground({ color: hex, type: 'solid' })}
                 style={{ backgroundColor: hex }}
-                className="w-full h-6 rounded-sm border border-line hover:scale-105 transition-transform"
+                className="swatch w-full h-6 rounded-sm border border-line hover:scale-105 transition-transform"
                 title={hex}
               />
             ))}
@@ -798,13 +800,13 @@ function PropertiesPanel({
         {/* Gradient presets */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-medium text-ink-secondary">Gradient</label>
+            <label className="block text-xs font-medium text-ink-secondary">{t('props.gradient')}</label>
             {bg.type === 'gradient' && (
               <button
                 onClick={() => onUpdateBackground({ color: bg.color || '#111827', type: 'solid' })}
                 className="text-xs text-danger-text hover:underline font-medium"
               >
-                Clear
+                {buttonText(t('props.clear'))}
               </button>
             )}
           </div>
@@ -820,11 +822,11 @@ function PropertiesPanel({
                   key={preset.id}
                   onClick={() => onUpdateBackground({ type: 'gradient', gradient })}
                   style={{ background: cssGradient(gradient) }}
-                  className={`w-full h-8 rounded-sm border hover:scale-105 transition-transform ${
+                  className={`swatch w-full h-8 rounded-sm border hover:scale-105 transition-transform ${
                     isActive ? 'border-accent ring-1 ring-focus' : 'border-line'
                   }`}
                   title={preset.name}
-                  aria-label={`${preset.name} gradient`}
+                  aria-label={t('common.gradientOf', { name: preset.name })}
                 />
               )
             })}
@@ -833,40 +835,40 @@ function PropertiesPanel({
 
         {/* Custom gradient */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1.5">Custom gradient</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1.5">{t('props.customGradient')}</label>
           <div className="flex items-center gap-2">
             {[0, 1].map((i) => (
               <input
                 key={i}
                 type="color"
-                aria-label={`Gradient colour ${i + 1}`}
+                aria-label={t('props.gradientColour', { n: i + 1 })}
                 value={customGradient.colors[i]}
                 onChange={(e) => {
                   const colors = [...customGradient.colors]
                   colors[i] = e.target.value
                   setGradient({ colors })
                 }}
-                className="w-8 h-8 rounded-sm border border-line cursor-pointer bg-transparent"
+                className="color-well rounded-sm border border-line cursor-pointer bg-transparent"
               />
             ))}
-            <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label="Gradient shape">
+            <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('props.gradientShape')}>
               {['linear', 'radial'].map((shape) => (
                 <button
-                  key={shape}
+                  key={t(`props.shape.${shape}`)}
                   onClick={() => setGradient({ type: shape })}
                   aria-pressed={customGradient.type === shape}
-                  className={`px-2 py-1 capitalize ${
+                  className={`px-2 py-1 ${
                     customGradient.type === shape ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
                   }`}
                 >
-                  {shape}
+                  {t(`props.shape.${shape}`)}
                 </button>
               ))}
             </div>
           </div>
           {customGradient.type === 'linear' && (
             <label className="flex items-center gap-2 mt-2 text-xs text-ink-secondary">
-              Angle
+              {t('props.angle')}
               <input
                 type="range"
                 min={0}
@@ -882,7 +884,7 @@ function PropertiesPanel({
 
         {/* Texture */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1.5">Texture</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1.5">{t('props.texture')}</label>
           <TexturePicker
             initialColors={DEFAULT_TEXTURE_COLORS}
             onPick={(imageUrl) =>
@@ -893,7 +895,7 @@ function PropertiesPanel({
 
         {/* Photo */}
         <div>
-          <label className="block text-xs font-medium text-ink-secondary mb-1.5">Photo</label>
+          <label className="block text-xs font-medium text-ink-secondary mb-1.5">{t('props.photo')}</label>
           {speakersWithPhotos.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-2">
               {speakersWithPhotos.map((s) => (
@@ -908,9 +910,9 @@ function PropertiesPanel({
                     })
                   }
                   className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-                  title="Use this speaker's photo, blurred, as the background"
+                  title={t('props.blurredHint')}
                 >
-                  Blurred {speakerLabel(project, s.id)}
+                  {buttonText(t('props.blurredNamed', { name: speakerLabel(project, s.id) }))}
                 </button>
               ))}
             </div>
@@ -918,7 +920,7 @@ function PropertiesPanel({
           {bg.type === 'image' && bg.imageUrl ? (
             <div className="flex flex-col gap-1.5">
               <label className="flex items-center gap-2 text-xs text-ink-secondary">
-                <span className="w-10">Blur</span>
+                <span className="w-10">{t('props.blur')}</span>
                 <input
                   type="range"
                   min={0}
@@ -930,7 +932,7 @@ function PropertiesPanel({
                 <span className="tabular-nums w-10 text-right">{bg.imageBlur ?? 0}px</span>
               </label>
               <label className="flex items-center gap-2 text-xs text-ink-secondary">
-                <span className="w-10">Darken</span>
+                <span className="w-10">{t('props.darken')}</span>
                 <input
                   type="range"
                   min={0}
@@ -945,15 +947,14 @@ function PropertiesPanel({
             </div>
           ) : (
             <p className="text-xs text-ink-tertiary">
-              Upload a photo in the Background card below
-              {speakersWithPhotos.length > 0 && ', or use a speaker photo above'}.
+              {speakersWithPhotos.length > 0 ? t('props.uploadBelowOr') : t('props.uploadBelow')}
             </p>
           )}
         </div>
 
         {/* Vignette */}
         <label className="flex items-center gap-2 text-xs text-ink-secondary">
-          <span className="font-medium">Vignette</span>
+          <span className="font-medium">{t('props.vignette')}</span>
           <input
             type="range"
             min={0}
@@ -962,7 +963,7 @@ function PropertiesPanel({
             value={bg.vignette ?? 0}
             onChange={(e) => onUpdateBackground({ vignette: Number(e.target.value) })}
             className="flex-1 accent-accent"
-            aria-label="Vignette strength"
+            aria-label={t('props.vignetteStrength')}
           />
           <span className="tabular-nums w-10 text-right">{Math.round((bg.vignette ?? 0) * 100)}%</span>
         </label>

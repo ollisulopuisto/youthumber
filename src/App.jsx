@@ -104,6 +104,8 @@ import {
 } from './modules/thumbnail/autoFrame'
 import { matchHeadSizes, measurementsStillValid } from './modules/thumbnail/headSize'
 import { measureSpeakerFace } from './modules/thumbnail/speakerFace'
+import { t, useLanguage } from './i18n/i18n'
+import SettingsView from './components/SettingsView'
 
 const blobToDataUrl = async (source) => {
   if (typeof source === 'string') return source
@@ -136,7 +138,7 @@ const loadBugImage = (file) =>
     }
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl)
-      reject(new Error('Could not read that image'))
+      reject(new Error(t('app.badImage')))
     }
     img.src = objectUrl
   })
@@ -150,7 +152,7 @@ function App() {
     ;(async () => {
       const [latest] = await listStoredProjects()
       const loaded = latest ? await loadProjectFromStorage(latest.id) : null
-      if (!cancelled) setInitialProject(loaded ?? createDefaultProject('YouTube Thumbnail'))
+      if (!cancelled) setInitialProject(loaded ?? createDefaultProject(t('app.title')))
     })()
     return () => {
       cancelled = true
@@ -171,11 +173,14 @@ function Editor({ initialProject }) {
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [whatsNew, setWhatsNew] = useState(null) // { version, entries } while the sheet is open
   const [showPalette, setShowPalette] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  useLanguage() // every word below follows it
   // The app owns the video-scan modal so the toolbar button, the File menu, the
   // speaker cards and a dropped video file all open the same one. Value:
   // { targetSpeakerId: string|null, initialPath?: string }.
   const [videoScan, setVideoScan] = useState(undefined)
   const [lastVideoScan, setLastVideoScan] = useState(null) // { path, people } - reused across slots
+  const closeSettings = useCallback(() => setShowSettings(false), [])
   const closePalette = useCallback(() => setShowPalette(false), [])
   const [exportSettings, setExportSettings] = useState({ format: 'jpeg', resolution: 'fullhd' })
   const canvasRef = useRef(null)
@@ -246,8 +251,8 @@ function Editor({ initialProject }) {
     if (dropped.length) {
       // Back to the moment before, whatever auto-frame has moved since; later edits stay in
       // their own branch of the history.
-      const back = { label: 'Undo', run: () => gotoHistory(before) }
-      showToast(`Removed ${dropped.map((s) => s.name).join(', ')} and their photos`, { action: back })
+      const back = { label: t('common.undo'), run: () => gotoHistory(before) }
+      showToast(t('app.speakersRemoved', { names: dropped.map((s) => s.name).join(', ') }), { action: back })
     }
   }
 
@@ -266,7 +271,7 @@ function Editor({ initialProject }) {
       setSaveStatus('saved')
     } catch (err) {
       setSaveStatus('idle')
-      showError(`Could not save the project: ${err.message}`)
+      showError(t('app.saveFailed', { error: err.message }))
     }
   }
 
@@ -285,7 +290,7 @@ function Editor({ initialProject }) {
         filename: createExportFilename(project, exportWidth, exportHeight, format),
         askReplace: (path) => new Promise((resolve) => setExportPrompt({ kind: 'exists', path, resolve })),
       })
-      if (result?.savedPath) showToast(`Exported to ${result.savedPath}`)
+      if (result?.savedPath) showToast(t('app.exported', { path: result.savedPath }))
     } catch (err) {
       setExportPrompt({ kind: 'error', message: err.message })
     }
@@ -336,7 +341,7 @@ function Editor({ initialProject }) {
     if (!speaker?.sourceImageUrl) return
 
     setProject((prev) =>
-      setSpeakerProcessing(prev, slotId, true, 5, 'Initializing background remover...')
+      setSpeakerProcessing(prev, slotId, true, 5, t('app.removerStarting'))
     )
 
     try {
@@ -376,7 +381,7 @@ function Editor({ initialProject }) {
       await placeAfterRemoval(slotId, cutoutUrl)
     } catch (err) {
       console.error('Background removal failed:', err)
-      showError(`Background removal failed: ${err.message}`)
+      showError(t('app.removalFailed', { error: err.message }))
       setProject((prev) => setSpeakerProcessing(prev, slotId, false, 0, undefined, err.message))
     }
   }
@@ -442,18 +447,18 @@ function Editor({ initialProject }) {
       const { transforms } = matchHeadSizes(measured, { referenceId })
       const ids = Object.keys(transforms)
       if (ids.length < 2) {
-        showError('Could not find a face in at least two of the photos.')
+        showError(t('app.noFaces'))
         return
       }
       // Detection takes a while; if anything about these speakers changed meanwhile, the
       // result is stale and applying it would overwrite the newer edit.
       if (!measurementsStillValid(snapshot, getProject(), measured.map((m) => m.id))) {
-        showError('The photos or positions changed while the faces were measured. Try Match head sizes again.')
+        showError(t('app.facesStale'))
         return
       }
       setProject((prev) => ids.reduce((acc, id) => placeSpeakerByHand(acc, id, transforms[id]), prev))
       const missed = measured.filter((m) => !m.face).length
-      if (missed) showToast(`No face found in ${missed} photo${missed > 1 ? 's' : ''}; those were left as they are.`)
+      if (missed) showToast(t('app.facesMissed', { count: missed }))
     } catch (err) {
       showError(err.message)
     }
@@ -596,7 +601,7 @@ function Editor({ initialProject }) {
   const handleAddBug = async (file) => {
     try {
       const { url, width, height } = await loadBugImage(file)
-      const bug = createBug(project, url, file.name.replace(/\.[^.]+$/, '') || 'Logo', width, height)
+      const bug = createBug(project, url, file.name.replace(/\.[^.]+$/, '') || t('common.logo'), width, height)
       setProject((prev) => addBug(prev, bug))
       setSelectedLayer(bug.id)
     } catch (err) {
@@ -752,7 +757,7 @@ function Editor({ initialProject }) {
 
   // Commands (modules/commands) are what the keys, the selection bar, the right-click menu
   // and the command palette run; the keys themselves live in modules/shortcuts.
-  const anyModalOpen = showProjectsModal || showShowsModal || showElementPicker || maskBrushSlot !== null || showShortcuts || whatsNew !== null || exportPrompt !== null
+  const anyModalOpen = showSettings || showProjectsModal || showShowsModal || showElementPicker || maskBrushSlot !== null || showShortcuts || whatsNew !== null || exportPrompt !== null
 
   const handleDeleteSelected = (layerId) => {
     if (isExtraTextLayer(layerId)) handleRemoveText(layerId)
@@ -810,7 +815,7 @@ function Editor({ initialProject }) {
    * when the desktop app's video machinery is not there. */
   const handleImportVideo = () => {
     if (!isDesktopVideoScanAvailable()) {
-      showError('Importing a video needs the YouThumber desktop app.')
+      showError(t('app.needsDesktop'))
       return
     }
     setVideoScan({ targetSpeakerId: null })
@@ -861,10 +866,10 @@ function Editor({ initialProject }) {
         getProject,
         setProject,
         save: saveProjectToStorage,
-        fresh: () => createDefaultProject('YouTube Thumbnail'),
+        fresh: () => createDefaultProject(t('app.title')),
         // A silent failure reads as a dead menu item; say what happened.
         onSaveError: (err) =>
-          showError(`Could not save the current project, so the new project was not started: ${describeSaveError(err)}`),
+          showError(t('app.newProjectBlocked', { error: describeSaveError(err) })),
       }).then((switched) => {
         if (!switched)
           console.warn('New project cancelled: the current project could not be saved first')
@@ -877,6 +882,7 @@ function Editor({ initialProject }) {
     toggleOrientation: handleToggleOrientation,
     openHelp: () => setShowShortcuts(true),
     openPalette: () => setShowPalette(true),
+    openSettings: () => setShowSettings(true),
     addText: handleAddText,
     addElement: () => setShowElementPicker(true),
     deselect: () => setSelectedLayer(null),
@@ -942,6 +948,9 @@ function Editor({ initialProject }) {
 
   return (
     <div className="flex flex-col h-screen w-screen bg-surface-app text-ink overflow-hidden font-sans select-none">
+      {showSettings && <SettingsView onClose={closeSettings} />}
+      {/* The editor keeps its state under the settings, out of reach of keys and pointer. */}
+      <div className="contents" inert={showSettings}>
       {/* 1. Header Toolbar */}
       <Toolbar
         project={project}
@@ -966,6 +975,7 @@ function Editor({ initialProject }) {
         onOpenShortcuts={() => setShowShortcuts(true)}
         onOpenWhatsNew={openWhatsNew}
         onOpenPalette={() => setShowPalette(true)}
+        onOpenSettings={() => setShowSettings(true)}
         onSetSpeakerCount={handleSetSpeakerCount}
         saveStatus={saveStatus}
       />
@@ -1031,7 +1041,7 @@ function Editor({ initialProject }) {
         </div>
 
         {/* Editing controls share one scroll area; individual panels grow to fit their content. */}
-        <div className="min-w-0 bg-surface-app px-4 py-3 border-t border-line-subtle flex flex-col gap-4 items-stretch xl:min-h-0 xl:row-span-2 xl:col-start-2 xl:row-start-1 xl:overflow-y-auto xl:border-t-0 xl:border-l">
+        <div className="controls-sm min-w-0 bg-surface-app px-4 py-3 border-t border-line-subtle flex flex-col gap-4 items-stretch xl:min-h-0 xl:row-span-2 xl:col-start-2 xl:row-start-1 xl:overflow-y-auto xl:border-t-0 xl:border-l">
           {/* Layers Panel */}
           <LayersPanel
             project={project}
@@ -1047,7 +1057,7 @@ function Editor({ initialProject }) {
           />
 
           {/* Properties Panel */}
-          <div ref={propertiesRef} tabIndex={-1} aria-label="Properties" className="outline-none scroll-mb-4">
+          <div ref={propertiesRef} tabIndex={-1} aria-label={t('app.properties')} className="outline-none scroll-mb-4">
           <PropertiesPanel
             selectedLayer={selectedLayer}
             project={project}
@@ -1073,7 +1083,7 @@ function Editor({ initialProject }) {
         </div>
 
         {/* Speaker controls stay below the canvas; the editor spans both rows. */}
-        <div className="xl:col-start-1 xl:row-start-2 xl:min-h-0 xl:max-h-[40vh] xl:overflow-y-auto">
+        <div className="controls-sm xl:col-start-1 xl:row-start-2 xl:min-h-0 xl:max-h-[40vh] xl:overflow-y-auto">
           <SpeakerSlotsPanel
             project={project}
             {...speakerCardHandlers}
@@ -1143,6 +1153,7 @@ function Editor({ initialProject }) {
         />
       )}
       </Suspense>
+      </div>
       <Toasts />
     </div>
   )

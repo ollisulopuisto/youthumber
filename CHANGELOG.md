@@ -4,6 +4,22 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- YouThumber speaks Finnish. It follows the system's language, and Settings has a choice of its own.
+- Settings (⌘,): the language, and how roomy the window is. Compact shows more at once, with smaller text and controls.
+
+### Changed
+
+- Every command says what it does: in the tooltip of its button, under the list in the command palette, and in the keyboard shortcuts list. The palette also finds a command by the words of that sentence, and shows an icon for each.
+- On a Mac, buttons are written in Title Case in English, like the menus.
+- Buttons, fields and menus are larger and all of one height.
+- What the photo tools are doing, and what went wrong, is told in plain words.
+
+### Fixed
+
+- The small bar of commands sits above the selected object again, not on top of it.
+
 ## [26.12.23.1] - 2026-12-23
 
 ### Changed

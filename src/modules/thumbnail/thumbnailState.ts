@@ -16,6 +16,7 @@ import type {
 } from '../../types/thumbnail'
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from './canvasSize'
 import { MAX_SPEAKERS, getDefaultLayout, getLayout, positionLabels } from './layouts'
+import { t } from '../../i18n/i18n'
 
 export { CANVAS_WIDTH, CANVAS_HEIGHT }
 
@@ -66,9 +67,9 @@ export function newSpeakerId(): string {
 
 /** Default names by position: Host, Guest, Guest 2, Guest 3. */
 export function defaultSpeakerName(index: number): string {
-  if (index === 0) return 'Host'
-  if (index === 1) return 'Guest'
-  return `Guest ${index}`
+  if (index === 0) return t('speaker.host')
+  if (index === 1) return t('speaker.guest')
+  return t('speaker.guestN', { n: index })
 }
 
 export function createDefaultSpeaker(name: string, id = newSpeakerId()): SpeakerState {
@@ -105,7 +106,7 @@ function placeInSlots(speakers: SpeakerState[], layout: LayoutPreset): SpeakerSt
   }))
 }
 
-export function createDefaultProject(name = 'Untitled Thumbnail', speakerCount = 2): ThumbnailProject {
+export function createDefaultProject(name = t('app.title'), speakerCount = 2): ThumbnailProject {
   const now = new Date().toISOString()
   const count = clampCount(speakerCount)
   const layout = getDefaultLayout(count)
@@ -131,7 +132,7 @@ export function createDefaultProject(name = 'Untitled Thumbnail', speakerCount =
     speakers,
     layoutId: layout.id,
     text: {
-      text: 'EPISODE TITLE GOES HERE',
+      text: t('new.headline'),
       fontFamily: 'Montserrat',
       fontSize: 64,
       fontWeight: 'bold',
@@ -553,7 +554,7 @@ export function updateTextLayer(
   return {
     ...project,
     updatedAt: new Date().toISOString(),
-    textLayers: (project.textLayers ?? []).map((t) => (t.id === layerId ? merge(t) : t)),
+    textLayers: (project.textLayers ?? []).map((layer) => (layer.id === layerId ? merge(layer) : layer)),
   }
 }
 
@@ -586,7 +587,7 @@ export function duplicateTextLayer(
   sourceId: LayerId,
   newId = newTextLayerId()
 ): ThumbnailProject {
-  const source = sourceId === 'text' ? project.text : project.textLayers?.find((t) => t.id === sourceId)
+  const source = sourceId === 'text' ? project.text : project.textLayers?.find((layer) => layer.id === sourceId)
   if (!source) return project
   const { x, y } = source.transform
   const copy: ExtraTextState = { ...source, id: newId, transform: { ...source.transform, x: x + 30, y: y + 30 } }
@@ -613,7 +614,7 @@ export function removeTextLayer(project: ThumbnailProject, layerId: LayerId): Th
   return {
     ...setLayerName(project, layerId, ''),
     updatedAt: new Date().toISOString(),
-    textLayers: (project.textLayers ?? []).filter((t) => t.id !== layerId),
+    textLayers: (project.textLayers ?? []).filter((layer) => layer.id !== layerId),
     layerOrder: project.layerOrder.filter((id) => id !== layerId),
   }
 }
@@ -781,7 +782,7 @@ export function nudgeLayer(project: ThumbnailProject, layerId: LayerId, dx: numb
     const { x, y } = speaker.transform
     return placeSpeakerByHand(project, layerId, { x: x + dx, y: y + dy })
   }
-  const text = layerId === 'text' ? project.text : project.textLayers?.find((t) => t.id === layerId)
+  const text = layerId === 'text' ? project.text : project.textLayers?.find((layer) => layer.id === layerId)
   if (text) {
     const { x, y } = text.transform
     return updateTextLayer(project, { transform: { ...text.transform, x: x + dx, y: y + dy } }, layerId)

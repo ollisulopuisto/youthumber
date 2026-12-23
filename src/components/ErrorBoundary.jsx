@@ -1,4 +1,6 @@
 import { Component } from 'react'
+import { buttonText } from '../modules/commands/buttonText'
+import { t } from '../i18n/i18n'
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -28,15 +30,15 @@ class ErrorBoundary extends Component {
         <div className="min-h-screen bg-surface-app flex items-center justify-center p-8">
           <div className="max-w-md w-full bg-surface-raised rounded-md p-6 text-center">
             <h1 className="text-lg font-semibold text-ink mb-2">
-              Something went wrong
+              {t('error.title')}
             </h1>
             <p className="text-ink-secondary mb-4 text-md">
-              An unexpected error occurred. Your saved projects are safe.
+              {t('error.text')}
             </p>
             {this.state.error && (
               <details className="mb-4 text-left">
                 <summary className="text-sm text-ink-tertiary cursor-pointer hover:text-ink-secondary">
-                  Error details
+                  {t('error.details')}
                 </summary>
                 <pre className="mt-2 p-2 bg-surface-sunken rounded-sm text-sm text-danger-text overflow-auto max-h-32">
                   {this.state.error.toString()}
@@ -48,13 +50,13 @@ class ErrorBoundary extends Component {
                 onClick={this.handleReset}
                 className="px-4 py-2 bg-surface-active text-ink rounded-sm text-md hover:bg-surface-active transition-colors"
               >
-                Try again
+                {buttonText(t('common.tryAgain'))}
               </button>
               <button
                 onClick={this.handleReload}
                 className="px-4 py-2 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold rounded-sm text-md transition-colors"
               >
-                Reload app
+                {buttonText(t('error.reload'))}
               </button>
             </div>
           </div>

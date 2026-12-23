@@ -6,25 +6,26 @@
  */
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from './canvasSize'
 import { seededRandom } from './textEffects'
+import { translated } from '../../i18n/i18n'
 
 export const DECOR_LAYER_ID = 'decor'
 
 /** Menu order. `defaults` are what a newly switched-on element starts with. */
-export const DECOR_ELEMENTS = [
-  { id: 'rays', label: 'Light rays', defaults: { color: '#FFFFFF', opacity: 0.45, position: 'center' } },
-  { id: 'speedLines', label: 'Speed lines', defaults: { color: '#FFFFFF', opacity: 0.9, position: 'center' } },
-  { id: 'chart', label: 'Rising chart', defaults: { color: '#00E5FF', opacity: 0.85, position: 'right' } },
-  { id: 'arrow', label: 'Big arrow', defaults: { color: '#FFE600', opacity: 1, position: 'left' } },
-  { id: 'halftone', label: 'Halftone', defaults: { color: '#FF1F6B', opacity: 0.7, position: 'right' } },
-  { id: 'slashes', label: 'Slashes', defaults: { color: '#FFE600', opacity: 1, position: 'right' } },
-  { id: 'sparkles', label: 'Sparkles', defaults: { color: '#FFFFFF', opacity: 0.9, position: 'center' } },
-]
+export const DECOR_ELEMENTS = translated('decor', [
+  { id: 'rays', defaults: { color: '#FFFFFF', opacity: 0.45, position: 'center' } },
+  { id: 'speedLines', defaults: { color: '#FFFFFF', opacity: 0.9, position: 'center' } },
+  { id: 'chart', defaults: { color: '#00E5FF', opacity: 0.85, position: 'right' } },
+  { id: 'arrow', defaults: { color: '#FFE600', opacity: 1, position: 'left' } },
+  { id: 'halftone', defaults: { color: '#FF1F6B', opacity: 0.7, position: 'right' } },
+  { id: 'slashes', defaults: { color: '#FFE600', opacity: 1, position: 'right' } },
+  { id: 'sparkles', defaults: { color: '#FFFFFF', opacity: 0.9, position: 'center' } },
+], { label: '' })
 
-export const DECOR_POSITIONS = [
-  { id: 'left', label: 'Left' },
-  { id: 'center', label: 'Centre' },
-  { id: 'right', label: 'Right' },
-]
+export const DECOR_POSITIONS = translated('decorPosition', [
+  { id: 'left' },
+  { id: 'center' },
+  { id: 'right' },
+], { label: '' })
 
 export function defaultDecor() {
   return { visible: true, seed: 1, elements: {} }

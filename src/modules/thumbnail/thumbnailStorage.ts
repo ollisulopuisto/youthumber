@@ -1,6 +1,7 @@
 import type { SpeakerState, ThumbnailProject } from '../../types/thumbnail'
 import { getDefaultLayout } from './layouts'
 import { PROJECT_VERSION, defaultSpeakerName, newSpeakerId } from './thumbnailState'
+import { t } from '../../i18n/i18n'
 
 const STORAGE_KEY_PREFIX = 'yt_thumb_proj_'
 
@@ -165,16 +166,16 @@ export function importProjectFromJSON(jsonStr: string): ThumbnailProject {
   try {
     parsed = JSON.parse(jsonStr)
   } catch (err) {
-    throw new Error(`Invalid project JSON: ${err instanceof Error ? err.message : String(err)}`)
+    throw new Error(t('service.badJson', { error: err instanceof Error ? err.message : String(err) }))
   }
 
   if (!parsed || typeof parsed !== 'object') {
-    throw new Error('Invalid project JSON: Root must be an object')
+    throw new Error(t('service.badProject'))
   }
 
   const hasSpeakers = Array.isArray(parsed.speakers) || parsed.speaker1
   if (!parsed.id || !parsed.canvas || !hasSpeakers || !Array.isArray(parsed.layerOrder)) {
-    throw new Error('Invalid project JSON: Missing required thumbnail project properties')
+    throw new Error(t('service.badProject'))
   }
 
   return migrateProject(parsed)

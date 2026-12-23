@@ -3,6 +3,7 @@
  * aria-keyshortcuts attributes and the shortcuts sheet all read this list, so what the UI
  * says a key does is always what it does.
  */
+import { t } from '../../i18n/i18n'
 
 export type ShortcutId =
   | 'undo'
@@ -19,6 +20,7 @@ export type ShortcutId =
   | 'sendBackward'
   | 'deselect'
   | 'palette'
+  | 'settings'
   | 'help'
   | PaletteRowId
 
@@ -55,66 +57,70 @@ export interface Shortcut {
 
 const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
 
-export const SHORTCUTS: Shortcut[] = [
-  { id: 'undo', label: 'Undo', group: 'Edit', bindings: [{ mod: true, key: 'z' }] },
+const DEFINITIONS: Omit<Shortcut, 'label'>[] = [
+  { id: 'undo', group: 'Edit', bindings: [{ mod: true, key: 'z' }] },
   {
     id: 'redo',
-    label: 'Redo',
     group: 'Edit',
     bindings: [
       { mod: true, shift: true, key: 'z' },
       { mod: true, key: 'y' },
     ],
   },
-  { id: 'newProject', label: 'New project', group: 'File', bindings: [{ mod: true, key: 'n' }], inInputs: true },
-  { id: 'save', label: 'Save project', group: 'File', bindings: [{ mod: true, key: 's' }], inInputs: true },
-  { id: 'export', label: 'Export thumbnail', group: 'File', bindings: [{ mod: true, key: 'e' }], inInputs: true },
-  { id: 'projects', label: 'Open projects', group: 'File', bindings: [{ mod: true, key: 'o' }], inInputs: true },
+  { id: 'newProject', group: 'File', bindings: [{ mod: true, key: 'n' }], inInputs: true },
+  { id: 'save', group: 'File', bindings: [{ mod: true, key: 's' }], inInputs: true },
+  { id: 'export', group: 'File', bindings: [{ mod: true, key: 'e' }], inInputs: true },
+  { id: 'projects', group: 'File', bindings: [{ mod: true, key: 'o' }], inInputs: true },
   {
     id: 'duplicate',
-    label: 'Duplicate selected text, logo or element',
     group: 'Selection',
     bindings: [{ mod: true, key: 'd' }],
   },
   {
     id: 'delete',
-    label: 'Delete selected text, logo or element',
     group: 'Selection',
     bindings: [{ key: 'Delete' }, { key: 'Backspace' }],
   },
   {
     id: 'nudge',
-    label: 'Move selection 1 px',
     group: 'Selection',
     bindings: ARROWS.map((key) => ({ key })),
   },
   {
     id: 'nudgeFar',
-    label: 'Move selection 10 px',
     group: 'Selection',
     bindings: ARROWS.map((key) => ({ shift: true, key })),
   },
-  { id: 'bringForward', label: 'Bring forward', group: 'Selection', bindings: [{ mod: true, key: ']' }] },
-  { id: 'sendBackward', label: 'Send backward', group: 'Selection', bindings: [{ mod: true, key: '[' }] },
-  { id: 'deselect', label: 'Deselect', group: 'Selection', bindings: [{ key: 'Escape' }] },
+  { id: 'bringForward', group: 'Selection', bindings: [{ mod: true, key: ']' }] },
+  { id: 'sendBackward', group: 'Selection', bindings: [{ mod: true, key: '[' }] },
+  { id: 'deselect', group: 'Selection', bindings: [{ key: 'Escape' }] },
   {
     id: 'palette',
-    label: 'Find a command',
     group: 'Help',
     bindings: [{ mod: true, key: 'k' }],
     inInputs: true,
   },
-  { id: 'help', label: 'Show keyboard shortcuts', group: 'Help', bindings: [{ shift: true, key: '?' }] },
+  { id: 'settings', group: 'File', bindings: [{ mod: true, key: ',' }], inInputs: true },
+  { id: 'help', group: 'Help', bindings: [{ shift: true, key: '?' }] },
   ...PALETTE_ROW_NUMBERS.map(
-    (n): Shortcut => ({
+    (n): Omit<Shortcut, 'label'> => ({
       id: `paletteRow${n}`,
-      label: `Run palette result ${n}`,
       group: 'Command palette',
       scope: 'palette',
       bindings: [{ alt: true, key: String(n), code: `Digit${n}` }],
     })
   ),
 ]
+
+/** Each named as its command is (`cmd.<id>` in the locale files), or as the palette row it runs. */
+export const SHORTCUTS: Shortcut[] = DEFINITIONS.map((shortcut) => ({
+  ...shortcut,
+  get label() {
+    return shortcut.scope === 'palette'
+      ? t('shortcuts.paletteRow', { n: shortcut.id.slice('paletteRow'.length) })
+      : t(`cmd.${shortcut.id}`)
+  },
+}))
 
 /** The groups the shortcuts sheet lists; palette-only shortcuts are shown by the palette itself. */
 export const SHORTCUT_GROUPS = ['File', 'Edit', 'Selection', 'Help'] as const

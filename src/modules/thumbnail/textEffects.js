@@ -3,26 +3,27 @@
  * shape behind the text. Pure geometry and style helpers; effectText.js draws them.
  * All shapes are in the text object's own coordinates: centred on (0, 0), `w` × `h`.
  */
+import { translated } from '../../i18n/i18n'
 
-export const SPLASH_STYLES = [
-  { id: 'none', label: 'None' },
-  { id: 'burst', label: 'Burst' },
-  { id: 'splat', label: 'Splat' },
-  { id: 'brush', label: 'Brush' },
-  { id: 'rays', label: 'Rays' },
-]
+export const SPLASH_STYLES = translated('splash', [
+  { id: 'none' },
+  { id: 'burst' },
+  { id: 'splat' },
+  { id: 'brush' },
+  { id: 'rays' },
+], { label: '' })
 
-export const ACCENT_STYLES = [
-  { id: 'color', label: 'Colour' },
-  { id: 'box', label: 'Bar' },
-]
+export const ACCENT_STYLES = translated('accent', [
+  { id: 'color' },
+  { id: 'box' },
+], { label: '' })
 
-export const ACCENT_LINE_MODES = [
-  { id: 'none', label: 'None' },
-  { id: 'first', label: 'First' },
-  { id: 'last', label: 'Last' },
-  { id: 'alternate', label: 'Every 2nd' },
-]
+export const ACCENT_LINE_MODES = translated('accent', [
+  { id: 'none' },
+  { id: 'first' },
+  { id: 'last' },
+  { id: 'alternate' },
+], { label: '' })
 
 /** Loud, saturated colours: they look garish on their own and pop on a thumbnail. */
 export const LOUD_COLORS = [

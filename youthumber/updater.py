@@ -25,9 +25,10 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from . import words
+
 log = logging.getLogger("youthumber.updater")
 
-MENU_TITLE = "Check for Updates…"
 FRAMEWORK = Path("Contents") / "Library" / "Frameworks" / "Sparkle.framework"
 
 #: Kept alive for the whole run: a collected controller stops checking.
@@ -56,11 +57,12 @@ def _main_bundle() -> tuple[Path | None, Mapping[str, Any] | None]:
 
 
 def _add_menu_item(appkit: Any, controller: Any) -> None:
+    title = words.text("check_updates")
     menu = appkit.NSApplication.sharedApplication().mainMenu().itemAtIndex_(0).submenu()
-    if menu.indexOfItemWithTitle_(MENU_TITLE) >= 0:
+    if menu.indexOfItemWithTitle_(title) >= 0:
         return
     item = appkit.NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
-        MENU_TITLE, "checkForUpdates:", ""
+        title, "checkForUpdates:", ""
     )
     item.setTarget_(controller)
     # Right after "About", where Mac apps keep it.

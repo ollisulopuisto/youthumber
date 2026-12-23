@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
 import { placeBar } from '../../modules/thumbnail/floatingPosition'
 import { ShortcutKeys } from './Kbd'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 /**
  * A few commands for the selected canvas object, floating just above it (below it when
@@ -50,7 +52,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
     <div
       ref={barRef}
       role="toolbar"
-      aria-label={`Actions for ${label}`}
+      aria-label={t('common.actionsFor', { name: label })}
       onKeyDown={handleKeyDown}
       data-placement={at?.placement}
       className="fixed z-40 flex items-center gap-0.5 p-1 rounded-md bg-surface-raised shadow-raised text-sm text-ink"
@@ -58,7 +60,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
     >
       {commands.map((command) => {
         const more = command.id === 'properties'
-        const text = more ? 'More…' : command.label
+        const text = more ? t('bar.more') : command.label
         const enabled = isEnabled(command)
         return (
           <button
@@ -66,13 +68,12 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
             type="button"
             onClick={(e) => onRun(command, e.currentTarget.getBoundingClientRect())}
             disabled={!enabled}
-            title={command.shortcutId ? shortcutTitle(command.shortcutId, command.label) : more ? 'Show all properties' : command.label}
-            aria-keyshortcuts={command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : undefined}
+            {...commandProps(command.id)}
             className={`group relative px-2 py-1 rounded-sm whitespace-nowrap font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
               command.danger ? 'text-danger-text hover:bg-danger-subtle' : more ? 'text-ink-secondary hover:bg-surface-hover hover:text-ink' : 'hover:bg-surface-hover'
             } ${more ? 'border-l border-line rounded-l-none ml-0.5' : ''}`}
           >
-            {text}
+            {buttonText(text)}
             {/* The key, on hover or keyboard focus only: always-on caps made the bar twice as busy. */}
             {command.shortcutId && (
               <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-1.5 hidden group-hover:flex group-focus-visible:flex gap-0.5 p-0.5 rounded-sm bg-surface-sunken">

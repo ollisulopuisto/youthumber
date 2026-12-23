@@ -1,5 +1,7 @@
 import CropControls from './CropControls'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 const BUTTON = 'text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
 
@@ -27,7 +29,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
   const aspect = bug.width / (bug.height || 1)
 
   return (
-    <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-2.5 text-sm text-ink">
+    <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
       <div className="flex items-center justify-between border-b border-line-subtle pb-1.5 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <img src={bug.imageUrl} alt="" className="w-8 h-8 object-contain shrink-0 rounded-sm bg-surface-raised" />
@@ -37,24 +39,22 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
           <button
             onClick={() => onDuplicate(bug.id)}
             className={BUTTON}
-            title={shortcutTitle('duplicate', 'Duplicate')}
-            aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+            {...commandProps('duplicate')}
           >
-            Duplicate
+            {buttonText(t('cmd.duplicate'))}
           </button>
           <button
             onClick={() => onRemove(bug.id)}
-            title={shortcutTitle('delete', 'Delete')}
-            aria-keyshortcuts={ariaKeyShortcuts('delete')}
+            {...commandProps('delete')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
           >
-            Delete
+            {buttonText(t('cmd.delete'))}
           </button>
         </div>
       </div>
 
       <Slider
-        label="Size"
+        label={t('common.size')}
         value={bug.width}
         min={30}
         max={600}
@@ -63,7 +63,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
         onChange={(width) => update({ width, height: Math.round(width / aspect) })}
       />
       <Slider
-        label="Opacity"
+        label={t('common.opacity')}
         value={bug.opacity}
         min={0.1}
         max={1}
@@ -72,7 +72,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
         onChange={(opacity) => update({ opacity })}
       />
       <Slider
-        label="Rotate"
+        label={t('layer.rotate')}
         value={bug.rotation}
         min={-180}
         max={180}
@@ -84,8 +84,8 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
       <CropControls crop={bug.crop} onChange={(crop) => update({ crop })} />
 
       <div className="flex items-center gap-3">
-        <button onClick={() => update({ flipX: !bug.flipX })} className={BUTTON}>
-          ↔ Flip
+        <button onClick={() => update({ flipX: !bug.flipX })} {...commandProps('flip')} className={BUTTON}>
+          {buttonText(t('layer.flip'))}
         </button>
         <label className="flex items-center gap-2 text-sm text-ink-secondary cursor-pointer">
           <input
@@ -94,7 +94,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
             onChange={(e) => update({ shadow: e.target.checked })}
             className="accent-accent"
           />
-          Drop shadow
+          {t('common.dropShadow')}
         </label>
       </div>
     </div>

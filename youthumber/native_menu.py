@@ -8,7 +8,7 @@ but not bound, so ``SHORTCUTS`` stays the single owner of the keys.
 
 pywebview's own Edit and View are dismantled: their Cut, Copy, Paste and Select All (a
 text field needs them) replace ours, and Enter Full Screen lands at the end of the View
-menu. Nothing here may stall the window: errors are logged and the default menus stay.
+menu. The page's ``app`` menu (Settings…) goes into the application menu. Nothing here may stall the window: errors are logged and the default menus stay.
 """
 
 from __future__ import annotations
@@ -46,6 +46,8 @@ OS_WINDOW_ACTIONS = {
 
 #: What pywebview's menus held; survives across installs (an install moves them).
 _kept: dict[str, list[Any]] = {"edit": [], "view": []}
+#: Ids of the page's menus now on the bar.
+_drawn: set[str] = set()
 _target: Any = None
 
 
@@ -252,15 +254,14 @@ def _take_pywebview_menus(main: Any, taken: list | None = None) -> None:
 def prune_duplicate_menus(main: Any) -> int:
     """Removes pywebview's Edit and View from the bar once ours exist. They come back
     when pywebview rebuilds its menu after our install, and the bar then shows each
-    twice. Returns how many were removed."""
-    ours = {str(i.title()) for i in main.itemArray() if i.tag() == MENU_TAG}
+    twice. Ours are known by id: their titles follow the page's language, pywebview's stay
+    English. Returns how many were removed."""
     stray = [
         i
         for i in main.itemArray()
         if i.tag() != MENU_TAG
         and i.submenu() is not None
-        and str(i.title()) in ("Edit", "View")
-        and str(i.title()) in ours
+        and str(i.title()).lower() in _drawn & {"edit", "view"}
     ]
     for item in stray:
         main.removeItem_(item)
@@ -303,8 +304,7 @@ def _build(
     if main is None:
         return False
     target = target_factory(run) if target_factory else _make_target(appkit, run)
-    for old in [i for i in main.itemArray() if i.tag() == MENU_TAG]:
-        main.removeItem_(old)
+    _remove_ours(main)
     taken: list = []
     _take_pywebview_menus(main, taken)
     try:
@@ -316,10 +316,34 @@ def _build(
     return True
 
 
+def _remove_ours(main: Any) -> None:
+    """Takes away what an earlier draw added: the menus, and the application menu's items."""
+    _drawn.clear()
+    bar = list(main.itemArray())
+    for menu in [main, *(i.submenu() for i in bar[:1] if i.submenu() is not None)]:
+        for old in [i for i in menu.itemArray() if i.tag() == MENU_TAG]:
+            menu.removeItem_(old)
+
+
+def _draw_in_app_menu(entries: list[dict], main: Any, appkit: Any, target: Any) -> None:
+    """The page's settings items go in the application menu, set off below About."""
+    bar = list(main.itemArray())
+    menu = bar[0].submenu() if bar else None
+    if menu is None:
+        return
+    ours = [appkit.NSMenuItem.separatorItem()]
+    ours += [_leaf(appkit, e, target) for e in entries if e["kind"] == "item"]
+    # The first group holds About and, once Sparkle has started, the update check.
+    items = list(menu.itemArray())
+    first_group = next((i for i, n in enumerate(items) if n.isSeparatorItem()), 1)
+    for position, node in enumerate(ours, start=min(first_group, len(items))):
+        node.setTag_(MENU_TAG)
+        menu.insertItem_atIndex_(node, position)
+
+
 def _restore(main: Any, taken: list) -> None:
     """Puts pywebview's own Edit and View menus back after a failed draw."""
-    for old in [i for i in main.itemArray() if i.tag() == MENU_TAG]:
-        main.removeItem_(old)
+    _remove_ours(main)
     for top, sub, items, position in sorted(taken, key=lambda t_: t_[3]):
         for node in items:
             _detach(node)
@@ -334,6 +358,9 @@ def _draw(spec: list[dict], main: Any, appkit: Any, target: Any) -> None:
     # page has one, else in Window, where macOS puts Full Screen anyway.
     kept_home = "view" if any(m["id"] == "view" for m in spec) else "window"
     for menu in spec:
+        if menu["id"] == "app":
+            _draw_in_app_menu(menu["items"], main, appkit, target)
+            continue
         top = appkit.NSMenuItem.alloc().init()
         top.setTitle_(menu["label"])
         top.setTag_(MENU_TAG)
@@ -348,6 +375,7 @@ def _draw(spec: list[dict], main: Any, appkit: Any, target: Any) -> None:
                 sub.addItem_(kept)
         top.setSubmenu_(sub)
         main.insertItem_atIndex_(top, position)
+        _drawn.add(menu["id"])
         position += 1
 
 

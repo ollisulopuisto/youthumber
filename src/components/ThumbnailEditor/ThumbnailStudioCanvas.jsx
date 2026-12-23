@@ -22,9 +22,10 @@ import { skewXToSlant } from '../../modules/thumbnail/textEffects'
 import { DECOR_LAYER_ID, withDecorLayer } from '../../modules/thumbnail/decor'
 import { DecorLayer } from '../../modules/thumbnail/decorObject'
 import { installAlphaHitTest } from '../../modules/thumbnail/alphaHitTest'
-import { intersectRect } from '../../modules/thumbnail/floatingPosition'
+import { onPage } from '../../modules/thumbnail/floatingPosition'
 import { handleColors } from '../../modules/thumbnail/handleColors'
 import { preferActiveTarget } from '../../modules/thumbnail/selectionTarget'
+import { t } from '../../i18n/i18n'
 
 const MAX_BACKGROUND_SIDE = 4096
 // Fabric builds its WebGL filter backend at load time with a 2048px texture limit, so
@@ -149,12 +150,8 @@ function ThumbnailStudioCanvas(
     const reportSelection = () => {
       const active = canvas.getActiveObject()
       if (!active || dragging || !canvas.upperCanvasEl) return sendRect(null)
-      const box = active.getBoundingRect(false, true)
       const el = canvas.upperCanvasEl.getBoundingClientRect()
-      const rect = intersectRect(
-        { left: el.left + box.left, top: el.top + box.top, width: box.width, height: box.height },
-        { left: el.left, top: el.top, width: el.width, height: el.height }
-      )
+      const rect = onPage(active.getBoundingRect(), canvas.getZoom(), { left: el.left, top: el.top, width: el.width, height: el.height })
       sendRect(rect && {
         left: Math.round(rect.left),
         top: Math.round(rect.top),
@@ -523,7 +520,7 @@ function ThumbnailStudioCanvas(
       applyTextColorEffects(existing, textState)
       existing.setCoords()
     } else {
-      const textObj = new EffectText(textState.text || 'EPISODE TITLE', {
+      const textObj = new EffectText(textState.text || t('new.headlineEmpty'), {
         data: { layerId, lastState: textState },
         left: textState.transform.x,
         top: textState.transform.y,

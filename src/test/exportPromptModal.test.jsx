@@ -24,7 +24,7 @@ const button = (text) => [...document.querySelectorAll('button')].find((b) => b.
 
 it('offers Replace, Keep both and Cancel, with Cancel focused so Enter never overwrites', () => {
   show({ kind: 'exists', path: '/Users/me/Downloads/thumb.jpg', onChoose: () => {} })
-  expect(document.body.textContent).toContain('"thumb.jpg" already exists')
+  expect(document.body.textContent).toContain('“thumb.jpg” already exists')
   expect(['Cancel', 'Keep both', 'Replace'].every((t) => button(t))).toBe(true)
   expect(document.activeElement).toBe(button('Cancel'))
 })

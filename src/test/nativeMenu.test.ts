@@ -39,7 +39,9 @@ describe('buildNativeMenuSpec', () => {
   })
 
   it('mirrors the shortcut registry: File, Edit, Object, Arrange, View, Window, Help', () => {
-    const menus = spec()
+    const [app, ...menus] = spec()
+    // The native side puts these in the application menu, the Mac's place for settings.
+    expect([app.id, ...itemsOf(app).flatMap((i) => [i.id, i.label, i.keys])]).toEqual(['app', 'settings', 'Settings…', '⌘,'])
     expect(menus.map((m) => m.label)).toEqual([
       'File',
       'Edit',
@@ -132,7 +134,7 @@ describe('buildNativeMenuSpec', () => {
   })
 
   it('labels come from the shortcut registry, not a second copy', () => {
-    const save = itemsOf(spec()[0]).find((i) => i.id === 'save')
+    const save = itemsOf(spec()[1]).find((i) => i.id === 'save')
     expect(save?.label).toBe('Save Project')
   })
 })

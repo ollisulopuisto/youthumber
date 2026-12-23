@@ -5,6 +5,8 @@ import {
   randomDecor,
 } from '../../modules/thumbnail/decor'
 import { LOUD_COLORS, newSplashSeed } from '../../modules/thumbnail/textEffects'
+import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 /** Properties for the Graphics layer: which decorations are on, and each one's colour and place. */
 function DecorPanel({ decor, onUpdateDecor }) {
@@ -12,29 +14,29 @@ function DecorPanel({ decor, onUpdateDecor }) {
   const setElement = (id, changes) => onUpdateDecor({ elements: { [id]: changes } })
 
   return (
-    <div className="bg-surface-panel border border-line-subtle rounded-md p-3.5 flex flex-col gap-3 text-sm text-ink">
+    <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
       <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
-        <h3 className="font-semibold text-ink text-sm">Graphics</h3>
+        <h3 className="font-semibold text-ink text-sm">{t('common.graphics')}</h3>
         <div className="flex gap-1.5">
           <button
             onClick={() => onUpdateDecor({ seed: newSplashSeed() })}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-            title="Same graphics, new random shapes"
+            title={t('decor.shuffleHint')}
           >
-            Shuffle
+            {buttonText(t('common.shuffle'))}
           </button>
           <button
             onClick={() => onUpdateDecor(randomDecor(LOUD_COLORS))}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-            title="A random loud combination"
+            title={t('decor.surpriseHint')}
           >
-            Surprise me
+            {buttonText(t('decor.surprise'))}
           </button>
         </div>
       </div>
 
       <p className="text-xs text-ink-tertiary -mt-1">
-        Drawn above the background. Move the Graphics layer up in Layers to put it in front of the speakers.
+        {t('decor.help')}
       </p>
 
       {DECOR_ELEMENTS.map((spec) => {
@@ -58,8 +60,8 @@ function DecorPanel({ decor, onUpdateDecor }) {
                     type="color"
                     value={settings.color}
                     onChange={(e) => setElement(spec.id, { color: e.target.value })}
-                    aria-label={`${spec.label} colour`}
-                    className="w-6 h-6 rounded-sm border border-line cursor-pointer bg-transparent shrink-0"
+                    aria-label={t('common.colourOf', { name: spec.label })}
+                    className="color-well rounded-sm border border-line cursor-pointer bg-transparent shrink-0"
                   />
                   <div className="flex flex-wrap gap-1">
                     {LOUD_COLORS.map((hex) => (
@@ -67,14 +69,14 @@ function DecorPanel({ decor, onUpdateDecor }) {
                         key={hex}
                         onClick={() => setElement(spec.id, { color: hex })}
                         style={{ backgroundColor: hex }}
-                        className="w-3.5 h-3.5 rounded-xs border border-line hover:scale-110 transition-transform"
-                        aria-label={`${spec.label} colour: ${hex}`}
+                        className="swatch w-3.5 h-3.5 rounded-xs border border-line hover:scale-110 transition-transform"
+                        aria-label={t('common.colourOfHex', { name: spec.label, hex })}
                       />
                     ))}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={`${spec.label} position`}>
+                  <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('common.positionOf', { name: spec.label })}>
                     {DECOR_POSITIONS.map((position) => (
                       <button
                         key={position.id}
@@ -86,7 +88,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                             : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
                         }`}
                       >
-                        {position.label}
+                        {buttonText(position.label)}
                       </button>
                     ))}
                   </div>
@@ -97,7 +99,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                     step={0.05}
                     value={settings.opacity}
                     onChange={(e) => setElement(spec.id, { opacity: Number(e.target.value) })}
-                    aria-label={`${spec.label} opacity`}
+                    aria-label={t('common.opacityOf', { name: spec.label })}
                     className="flex-1 accent-accent"
                   />
                   <span className="tabular-nums w-8 text-right text-xs text-ink-secondary">

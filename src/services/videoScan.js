@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { parseErrorResponse, resolveBaseUrl } from './backend'
+import { t } from '../i18n/i18n'
 
 export function isDesktopVideoScanAvailable() {
   return typeof window !== 'undefined' && !!window.pywebview?.api?.pick_video_file
@@ -30,7 +31,7 @@ function subscribeToBridge(onChange) {
 /** Opens the native file picker. Returns the selected absolute path, or null if cancelled. */
 export async function pickVideoFile() {
   if (!isDesktopVideoScanAvailable()) {
-    throw new Error('The native video picker is only available in the YouThumber desktop app')
+    throw new Error(t('service.pickerMissing'))
   }
   return window.pywebview.api.pick_video_file()
 }
@@ -63,7 +64,7 @@ export async function scanVideoForSpeakers(
     body: JSON.stringify(body),
   })
   if (!response.ok) {
-    throw new Error(`Video scan failed: ${await parseErrorResponse(response)}`)
+    throw new Error(t('service.scanFailed', { error: await parseErrorResponse(response) }))
   }
   const { jobId } = await response.json()
 
@@ -71,7 +72,7 @@ export async function scanVideoForSpeakers(
     await new Promise((resolve) => setTimeout(resolve, pollMs))
     const poll = await fetch(`${baseUrl}/scan-video-speakers/${jobId}`)
     if (!poll.ok) {
-      throw new Error(`Video scan failed: ${await parseErrorResponse(poll)}`)
+      throw new Error(t('service.scanFailed', { error: await parseErrorResponse(poll) }))
     }
     const job = await poll.json()
     if (job.status === 'error') throw new Error(job.error)
@@ -103,7 +104,7 @@ export async function grabFullResolutionFrame(path, timestampSeconds) {
   })
 
   if (!response.ok) {
-    throw new Error(`Frame grab failed: ${await parseErrorResponse(response)}`)
+    throw new Error(t('service.frameFailed', { error: await parseErrorResponse(response) }))
   }
 
   const data = await response.json()

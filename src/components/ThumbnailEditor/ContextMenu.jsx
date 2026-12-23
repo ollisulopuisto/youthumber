@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ariaKeyShortcuts } from '../../modules/shortcuts/shortcuts'
 import { commandsFor } from '../../modules/commands/commands'
 import { placeMenu } from '../../modules/thumbnail/floatingPosition'
 import { ShortcutKeys } from './Kbd'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 /**
  * The right-click menu for a canvas object: the commands its selection bar and the palette
@@ -79,7 +81,7 @@ function ContextMenu({ menu, label, project, isEnabled, onRun, onClose }) {
     <div
       ref={menuRef}
       role="menu"
-      aria-label={`Actions for ${label}`}
+      aria-label={t('common.actionsFor', { name: label })}
       onKeyDown={handleKeyDown}
       onContextMenu={(e) => e.preventDefault()}
       className="fixed z-50 min-w-[180px] p-1 rounded-md bg-surface-raised shadow-raised text-sm text-ink"
@@ -94,12 +96,12 @@ function ContextMenu({ menu, label, project, isEnabled, onRun, onClose }) {
             role="menuitem"
             onClick={() => onRun(command)}
             disabled={!enabled}
-            aria-keyshortcuts={command.shortcutId ? ariaKeyShortcuts(command.shortcutId) : undefined}
+            {...commandProps(command.id)}
             className={`flex w-full items-center justify-between gap-6 px-2.5 py-1.5 rounded-sm text-left whitespace-nowrap font-medium focus:outline-none focus:bg-surface-hover hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
               command.danger ? 'text-danger-text focus:bg-danger-subtle hover:bg-danger-subtle' : ''
             }`}
           >
-            <span>{command.label}</span>
+            <span>{buttonText(command.label)}</span>
             {command.shortcutId && (
               <span className="flex gap-0.5 text-ink-tertiary">
                 <ShortcutKeys id={command.shortcutId} small />

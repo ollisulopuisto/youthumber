@@ -8,6 +8,8 @@
  * without it the existing file is left alone. A failure throws an Error with the reason, so
  * the caller can show it. Resolves { savedPath } (null when nothing was written).
  */
+import { t } from '../i18n/i18n'
+
 export async function saveExportedImage(dataUrl, filename, { askReplace } = {}) {
   const api = typeof window !== 'undefined' ? window.pywebview?.api : null
   if (api?.save_image) {
@@ -19,7 +21,7 @@ export async function saveExportedImage(dataUrl, filename, { askReplace } = {}) 
         await api.save_image_to(dataUrl, result.path, choice === 'keep' ? 'keep_both' : 'replace')
       )
     }
-    if (result.status === 'error') throw new Error(result.message || 'The file could not be saved.')
+    if (result.status === 'error') throw new Error(result.message || t('service.fileNotSaved'))
     return { savedPath: result.status === 'saved' ? result.path : null }
   }
 
@@ -37,5 +39,5 @@ function readResult(raw) {
   if (raw && typeof raw === 'object') return raw
   if (typeof raw === 'string') return { status: 'saved', path: raw }
   if (raw === null) return { status: 'cancelled' }
-  return { status: 'error', message: 'The app did not answer the save request.' }
+  return { status: 'error', message: t('service.noAnswer') }
 }

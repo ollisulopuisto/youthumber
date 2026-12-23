@@ -49,7 +49,9 @@ function resultBytes(result: RemovalResult): number {
 
 export class CachedBackgroundRemover implements BackgroundRemover {
   readonly id: string
-  readonly name: string
+  get name(): string {
+    return this.inner.name
+  }
   private readonly inner: BackgroundRemover
   private readonly cache: Map<string, RemovalResult> = new Map()
   private readonly maxCacheEntries: number
@@ -59,7 +61,6 @@ export class CachedBackgroundRemover implements BackgroundRemover {
   constructor(inner: BackgroundRemover, maxEntries = 50, maxBytes = DEFAULT_MAX_BYTES) {
     this.inner = inner
     this.id = `cached-${inner.id}`
-    this.name = inner.name
     this.maxCacheEntries = maxEntries
     this.maxCacheBytes = maxBytes
   }

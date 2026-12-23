@@ -1,10 +1,11 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { closestWeight, findStudioFont, fontsByCategory } from '../../data/studioFonts'
+import { t, useLanguage } from '../../i18n/i18n'
 
 const WEIGHT_BUTTONS = [
-  { weight: 400, label: 'Regular' },
-  { weight: 700, label: 'Bold' },
-  { weight: 900, label: 'Black' },
+  { weight: 400, labelKey: 'font.regular' },
+  { weight: 700, labelKey: 'font.bold' },
+  { weight: 900, labelKey: 'font.black' },
 ]
 
 /**
@@ -12,6 +13,7 @@ const WEIGHT_BUTTONS = [
  * Memoised: it only depends on the font, not on the sliders around it.
  */
 const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }) {
+  useLanguage() // memoised, so it asks for the words itself
   const current = findStudioFont(fontFamily)
   const currentWeight = current ? closestWeight(current, fontWeight) : 700
   // Closed it is one line; open it is a short scrolling list, not the whole catalogue.
@@ -60,7 +62,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Font: ${fontFamily}`}
+        aria-label={t('font.current', { font: fontFamily })}
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-2.5 py-1.5 text-left text-md text-ink hover:bg-surface-hover"
         style={{ fontFamily: `"${fontFamily}"`, fontWeight: currentWeight }}
@@ -75,13 +77,13 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
         ref={listRef}
         className="max-h-64 overflow-y-auto rounded-sm border border-line bg-surface-sunken"
         role="listbox"
-        aria-label="Font"
+        aria-label={t('common.font')}
         onKeyDown={onListKeyDown}
       >
         {fontsByCategory().map((group) => (
           <div key={group.category}>
             <div className="sticky top-0 bg-surface-panel px-2 py-1 text-xs font-semibold text-ink-tertiary">
-              {group.category}
+              {t(`fontGroup.${group.category}`)}
             </div>
             {group.fonts.map((font) => {
               const selected = font.family === fontFamily
@@ -108,8 +110,8 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
       </div>
       )}
 
-      <div className="grid grid-cols-3 gap-1" role="group" aria-label="Font weight">
-        {WEIGHT_BUTTONS.map(({ weight, label }) => {
+      <div className="grid grid-cols-3 gap-1" role="group" aria-label={t('font.weight')}>
+        {WEIGHT_BUTTONS.map(({ weight, labelKey }) => {
           const available = !current || current.weights.includes(weight)
           return (
             <button
@@ -117,7 +119,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
               onClick={() => onChange({ fontWeight: String(weight) })}
               disabled={!available}
               aria-pressed={currentWeight === weight}
-              title={available ? undefined : `${fontFamily} has no ${label.toLowerCase()} weight`}
+              title={available ? undefined : t('font.noWeight', { font: fontFamily, weight: t(labelKey) })}
               className={`py-1 rounded-sm text-sm transition-colors disabled:opacity-30 ${
                 currentWeight === weight
                   ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
@@ -125,7 +127,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
               }`}
               style={{ fontWeight: weight }}
             >
-              {label}
+              {t(labelKey)}
             </button>
           )
         })}

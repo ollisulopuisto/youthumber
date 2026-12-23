@@ -1,4 +1,4 @@
-const DEFAULT_PROJECT_NAME = 'YouTube Thumbnail'
+import { inEveryLanguage } from '../../i18n/i18n'
 
 function cleanPart(value) {
   return String(value ?? '')
@@ -13,7 +13,7 @@ function cleanPart(value) {
 export function createExportFilename(project, width, height, format = 'jpeg') {
   const candidates = [
     project.showPresetName,
-    project.name?.trim() === DEFAULT_PROJECT_NAME ? '' : project.name,
+    inEveryLanguage('app.title').includes(project.name?.trim()) ? '' : project.name,
     project.text?.visible ? project.text.text : '',
     ...(project.textLayers ?? []).filter((layer) => layer.visible).map((layer) => layer.text),
   ]

@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
 import { SHORTCUTS, SHORTCUT_GROUPS, bindingKeys, isMacPlatform } from '../../modules/shortcuts/shortcuts'
+import { commandForShortcut } from '../../modules/commands/commands'
 import Kbd from './Kbd'
+import { t } from '../../i18n/i18n'
 
 /** Every keyboard shortcut, grouped. Opens with ? or the toolbar's keyboard button; Esc closes. */
 function ShortcutsModal({ onClose }) {
@@ -43,13 +45,13 @@ function ShortcutsModal({ onClose }) {
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
           <h2 id="shortcuts-title" className="text-md font-semibold text-ink">
-            Keyboard shortcuts
+            {t('cmd.help')}
           </h2>
           <button
             ref={closeRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <Icon name="close" />
           </button>
@@ -57,18 +59,21 @@ function ShortcutsModal({ onClose }) {
         <div className="overflow-y-auto p-4 flex flex-col gap-4">
           {SHORTCUT_GROUPS.map((group) => (
             <section key={group}>
-              <h3 className="text-xs font-semibold text-ink-tertiary mb-1.5">{group}</h3>
+              <h3 className="text-xs font-semibold text-ink-tertiary mb-1.5">{t(`shortcuts.group.${group}`)}</h3>
               <dl className="flex flex-col">
                 {SHORTCUTS.filter((s) => s.group === group).map((shortcut) => (
                   <div
                     key={shortcut.id}
                     className="flex items-center justify-between gap-3 py-1.5 border-b border-line-subtle last:border-b-0"
                   >
-                    <dt className="text-sm text-ink-secondary">{shortcut.label}</dt>
+                    <dt className="text-sm text-ink">
+                      {shortcut.label}
+                      <span className="block text-xs text-ink-secondary">{commandForShortcut(shortcut.id)?.hint}</span>
+                    </dt>
                     <dd className="flex items-center gap-1.5 shrink-0">
                       {shortcut.bindings.map((binding, i) => (
                         <span key={i} className="flex items-center gap-1">
-                          {i > 0 && <span className="text-xs text-ink-tertiary">or</span>}
+                          {i > 0 && <span className="text-xs text-ink-tertiary">{t('common.or')}</span>}
                           {bindingKeys(binding, mac).map((key) => (
                             <Kbd key={key}>{key}</Kbd>
                           ))}
@@ -82,7 +87,7 @@ function ShortcutsModal({ onClose }) {
           ))}
         </div>
         <p className="px-4 py-2.5 border-t border-line-subtle text-sm text-ink-tertiary">
-          Press <Kbd>?</Kbd> anywhere outside a text field to open this list.
+          {t('shortcuts.helpBefore')} <Kbd>?</Kbd> {t('shortcuts.helpAfter')}.
         </p>
       </div>
     </div>

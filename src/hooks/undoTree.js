@@ -3,7 +3,7 @@
  */
 export class UndoTree {
   constructor(value) {
-    this.nodes = new Map([[0, { id: 0, parent: null, value, label: 'Initial state' }]])
+    this.nodes = new Map([[0, { id: 0, parent: null, value }]])
     this.head = 0
     this.nextId = 1
     this.preferred = new Map()
@@ -14,7 +14,7 @@ export class UndoTree {
   commit(value) {
     if (value === this.value) return
     const id = this.nextId++
-    this.nodes.set(id, { id, parent: this.head, value, label: `Edit ${id}` })
+    this.nodes.set(id, { id, parent: this.head, value })
     this.preferred.set(this.head, id)
     this.head = id
   }

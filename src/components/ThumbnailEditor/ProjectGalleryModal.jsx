@@ -10,6 +10,8 @@ import {
   importProjectFromJSON,
 } from '../../modules/thumbnail/thumbnailStorage'
 import { describeSaveError } from '../../modules/thumbnail/newProject'
+import { buttonText } from '../../modules/commands/buttonText'
+import { language, t } from '../../i18n/i18n'
 
 function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
   const [projects, setProjects] = useState([])
@@ -54,7 +56,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
     try {
       await deleteStoredProject(item.id)
     } catch (err) {
-      showError(`Could not delete “${item.name}”: ${describeSaveError(err)}`)
+      showError(t('projects.deleteFailed', { name: item.name, error: describeSaveError(err) }))
       return
     }
     refreshList()
@@ -63,10 +65,10 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
         await saveProjectToStorage(deleted)
         refreshList()
       } catch (err) {
-        showError(`Could not bring back “${item.name}”: ${describeSaveError(err)}`)
+        showError(t('projects.restoreFailed', { name: item.name, error: describeSaveError(err) }))
       }
     }
-    showToast(`Deleted “${item.name}”`, deleted ? { action: { label: 'Undo', run: undo } } : {})
+    showToast(t('common.deleted', { name: item.name }), deleted ? { action: { label: t('common.undo'), run: undo } } : {})
   }
 
   const handleExportJSON = async (e, id) => {
@@ -96,7 +98,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
         onLoadProject(imported)
         onClose()
       } catch (err) {
-        showError(`Could not import the project: ${err.message}`)
+        showError(t('projects.importFailed', { error: err.message }))
       }
     }
     reader.readAsText(file)
@@ -109,7 +111,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Saved projects"
+      aria-label={t('projects.title')}
     >
       <div
         className="bg-surface-raised rounded-lg w-full max-w-xl p-5 shadow-dialog flex flex-col gap-4 text-ink"
@@ -118,20 +120,20 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
         <div className="flex items-center justify-between border-b border-line-subtle pb-3">
           <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
             
-            <span>Saved projects</span>
+            <span>{t('projects.title')}</span>
           </h2>
           <div className="flex items-center gap-2">
             <button
               onClick={() => fileInputRef.current?.click()}
               className="px-2.5 py-1 text-sm bg-surface-panel hover:bg-surface-hover text-ink rounded-sm border border-line-strong transition-colors"
             >
-              Import JSON
+              {buttonText(t('projects.import'))}
             </button>
             <button
               ref={closeRef}
               onClick={onClose}
-              className="text-ink-secondary hover:text-ink text-md font-semibold w-6 h-6 flex items-center justify-center rounded-sm hover:bg-surface-hover"
-              aria-label="Close"
+              className="text-ink-secondary hover:text-ink text-md font-semibold icon-button flex items-center justify-center rounded-sm hover:bg-surface-hover"
+              aria-label={t('common.close')}
             >
               <Icon name="close" />
             </button>
@@ -148,8 +150,8 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
 
         {projects.length === 0 ? (
           <div className="py-12 text-center text-ink-tertiary text-md">
-            <p>No saved projects found in local storage.</p>
-            <p className="text-sm mt-1">Use the &quot;Save&quot; button in the toolbar to store compositions.</p>
+            <p>{t('projects.empty')}</p>
+            <p className="text-sm mt-1">{t('projects.emptyHelp')}</p>
           </div>
         ) : (
           <div className="flex flex-col gap-2 max-h-[350px] overflow-y-auto">
@@ -166,7 +168,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                 <div className="flex flex-col gap-0.5">
                   <span className="font-semibold text-md">{item.name}</span>
                   <span className="text-xs text-ink-tertiary">
-                    Updated {new Date(item.updatedAt).toLocaleString()}
+                    {t('projects.updated', { date: new Date(item.updatedAt).toLocaleString(language()) })}
                   </span>
                 </div>
 
@@ -174,15 +176,15 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                   <button
                     onClick={(e) => handleExportJSON(e, item.id)}
                     className="px-2 py-1 text-sm bg-surface-active hover:bg-surface-hover rounded-sm text-ink border border-line-strong transition-colors"
-                    title="Export JSON"
+                    title={t('projects.exportHint')}
                   >
-                    Export
+                    {buttonText(t('common.export'))}
                   </button>
                   <button
                     onClick={(e) => handleDelete(e, item)}
-                    className="w-7 h-7 flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle rounded-sm transition-colors"
-                    title="Delete project"
-                    aria-label={`Delete ${item.name}`}
+                    className="icon-button flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle rounded-sm transition-colors"
+                    title={t('projects.delete')}
+                    aria-label={t('common.deleteNamed', { name: item.name })}
                   >
                     <Icon name="trash" />
                   </button>
