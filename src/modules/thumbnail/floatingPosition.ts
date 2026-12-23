@@ -10,6 +10,9 @@ export interface Rect {
   height: number
 }
 
+/** Half of a handle with its edge. */
+const HANDLE_RADIUS = 8
+
 export interface Size {
   width: number
   height: number
@@ -28,12 +31,21 @@ export function intersectRect(a: Rect, b: Rect): Rect | null {
 /**
  * Where an object of the picture is on the page: `box` in the picture's own pixels (1280 wide,
  * as fabric gives it), shown at `zoom` in the canvas at `shown`. Null when it is outside.
+ * `handle` is the rotate handle's middle on the shown canvas: the box grows to hold it while it
+ * is on the picture.
  */
-export function onPage(box: Rect, zoom: number, shown: Rect): Rect | null {
-  return intersectRect(
-    { left: shown.left + box.left * zoom, top: shown.top + box.top * zoom, width: box.width * zoom, height: box.height * zoom },
-    shown
-  )
+export function onPage(box: Rect, zoom: number, shown: Rect, handle?: { x: number; y: number }): Rect | null {
+  let left = shown.left + box.left * zoom
+  let top = shown.top + box.top * zoom
+  let right = left + box.width * zoom
+  let bottom = top + box.height * zoom
+  if (handle && handle.x >= 0 && handle.y >= 0 && handle.x <= shown.width && handle.y <= shown.height) {
+    left = Math.min(left, shown.left + handle.x - HANDLE_RADIUS)
+    top = Math.min(top, shown.top + handle.y - HANDLE_RADIUS)
+    right = Math.max(right, shown.left + handle.x + HANDLE_RADIUS)
+    bottom = Math.max(bottom, shown.top + handle.y + HANDLE_RADIUS)
+  }
+  return intersectRect({ left, top, width: right - left, height: bottom - top }, shown)
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))

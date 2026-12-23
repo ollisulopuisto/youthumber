@@ -14,20 +14,20 @@ function DecorPanel({ decor, onUpdateDecor }) {
   const setElement = (id, changes) => onUpdateDecor({ elements: { [id]: changes } })
 
   return (
-    <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
+    <div className="p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
       <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
         <h3 className="font-semibold text-ink text-sm">{t('common.graphics')}</h3>
         <div className="flex gap-1.5">
           <button
             onClick={() => onUpdateDecor({ seed: newSplashSeed() })}
-            className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+            className="text-xs px-2 py-1 button-soft"
             title={t('decor.shuffleHint')}
           >
             {buttonText(t('common.shuffle'))}
           </button>
           <button
             onClick={() => onUpdateDecor(randomDecor(LOUD_COLORS))}
-            className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+            className="text-xs px-2 py-1 button-soft"
             title={t('decor.surpriseHint')}
           >
             {buttonText(t('decor.surprise'))}
@@ -49,7 +49,6 @@ function DecorPanel({ decor, onUpdateDecor }) {
                 type="checkbox"
                 checked={!!element}
                 onChange={(e) => setElement(spec.id, { on: e.target.checked })}
-                className="accent-accent"
               />
               {spec.label}
             </label>
@@ -76,17 +75,13 @@ function DecorPanel({ decor, onUpdateDecor }) {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('common.positionOf', { name: spec.label })}>
+                  <div className="segmented flex text-xs" role="group" aria-label={t('common.positionOf', { name: spec.label })}>
                     {DECOR_POSITIONS.map((position) => (
                       <button
                         key={position.id}
                         onClick={() => setElement(spec.id, { position: position.id })}
                         aria-pressed={settings.position === position.id}
-                        className={`px-2 py-0.5 ${
-                          settings.position === position.id
-                            ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
-                            : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-                        }`}
+                        className="segment px-2 py-0.5"
                       >
                         {buttonText(position.label)}
                       </button>
@@ -100,7 +95,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                     value={settings.opacity}
                     onChange={(e) => setElement(spec.id, { opacity: Number(e.target.value) })}
                     aria-label={t('common.opacityOf', { name: spec.label })}
-                    className="flex-1 accent-accent"
+                    className="flex-1"
                   />
                   <span className="tabular-nums w-8 text-right text-xs text-ink-secondary">
                     {Math.round(settings.opacity * 100)}%

@@ -3,7 +3,7 @@ import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
 import { t } from '../../i18n/i18n'
 
-const BUTTON = 'text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
+const BUTTON = 'text-xs px-2 py-1 button-soft'
 
 function Slider({ label, value, min, max, step, format, onChange }) {
   return (
@@ -16,7 +16,7 @@ function Slider({ label, value, min, max, step, format, onChange }) {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-accent"
+        className="flex-1"
       />
       <span className="tabular-nums w-10 text-right text-ink-secondary">{format(value)}</span>
     </label>
@@ -29,7 +29,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
   const aspect = bug.width / (bug.height || 1)
 
   return (
-    <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
+    <div className="p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
       <div className="flex items-center justify-between border-b border-line-subtle pb-1.5 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <img src={bug.imageUrl} alt="" className="w-8 h-8 object-contain shrink-0 rounded-sm bg-surface-raised" />
@@ -46,7 +46,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
           <button
             onClick={() => onRemove(bug.id)}
             {...commandProps('delete')}
-            className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
+            className="text-xs px-2 py-1 button-soft button-soft-danger"
           >
             {buttonText(t('cmd.delete'))}
           </button>
@@ -92,7 +92,6 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
             type="checkbox"
             checked={bug.shadow}
             onChange={(e) => update({ shadow: e.target.checked })}
-            className="accent-accent"
           />
           {t('common.dropShadow')}
         </label>

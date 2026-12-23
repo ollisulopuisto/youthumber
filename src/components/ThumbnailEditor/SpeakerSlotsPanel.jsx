@@ -1,9 +1,11 @@
 import { memo, useRef } from 'react'
 import { useDesktopVideoScanAvailable } from '../../services/videoScan'
 import { positionLabels } from '../../modules/thumbnail/layouts'
+import Icon from '../Icon'
 import MattingModelBanner from './MattingModelBanner'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
+import { quietUnless } from './quiet'
 import { t, useLanguage } from '../../i18n/i18n'
 
 
@@ -60,14 +62,15 @@ const SpeakerCard = memo(function SpeakerCard({
   const hasSource = !!speaker.sourceImageUrl
   const hasCutout = !!speaker.cutoutUrl
   const position = positionLabels(count)[index]
+  const quiet = quietUnless(selected)
 
   return (
     <div
       data-speaker-id={speaker.id}
       aria-current={selected ? 'true' : undefined}
       onClick={() => onSelectSpeaker?.(speaker.id)}
-      className={`flex-1 min-w-[240px] bg-surface-panel border rounded-md p-3 flex flex-col gap-2.5 transition-shadow data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-focus data-[drop-target=true]:border-accent ${
-        selected ? 'border-accent/55 ring-1 ring-focus' : 'border-line-subtle'
+      className={`group flex-1 min-w-[240px] border rounded-md p-3 flex flex-col gap-2.5 transition-shadow data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-focus data-[drop-target=true]:border-accent ${
+        selected ? 'border-accent/55 ring-1 ring-focus' : 'border-transparent hover:border-line'
       }`}
     >
       {/* Header: position, editable name, move left/right, clear */}
@@ -95,7 +98,7 @@ const SpeakerCard = memo(function SpeakerCard({
               <button
                 onClick={() => onMoveSpeaker(speaker.id, -1)}
                 disabled={index === 0}
-                className="icon-button rounded-sm text-sm bg-surface-panel hover:bg-surface-hover disabled:opacity-30 text-ink-secondary"
+                className={`icon-button rounded-sm text-sm hover:bg-surface-hover disabled:text-ink-disabled disabled:hover:bg-transparent text-ink-secondary ${quiet}`}
                 title={t('speaker.moveLeft')}
                 aria-label={t('speaker.moveLeftNamed', { name: speaker.name })}
               >
@@ -104,7 +107,7 @@ const SpeakerCard = memo(function SpeakerCard({
               <button
                 onClick={() => onMoveSpeaker(speaker.id, 1)}
                 disabled={index === count - 1}
-                className="icon-button rounded-sm text-sm bg-surface-panel hover:bg-surface-hover disabled:opacity-30 text-ink-secondary"
+                className={`icon-button rounded-sm text-sm hover:bg-surface-hover disabled:text-ink-disabled disabled:hover:bg-transparent text-ink-secondary ${quiet}`}
                 title={t('speaker.moveRight')}
                 aria-label={t('speaker.moveRightNamed', { name: speaker.name })}
               >
@@ -116,9 +119,10 @@ const SpeakerCard = memo(function SpeakerCard({
             <button
               onClick={() => onRemoveSpeaker(speaker.id)}
               {...commandProps('delete', t('speaker.clearPhoto'))}
-              className="text-xs text-danger-text font-medium px-1.5 py-0.5 rounded-sm hover:bg-danger-subtle transition-colors"
+              aria-label={t('speaker.clearPhoto')}
+              className={`icon-button rounded-sm flex items-center justify-center text-ink-secondary hover:bg-danger-subtle hover:text-danger-text ${quiet}`}
             >
-              {buttonText(t('speaker.clear'))}
+              <Icon name="trash" />
             </button>
           )}
         </div>
@@ -128,16 +132,16 @@ const SpeakerCard = memo(function SpeakerCard({
         <div className="flex flex-col gap-2">
           <button
             onClick={() => inputRef.current?.click()}
-            className="border-2 border-dashed border-line hover:border-line-strong rounded-md p-4 flex flex-col items-center justify-center gap-1.5 bg-surface-raised hover:bg-surface-hover transition-colors text-center group"
+            className="border-2 border-dashed border-line hover:border-line-strong rounded-md p-4 flex flex-col items-center justify-center gap-1.5 bg-surface-sunken hover:bg-surface-hover transition-colors text-center"
           >
-            <PhotoIcon className="w-7 h-7 text-ink-secondary group-hover:text-ink transition-colors" />
+            <PhotoIcon className="w-7 h-7 text-ink-secondary" />
             <span className="text-sm font-medium text-ink-secondary">{buttonText(t('speaker.upload'))}</span>
             <span className="text-xs text-ink-tertiary">{t('speaker.formats')}</span>
           </button>
           {videoScanAvailable && (
             <button
               onClick={() => onOpenVideoScan(speaker.id)}
-              className="text-sm py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+              className="text-sm py-1.5 button-soft"
             >
               {buttonText(t('speaker.pickFrame'))}
             </button>
@@ -190,18 +194,14 @@ const SpeakerCard = memo(function SpeakerCard({
               <button
                 onClick={() => onTriggerRemoveBackground(speaker.id)}
                 {...commandProps('removeBackground', hasCutout ? t('speaker.rerun') : undefined)}
-                className={`flex-1 py-1.5 rounded-sm text-sm font-semibold transition-colors ${
-                  hasCutout
-                    ? 'bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
-                    : 'bg-accent-fill hover:bg-accent-fill-hover text-on-accent'
-                }`}
+                className="button-soft flex-1 py-1.5 text-sm font-semibold"
               >
                 {buttonText(hasCutout ? t('speaker.rerun') : t('cmd.removeBackground'))}
               </button>
               {hasCutout && (
                 <button
                   onClick={() => onAutoFrameSpeaker(speaker.id)}
-                  className="px-2 py-1.5 rounded-sm text-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+                  className="px-2 py-1.5 rounded-sm text-sm button-soft"
                   {...commandProps('autoFrame')}
                 >
                   {buttonText(t('cmd.autoFrame'))}
@@ -209,7 +209,7 @@ const SpeakerCard = memo(function SpeakerCard({
               )}
               <button
                 onClick={() => inputRef.current?.click()}
-                className="px-2 py-1.5 rounded-sm text-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
+                className="px-2 py-1.5 rounded-sm text-sm button-soft"
                 title={t('speaker.replaceHint')}
               >
                 {buttonText(t('common.replace'))}
@@ -217,7 +217,7 @@ const SpeakerCard = memo(function SpeakerCard({
               {videoScanAvailable && (
                 <button
                   onClick={() => onOpenVideoScan(speaker.id)}
-                  className="px-2 py-1.5 rounded-sm text-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+                  className="px-2 py-1.5 rounded-sm text-sm button-soft"
                   title={t('speaker.videoHint')}
                 >
                   {buttonText(t('speaker.video'))}
@@ -230,7 +230,7 @@ const SpeakerCard = memo(function SpeakerCard({
             <div className="flex flex-col gap-1.5">
               <button
                 onClick={() => onEditMask?.(speaker.id)}
-                className="w-full py-1.5 rounded-sm text-sm font-medium border bg-surface-panel border-line-strong text-ink hover:bg-surface-hover"
+                className="button-soft w-full py-1.5 text-sm font-medium"
                 title={t('speaker.editMaskHint')}
               >
                 {buttonText(speaker.manualMaskUrl ? t('speaker.editPaintedMask') : t('speaker.editMask'))}
@@ -241,7 +241,6 @@ const SpeakerCard = memo(function SpeakerCard({
                     type="checkbox"
                     checked={speaker.manualMaskEnabled !== false}
                     onChange={(e) => onToggleManualMask?.(speaker.id, e.target.checked)}
-                    className="accent-accent"
                   />
                   {t('speaker.useHandEdits')}
                 </label>
@@ -283,13 +282,13 @@ function SpeakerSlotsPanel({
   const videoScanAvailable = useDesktopVideoScanAvailable()
 
   return (
-    <div className="w-full bg-surface-app border-t border-line-subtle p-3 sm:p-4 flex flex-col gap-3">
+    <div className="w-full bg-surface-raised border-t border-line-subtle p-3 sm:p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MattingModelBanner />
         {project.speakers.filter((s) => s.sourceImageUrl).length >= 2 && (
           <button
             onClick={() => onMatchHeadSizes()}
-            className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+            className="text-sm px-3 py-1.5 button-soft"
             {...commandProps('matchHeadSizes')}
           >
             {buttonText(t('cmd.matchHeadSizes'))}
@@ -298,7 +297,7 @@ function SpeakerSlotsPanel({
         {videoScanAvailable && (
           <button
             onClick={() => onOpenVideoScan(null)}
-            className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+            className="text-sm px-3 py-1.5 button-soft"
             title={t('speaker.pickFramesHint')}
           >
             {buttonText(t('speaker.pickFrames'))}
@@ -329,13 +328,13 @@ function SpeakerSlotsPanel({
         ))}
 
         {/* Background card */}
-        <div className="flex-1 min-w-[220px] bg-surface-panel border border-line-subtle rounded-md p-3 flex flex-col gap-2.5">
+        <div className="flex-1 min-w-[220px] border border-transparent rounded-md p-3 flex flex-col gap-2.5">
           <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
             <span className="font-semibold text-sm text-ink">{t('common.background')}</span>
             {project.background.imageUrl && (
               <button
                 onClick={onClearBackgroundImage}
-                className="text-xs text-danger-text font-medium px-1.5 py-0.5 rounded-sm hover:bg-danger-subtle transition-colors"
+                className="text-xs text-ink-secondary font-medium px-1.5 py-0.5 rounded-sm hover:bg-danger-subtle hover:text-danger-text"
               >
                 {buttonText(t('speaker.clearImage'))}
               </button>
@@ -349,7 +348,7 @@ function SpeakerSlotsPanel({
               </div>
               <button
                 onClick={() => bgInputRef.current?.click()}
-                className="text-sm px-2.5 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+                className="text-sm px-2.5 py-1 button-soft"
               >
                 {buttonText(t('speaker.changePhoto'))}
               </button>
@@ -357,9 +356,9 @@ function SpeakerSlotsPanel({
           ) : (
             <button
               onClick={() => bgInputRef.current?.click()}
-              className="border-2 border-dashed border-line hover:border-line-strong rounded-md p-3 flex flex-col items-center justify-center gap-1 bg-surface-raised hover:bg-surface-hover transition-colors text-center group"
+              className="border-2 border-dashed border-line hover:border-line-strong rounded-md p-3 flex flex-col items-center justify-center gap-1 bg-surface-sunken hover:bg-surface-hover transition-colors text-center"
             >
-              <PhotoIcon className="w-6 h-6 text-ink-secondary group-hover:text-ink transition-colors" />
+              <PhotoIcon className="w-6 h-6 text-ink-secondary" />
               <span className="text-sm font-medium text-ink-secondary">{buttonText(t('speaker.uploadBackground'))}</span>
               <span className="text-xs text-ink-tertiary">{t('speaker.backgroundFits')}</span>
             </button>

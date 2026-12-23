@@ -82,7 +82,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
       >
         {fontsByCategory().map((group) => (
           <div key={group.category}>
-            <div className="sticky top-0 bg-surface-panel px-2 py-1 text-xs font-semibold text-ink-tertiary">
+            <div className="sticky top-0 bg-surface-raised px-2 py-1 text-xs font-semibold text-ink-tertiary">
               {t(`fontGroup.${group.category}`)}
             </div>
             {group.fonts.map((font) => {
@@ -110,7 +110,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
       </div>
       )}
 
-      <div className="grid grid-cols-3 gap-1" role="group" aria-label={t('font.weight')}>
+      <div className="segmented grid grid-cols-3" role="group" aria-label={t('font.weight')}>
         {WEIGHT_BUTTONS.map(({ weight, labelKey }) => {
           const available = !current || current.weights.includes(weight)
           return (
@@ -120,11 +120,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
               disabled={!available}
               aria-pressed={currentWeight === weight}
               title={available ? undefined : t('font.noWeight', { font: fontFamily, weight: t(labelKey) })}
-              className={`py-1 rounded-sm text-sm transition-colors disabled:opacity-30 ${
-                currentWeight === weight
-                  ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
-                  : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-              }`}
+              className="segment py-1 text-sm"
               style={{ fontWeight: weight }}
             >
               {t(labelKey)}

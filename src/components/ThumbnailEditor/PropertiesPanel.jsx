@@ -70,7 +70,7 @@ function Slider({ label, value, min, max, step = 1, unit = '', onChange }) {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-accent"
+        className="flex-1"
       />
       <span className="tabular-nums w-10 text-right text-ink-secondary">
         {value}
@@ -82,17 +82,13 @@ function Slider({ label, value, min, max, step = 1, unit = '', onChange }) {
 
 function SegmentedButtons({ options, value, onChange, label }) {
   return (
-    <div className="grid grid-cols-4 gap-1" role="group" aria-label={label}>
+    <div className="segmented grid grid-cols-4" role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.id}
           onClick={() => onChange(option.id)}
           aria-pressed={value === option.id}
-          className={`py-1 rounded-sm text-center text-xs font-medium transition-colors ${
-            value === option.id
-              ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
-              : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-          }`}
+          className="segment py-1 text-center text-xs"
         >
           {buttonText(option.label)}
         </button>
@@ -138,7 +134,7 @@ function PropertiesPanel({
 
   if (!selectedLayer) {
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-4 flex flex-col items-center justify-center text-center text-ink-tertiary text-sm h-full">
+      <div className="p-4 flex flex-col items-center justify-center text-center text-ink-tertiary text-sm h-full">
         <p className="font-medium text-ink-secondary">{t('props.none')}</p>
         <p className="text-sm mt-1 text-ink-tertiary">
           {t('props.noneHelp')}
@@ -187,7 +183,7 @@ function PropertiesPanel({
     const textState = extraText ?? project.text
     const onUpdateText = extraText ? updateSelectedText : updateAnyText
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
+      <div className="p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
         <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
           <h3 className="font-semibold text-ink text-sm">
             {t('common.text')}
@@ -197,14 +193,14 @@ function PropertiesPanel({
               <button
                 onClick={() => onDuplicateText(extraText.id)}
                 {...commandProps('duplicate')}
-                className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+                className="text-xs px-2 py-1 button-soft"
               >
                 {buttonText(t('cmd.duplicate'))}
               </button>
               <button
                 onClick={() => onRemoveText(extraText.id)}
                 {...commandProps('delete')}
-                className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
+                className="text-xs px-2 py-1 button-soft button-soft-danger"
               >
                 {buttonText(t('cmd.delete'))}
               </button>
@@ -213,7 +209,7 @@ function PropertiesPanel({
             <button
               onClick={() => onDuplicateText('text')}
               {...commandProps('duplicate')}
-              className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+              className="text-xs px-2 py-1 button-soft"
             >
               {buttonText(t('cmd.duplicate'))}
             </button>
@@ -253,7 +249,7 @@ function PropertiesPanel({
               max={120}
               value={textState.fontSize}
               onChange={(e) => onUpdateText({ fontSize: Number(e.target.value) })}
-              className="w-full accent-accent"
+              className="w-full"
             />
           </div>
         </div>
@@ -270,7 +266,7 @@ function PropertiesPanel({
             step={0.05}
             value={textState.lineHeight ?? 1.16}
             onChange={(e) => onUpdateText({ lineHeight: Number(e.target.value) })}
-            className="w-full accent-accent"
+            className="w-full"
             aria-label={t('props.lineSpacing')}
           />
         </div>
@@ -278,16 +274,13 @@ function PropertiesPanel({
         {/* Text Alignment */}
         <div>
           <label className="block text-xs font-medium text-ink-secondary mb-1">{t('props.alignment')}</label>
-          <div className="grid grid-cols-3 gap-1">
+          <div className="segmented grid grid-cols-3" role="group" aria-label={t('props.alignment')}>
             {['left', 'center', 'right'].map((align) => (
               <button
                 key={t(`props.align.${align}`)}
                 onClick={() => onUpdateText({ textAlign: align })}
-                className={`py-1 rounded-sm text-center font-medium transition-colors ${
-                  textState.textAlign === align
-                    ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
-                    : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-                }`}
+                aria-pressed={textState.textAlign === align}
+                className="segment py-1 text-center"
               >
                 {t(`props.align.${align}`)}
               </button>
@@ -303,7 +296,7 @@ function PropertiesPanel({
               <button
                 key={look.id}
                 onClick={() => onUpdateText({ ...look.style, splashSeed: newSplashSeed() })}
-                className="py-1 rounded-sm bg-surface-panel text-ink hover:bg-surface-hover text-xs font-medium"
+                className="button-soft py-1 text-xs font-medium"
               >
                 {buttonText(look.name)}
               </button>
@@ -338,7 +331,6 @@ function PropertiesPanel({
                       fillColor2: textState.fillColor2 || '#FF9F00',
                     })
                   }
-                  className="accent-accent"
                 />
                 {t('props.fade')}
               </label>
@@ -362,7 +354,7 @@ function PropertiesPanel({
                 max={15}
                 value={textState.strokeWidth || 0}
                 onChange={(e) => onUpdateText({ strokeWidth: Number(e.target.value) })}
-                className="w-full accent-accent"
+                className="w-full"
               />
             </div>
           </div>
@@ -389,17 +381,13 @@ function PropertiesPanel({
           <LoudSwatches label={t('common.accentColour')} onPick={(accentColor) => onUpdateText({ accentColor })} />
           {textState.accentLines && textState.accentLines !== 'none' && (
             <div className="flex items-center gap-2 mt-1.5">
-              <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('props.accentStyle')}>
+              <div className="segmented flex text-xs" role="group" aria-label={t('props.accentStyle')}>
                 {ACCENT_STYLES.map((style) => (
                   <button
                     key={style.id}
                     onClick={() => onUpdateText({ accentStyle: style.id })}
                     aria-pressed={(textState.accentStyle || 'color') === style.id}
-                    className={`px-2 py-0.5 ${
-                      (textState.accentStyle || 'color') === style.id
-                        ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
-                        : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-                    }`}
+                    className="segment px-2 py-0.5"
                   >
                     {buttonText(style.label)}
                   </button>
@@ -507,7 +495,7 @@ function PropertiesPanel({
               </div>
               <button
                 onClick={() => onUpdateText({ splashSeed: newSplashSeed() })}
-                className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+                className="text-xs px-2 py-1 button-soft"
                 title={t('props.splashShuffle')}
               >
                 {buttonText(t('common.shuffle'))}
@@ -526,7 +514,7 @@ function PropertiesPanel({
     const transform = speaker.transform
 
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
+      <div className="p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
         <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
           <h3 className="font-semibold text-ink text-sm">
             {speakerLabel(project, speaker.id)}
@@ -556,7 +544,7 @@ function PropertiesPanel({
               const val = Number(e.target.value)
               onUpdateSpeakerTransform(selectedLayer, { scaleX: val, scaleY: val })
             }}
-            className="w-full accent-accent"
+            className="w-full"
           />
         </div>
 
@@ -577,7 +565,7 @@ function PropertiesPanel({
               onChange={(e) =>
                 onUpdateSpeakerTransform(selectedLayer, { rotation: Number(e.target.value) })
               }
-              className="flex-1 accent-accent"
+              className="flex-1"
             />
             <AngleField
               label={t('props.rotationDegrees')}
@@ -626,11 +614,8 @@ function PropertiesPanel({
               onUpdateSpeakerTransform(selectedLayer, { flipX: !transform.flipX })
             }
             {...commandProps('flip')}
-            className={`w-full py-1.5 rounded-sm font-medium border text-sm transition-colors flex items-center justify-center gap-1.5 ${
-              transform.flipX
-                ? 'bg-surface-active border-line-strong text-ink'
-                : 'bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover'
-            }`}
+            aria-pressed={!!transform.flipX}
+            className="button-soft w-full py-1.5 font-medium text-sm flex items-center justify-center gap-1.5"
           >
             <span>{buttonText(t('props.flipHorizontally'))}</span>
           </button>
@@ -667,7 +652,6 @@ function PropertiesPanel({
                   onChange={(e) =>
                     onUpdateSpeakerMaskOptions?.(selectedLayer, { keepObjects: e.target.checked })
                   }
-                  className="accent-accent"
                 />
                 {t('props.keepObjects')}
               </label>
@@ -692,7 +676,7 @@ function PropertiesPanel({
                     feather: Number(e.target.value),
                   })
                 }
-                className="w-full accent-accent"
+                className="w-full"
               />
             </div>
 
@@ -715,7 +699,7 @@ function PropertiesPanel({
                     threshold: Number(e.target.value),
                   })
                 }
-                className="w-full accent-accent"
+                className="w-full"
               />
             </div>
 
@@ -738,7 +722,7 @@ function PropertiesPanel({
                     opacity: Number(e.target.value),
                   })
                 }
-                className="w-full accent-accent"
+                className="w-full"
               />
             </div>
           </div>
@@ -762,7 +746,7 @@ function PropertiesPanel({
     const speakersWithPhotos = project.speakers.filter((s) => s.sourceImageUrl)
 
     return (
-      <div className="bg-surface-panel border border-line-subtle rounded-md p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
+      <div className="p-(--pad-panel) flex flex-col gap-(--row-gap) text-sm text-ink">
         <div className="flex items-center justify-between border-b border-line-subtle pb-1.5">
           <h3 className="font-semibold text-ink text-sm">
             {t('common.background')}
@@ -851,15 +835,13 @@ function PropertiesPanel({
                 className="color-well rounded-sm border border-line cursor-pointer bg-transparent"
               />
             ))}
-            <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label={t('props.gradientShape')}>
+            <div className="segmented flex text-xs" role="group" aria-label={t('props.gradientShape')}>
               {['linear', 'radial'].map((shape) => (
                 <button
                   key={t(`props.shape.${shape}`)}
                   onClick={() => setGradient({ type: shape })}
                   aria-pressed={customGradient.type === shape}
-                  className={`px-2 py-1 ${
-                    customGradient.type === shape ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
-                  }`}
+                  className="segment px-2 py-1"
                 >
                   {t(`props.shape.${shape}`)}
                 </button>
@@ -875,7 +857,7 @@ function PropertiesPanel({
                 max={359}
                 value={customGradient.angle}
                 onChange={(e) => setGradient({ angle: Number(e.target.value) })}
-                className="flex-1 accent-accent"
+                className="flex-1"
               />
               <span className="tabular-nums w-8 text-right">{customGradient.angle}°</span>
             </label>
@@ -909,7 +891,7 @@ function PropertiesPanel({
                       imageDarken: STUDIO_DARKEN,
                     })
                   }
-                  className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+                  className="text-xs px-2 py-1 button-soft"
                   title={t('props.blurredHint')}
                 >
                   {buttonText(t('props.blurredNamed', { name: speakerLabel(project, s.id) }))}
@@ -927,7 +909,7 @@ function PropertiesPanel({
                   max={40}
                   value={bg.imageBlur ?? 0}
                   onChange={(e) => onUpdateBackground({ imageBlur: Number(e.target.value) })}
-                  className="flex-1 accent-accent"
+                  className="flex-1"
                 />
                 <span className="tabular-nums w-10 text-right">{bg.imageBlur ?? 0}px</span>
               </label>
@@ -940,7 +922,7 @@ function PropertiesPanel({
                   step={0.05}
                   value={bg.imageDarken ?? 0}
                   onChange={(e) => onUpdateBackground({ imageDarken: Number(e.target.value) })}
-                  className="flex-1 accent-accent"
+                  className="flex-1"
                 />
                 <span className="tabular-nums w-10 text-right">{Math.round((bg.imageDarken ?? 0) * 100)}%</span>
               </label>
@@ -962,7 +944,7 @@ function PropertiesPanel({
             step={0.05}
             value={bg.vignette ?? 0}
             onChange={(e) => onUpdateBackground({ vignette: Number(e.target.value) })}
-            className="flex-1 accent-accent"
+            className="flex-1"
             aria-label={t('props.vignetteStrength')}
           />
           <span className="tabular-nums w-10 text-right">{Math.round((bg.vignette ?? 0) * 100)}%</span>
