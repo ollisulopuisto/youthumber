@@ -1,0 +1,100 @@
+// The picture itself. Component tests replace the canvas with a stand-in, so these are the only
+// tests that select, drag, rotate and export the real one.
+import { readFile } from 'node:fs/promises'
+import { drag, expect, layer, picture, rotateHandle, selectionBar, test } from './app.js'
+
+const tilt = async (page) => parseInt((await page.locator('label', { hasText: 'Tilt' }).innerText()).replace(/\D*(-?\d+)°.*/s, '$1'))
+
+test('the rotate handle can be grabbed: nothing covers it, and dragging it turns the text', async ({ editor }) => {
+  const handle = await rotateHandle(editor)
+  const hit = await editor.evaluate(({ x, y }) => document.elementFromPoint(x, y).className, handle)
+  expect(hit).toContain('upper-canvas')
+  expect(await tilt(editor)).toBe(0)
+  await drag(editor, handle, { x: handle.x + 120, y: handle.y + 20 })
+  await expect.poll(() => tilt(editor)).toBeGreaterThan(20)
+})
+
+test('dragging the text moves it, and Undo puts it back', async ({ editor }) => {
+  const before = await selectionBar(editor).boundingBox()
+  const text = await textMiddle(editor)
+  await drag(editor, text, { x: text.x - 90, y: text.y + 150 })
+  await expect.poll(async () => Math.round((await selectionBar(editor).boundingBox()).x - before.x)).toBeCloseTo(-90, -1)
+  await editor.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(async () => Math.round((await selectionBar(editor).boundingBox()).x - before.x)).toBe(0)
+})
+
+test('the selection bar goes away while the object is dragged', async ({ editor }) => {
+  const text = await textMiddle(editor)
+  await editor.mouse.move(text.x, text.y)
+  await editor.mouse.down()
+  await editor.mouse.move(text.x + 40, text.y + 40, { steps: 4 })
+  await expect(selectionBar(editor)).toHaveCount(0)
+  await editor.mouse.up()
+  await expect(selectionBar(editor)).toBeVisible()
+})
+
+test('a right click on the text opens its menu there', async ({ editor }) => {
+  const text = await textMiddle(editor)
+  await editor.mouse.click(text.x, text.y, { button: 'right' })
+  const menu = editor.getByRole('menu')
+  await expect(menu).toBeVisible()
+  const box = await menu.boundingBox()
+  expect(Math.abs(box.x - text.x)).toBeLessThan(10)
+})
+
+test('a click on the bare picture clears the selection', async ({ editor }) => {
+  const box = await picture(editor).boundingBox()
+  await editor.mouse.click(box.x + 8, box.y + box.height - 8)
+  await expect(selectionBar(editor)).toHaveCount(0)
+  await expect(layer(editor, 'Headline text')).toHaveAttribute('aria-selected', 'false')
+})
+
+for (const { portrait, width, height } of [
+  { portrait: false, width: 1920, height: 1080 },
+  { portrait: true, width: 1080, height: 1920 },
+]) {
+  test(`exports ${width}×${height} without the selection's marks`, async ({ editor }) => {
+    if (portrait) await editor.getByRole('button', { name: '9:16' }).click()
+    const name = `Export ${width}×${height}`
+    await editor.getByRole('tab', { name: 'Export' }).click()
+    await editor.getByLabel('Export format').selectOption('png')
+    const shown = await countLight(editor, await canvasUrl(editor))
+    const [download] = await Promise.all([editor.waitForEvent('download'), editor.getByRole('button', { name }).click()])
+    expect(download.suggestedFilename()).toMatch(new RegExp(`${width}x${height}.*\\.png$`))
+    const url = `data:image/png;base64,${(await readFile(await download.path())).toString('base64')}`
+    const file = await countLight(editor, url)
+    expect([file.width, file.height]).toEqual([width, height])
+    // The headline is in the file, and the row of the rotate handle, above it, is empty.
+    expect(file.light).toBeGreaterThan(0)
+    expect(file.top).toBeGreaterThan(shown.top + 0.02)
+  })
+}
+
+const canvasUrl = (page) => page.locator('canvas.lower-canvas').evaluate((canvas) => canvas.toDataURL())
+
+/** How much of a picture is near white, and how far down (0–1) it begins. */
+const countLight = (page, url) =>
+  page.evaluate(async (src) => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    const { width, height } = image
+    const canvas = new OffscreenCanvas(width, height)
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, width, height)
+    let light = 0
+    let first = -1
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200) continue
+      light++
+      if (first < 0) first = Math.floor(i / 4 / width)
+    }
+    return { width, height, light, top: first / height }
+  }, url)
+
+/** The middle of the headline: straight below its rotate handle. */
+async function textMiddle(page) {
+  const handle = await rotateHandle(page)
+  return { x: handle.x, y: handle.y + 62 }
+}
