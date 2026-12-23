@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-23: version 26.12.23.2, Finnish, settings and density
+
+Releases #216 together with #215. Version 26.12.23.1 was never tagged, so this is the
+first release with Selkeä. Words live in `src/i18n`, the native side's few in
+`youthumber/words.py`. Not yet tried on a real Mac: the Finnish menu bar, Settings… in
+the app menu and the language macOS gives the page. Tag `v26.12.23.2` is created by hand.
+
 ## 2026-12-23: version 26.12.23.1, aligned with Selkeä
 
 The interface takes its colours, radii, shadows and type from Selkeä. `src/styles/selkea-tokens.css`
