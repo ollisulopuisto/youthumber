@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.23.2] - 2026-12-23
+
 ### Added
 
 - YouThumber speaks Finnish. It follows the system's language, and Settings has a choice of its own.
