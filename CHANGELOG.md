@@ -4,6 +4,14 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Projects, Commands and Settings are always in the top row, in the same place in every step. In a narrow window they show as icons.
+
+### Fixed
+
+- The small bar of commands stays with its object when the toolbar grows or shrinks.
+
 ## [26.12.23.3] - 2026-12-23
 
 ### Changed

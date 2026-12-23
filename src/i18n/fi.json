@@ -364,7 +364,6 @@
   "toolbar.branchesHint": "Valitse istunnon historiasta toinen haara ja kumoa sen aiempiin muokkauksiin. Historia päättyy, kun sovellus suljetaan.",
   "toolbar.branchCurrent": "{name} (nykyinen)",
   "toolbar.branchOther": "{name} (haara)",
-  "toolbar.project": "Projekti",
   "toolbar.projects": "Projektit…",
   "toolbar.help": "Ohje",
   "toolbar.whatsNew": "Uutta",
