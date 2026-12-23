@@ -9,6 +9,7 @@ All notable changes to YouThumber will be documented in this file.
 - Exported pictures are exactly 1920×1080 or 1080×1920. They were one pixel too narrow.
 - With compact density the controls are as low as they should be, so more fits in the window.
 - Two different photos can no longer get the same cutout.
+- The bar of commands moves with a text whose size changes when its font has loaded.
 
 ## [26.12.23.4] - 2026-12-23
 

@@ -571,6 +571,7 @@ function ThumbnailStudioCanvas(
         textObj.setCoords()
         textObj.dirty = true
         fabricCanvasRef.current.requestRenderAll()
+        reportSelectionRef.current() // its size changed, so the selection bar moves too
       })
     }
   }
