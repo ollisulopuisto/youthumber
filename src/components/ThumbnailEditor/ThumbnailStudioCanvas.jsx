@@ -22,6 +22,7 @@ import { skewXToSlant } from '../../modules/thumbnail/textEffects'
 import { DECOR_LAYER_ID, withDecorLayer } from '../../modules/thumbnail/decor'
 import { DecorLayer } from '../../modules/thumbnail/decorObject'
 import { installAlphaHitTest } from '../../modules/thumbnail/alphaHitTest'
+import { watchPlace } from '../../modules/thumbnail/watchPlace'
 import { onPage } from '../../modules/thumbnail/floatingPosition'
 import { handleColors } from '../../modules/thumbnail/handleColors'
 import { preferActiveTarget } from '../../modules/thumbnail/selectionTarget'
@@ -307,11 +308,13 @@ function ThumbnailStudioCanvas(
     updateCanvasScale()
     onCanvasReady?.()
 
-    // The editor scrolls; the bar follows the object.
+    // The editor scrolls, and the toolbar can grow; the bar follows the object.
+    const stopWatching = fitRef.current ? watchPlace(fitRef.current, reportSelection) : () => {}
     window.addEventListener('scroll', reportSelection, true)
     window.addEventListener('resize', reportSelection)
 
     return () => {
+      stopWatching()
       window.removeEventListener('scroll', reportSelection, true)
       window.removeEventListener('resize', reportSelection)
       upperCanvasEl.removeEventListener('contextmenu', handleContextMenu)

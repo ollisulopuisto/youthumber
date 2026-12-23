@@ -16,6 +16,21 @@ const TABS = [
 
 const SPEAKER_COUNTS = Array.from({ length: MAX_SPEAKERS }, (_, i) => i + 1)
 
+/** A basic command of the first row: its name, or only its icon in a narrow window. */
+function BasicButton({ icon, label, command, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="button-soft flex items-center justify-center text-sm font-medium icon-button min-[1360px]:w-auto min-[1360px]:px-2.5 min-[1360px]:py-1"
+      {...commandProps(command)}
+      aria-label={label}
+    >
+      <span className="min-[1360px]:hidden"><Icon name={icon} /></span>
+      <span className="hidden min-[1360px]:inline">{buttonText(label)}</span>
+    </button>
+  )
+}
+
 function Toolbar({
   project,
   onUpdateProjectName,
@@ -124,11 +139,11 @@ function Toolbar({
 
   return (
     <header className="w-full bg-surface-raised border-b border-line-subtle px-4 py-2 flex flex-col gap-2 text-ink">
-      {/* Row 1: always there. Name, the four steps, undo/redo/save and Export. */}
+      {/* Row 1: always there. The commands here never move or go away with the step. */}
       <div className="controls-lg flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="w-9 h-9 -m-0.5" />
-          <span className="font-semibold text-md hidden sm:inline text-ink">{t('menu.app')}</span>
+          <span className="font-semibold text-md hidden min-[1360px]:inline text-ink">{t('menu.app')}</span>
         </div>
 
         <input
@@ -137,8 +152,10 @@ function Toolbar({
           onChange={(e) => onUpdateProjectName(e.target.value)}
           placeholder={t('toolbar.untitled')}
           aria-label={t('toolbar.projectName')}
-          className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 py-1 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-36 sm:w-52"
+          className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 py-1 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-40 min-[1360px]:w-52"
         />
+
+        <BasicButton icon="folder" label={t('toolbar.projects')} command="projects" onClick={onOpenProjects} />
 
         <div role="tablist" aria-label={t('toolbar.steps')} className="segmented flex text-sm">
           {TABS.map((item) => (
@@ -160,6 +177,8 @@ function Toolbar({
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
+          <BasicButton icon="search" label={t('palette.list')} command="palette" onClick={onOpenPalette} />
+          <BasicButton icon="settings" label={t('cmd.settings')} command="settings" onClick={onOpenSettings} />
           <button
             onClick={onUndo}
             disabled={!canUndo}
@@ -365,30 +384,10 @@ function Toolbar({
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>{t('toolbar.project')}</span>
-              <button
-                onClick={onOpenProjects}
-                className={buttonClass}
-                {...commandProps('projects')}
-              >
-                {buttonText(t('toolbar.projects'))}
-              </button>
-            </div>
-            <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.help')}</span>
               <div className="flex items-center gap-2">
-                <button
-                  onClick={onOpenPalette}
-                  className={buttonClass}
-                  {...commandProps('palette')}
-                >
-                  {buttonText(t('palette.list'))}
-                </button>
                 <button onClick={onOpenWhatsNew} className={buttonClass} title={t('toolbar.whatsNewHint')}>
                   {buttonText(t('toolbar.whatsNew'))}
-                </button>
-                <button onClick={onOpenSettings} className={buttonClass} {...commandProps('settings')}>
-                  {buttonText(t('cmd.settings'))}
                 </button>
                 <button
                   onClick={onOpenShortcuts}

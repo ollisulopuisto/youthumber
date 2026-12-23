@@ -364,7 +364,6 @@
   "toolbar.branchesHint": "Choose another branch of this session’s history, then undo to its earlier edits. The history ends when the app closes.",
   "toolbar.branchCurrent": "{name} (current)",
   "toolbar.branchOther": "{name} (branch)",
-  "toolbar.project": "Project",
   "toolbar.projects": "Projects…",
   "toolbar.help": "Help",
   "toolbar.whatsNew": "What’s new",
