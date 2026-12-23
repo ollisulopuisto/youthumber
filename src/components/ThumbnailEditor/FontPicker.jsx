@@ -64,7 +64,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
         aria-expanded={open}
         aria-label={t('font.current', { font: fontFamily })}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-2.5 py-1.5 text-left text-md text-ink hover:bg-surface-hover"
+        className="flex w-full items-center justify-between gap-2 rounded-sm border border-line bg-surface-raised px-2.5 text-left text-md text-ink hover:bg-surface-hover"
         style={{ fontFamily: `"${fontFamily}"`, fontWeight: currentWeight }}
       >
         <span className="truncate">{fontFamily}</span>
@@ -93,7 +93,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
                   role="option"
                   aria-selected={selected}
                   onClick={() => pickFont(font)}
-                  className={`w-full text-left px-2 py-1 text-md truncate transition-colors ${
+                  className={`w-full text-left px-2 text-md truncate transition-colors ${
                     selected ? 'bg-accent-subtle text-accent-text' : 'text-ink hover:bg-surface-hover'
                   }`}
                   style={{
@@ -120,7 +120,7 @@ const FontPicker = memo(function FontPicker({ fontFamily, fontWeight, onChange }
               disabled={!available}
               aria-pressed={currentWeight === weight}
               title={available ? undefined : t('font.noWeight', { font: fontFamily, weight: t(labelKey) })}
-              className="segment py-1 text-sm"
+              className="segment text-sm"
               style={{ fontWeight: weight }}
             >
               {t(labelKey)}

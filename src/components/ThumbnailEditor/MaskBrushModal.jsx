@@ -232,13 +232,13 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
   }
 
   const toolClass = (active) =>
-    `px-3 py-1.5 rounded-md text-sm font-medium border transition-colors ${
+    `px-3 rounded-md text-sm font-medium border transition-colors ${
       active
         ? 'bg-surface-active font-semibold border-line-strong text-ink'
         : 'bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover'
     }`
   const pill =
-    'px-3 py-1.5 rounded-md text-sm border bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover disabled:opacity-40 disabled:hover:bg-surface-hover'
+    'px-3 rounded-md text-sm border bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover disabled:opacity-40 disabled:hover:bg-surface-hover'
   const hint = (id) => formatBinding(getShortcut(id).bindings[0])
 
   return (

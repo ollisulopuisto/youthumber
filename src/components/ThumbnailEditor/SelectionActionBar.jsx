@@ -69,7 +69,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
             onClick={(e) => onRun(command, e.currentTarget.getBoundingClientRect())}
             disabled={!enabled}
             {...commandProps(command.id)}
-            className={`group relative px-2 py-1 rounded-sm whitespace-nowrap font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`group relative px-2 rounded-sm whitespace-nowrap font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
               command.danger ? 'text-danger-text hover:bg-danger-subtle' : more ? 'text-ink-secondary hover:bg-surface-hover hover:text-ink' : 'hover:bg-surface-hover'
             } ${more ? 'border-l border-line rounded-l-none ml-0.5' : ''}`}
           >

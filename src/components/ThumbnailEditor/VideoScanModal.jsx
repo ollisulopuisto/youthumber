@@ -165,7 +165,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             onClick={() => assign(speaker.id, frame)}
             disabled={pendingSpeakerId !== null}
             className={`rounded-sm border transition-colors disabled:opacity-50 ${
-              size === 'lg' ? 'text-sm px-3 py-1.5' : 'text-sm px-2 py-1'
+              size === 'lg' ? 'text-sm px-3 ' : 'text-sm px-2 '
             } ${
               isAssignedHere
                 ? 'bg-surface-active border-line-strong text-ink'
@@ -183,7 +183,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
       {hasTarget && !showAllPositions && project.speakers.length > 1 && (
         <button
           onClick={() => setShowAllPositions(true)}
-          className="text-sm px-2 py-1 text-ink-secondary hover:text-ink underline"
+          className="text-sm px-2 text-ink-secondary hover:text-ink underline"
         >
           {buttonText(t('scan.otherPositions'))}
         </button>
@@ -220,7 +220,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             <button
               ref={closeRef}
               onClick={onClose}
-              className="text-ink-secondary hover:text-ink text-sm font-medium rounded-sm px-1.5 py-0.5"
+              className="text-ink-secondary hover:text-ink text-sm font-medium rounded-sm px-1.5 "
               aria-label={t('common.close')}
             >
               {buttonText(t('common.close'))}
@@ -240,7 +240,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                 onChange={(e) =>
                   setNumPeople(Math.min(MAX_PEOPLE, Math.max(1, Number(e.target.value) || 1)))
                 }
-                className="w-14 bg-surface-sunken border border-line rounded-sm px-2 py-1 text-ink"
+                className="w-14 bg-surface-sunken border border-line rounded-sm px-2 text-ink"
               />
             </label>
             <p className="text-sm text-ink-tertiary max-w-sm text-center">
@@ -289,7 +289,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             <p className="text-sm text-danger-text max-w-sm">{error}</p>
             <button
               onClick={() => setPhase('setup')}
-              className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
+              className="text-sm px-3 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             >
               {buttonText(t('common.tryAgain'))}
             </button>
@@ -313,7 +313,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                     onClick={() => setSortMode(mode.id)}
                     aria-pressed={sortMode === mode.id}
                     title={t(`scan.${mode.id}Hint`)}
-                    className={`px-2.5 py-1 transition-colors ${
+                    className={`px-2.5 transition-colors ${
                       sortMode === mode.id
                         ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
                         : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'

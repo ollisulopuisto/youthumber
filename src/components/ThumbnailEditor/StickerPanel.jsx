@@ -49,7 +49,7 @@ function Slider({ label, value, min, max, step, format, onChange }) {
   )
 }
 
-const BUTTON = 'text-xs px-2 py-1 button-soft'
+const BUTTON = 'text-xs px-2 button-soft'
 
 /** Properties of one placed element: colours, text, line weight, sticker border, shadow, placement. */
 function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit, onBehindText }) {
@@ -81,7 +81,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
           <button
             onClick={() => onRemove(sticker.id)}
             {...commandProps('delete')}
-            className="text-xs px-2 py-1 button-soft button-soft-danger"
+            className="text-xs px-2 button-soft button-soft-danger"
           >
             {buttonText(t('cmd.delete'))}
           </button>
@@ -91,7 +91,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
       {/* How it sits with the headline */}
       <div className="flex flex-wrap gap-1.5">
         {spec.fit && (
-          <button onClick={() => onFit(sticker.id)} {...commandProps('fitToHeadline')} className="text-xs px-2 py-1 button-soft">
+          <button onClick={() => onFit(sticker.id)} {...commandProps('fitToHeadline')} className="text-xs px-2 button-soft">
             {buttonText(t('cmd.fitToHeadline'))}
           </button>
         )}
@@ -105,7 +105,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
               onClick={() => onBehindText(sticker.id, option.behind)}
               {...commandProps(option.behind ? 'behindText' : 'inFrontOfText')}
               aria-pressed={isBehindText === option.behind}
-              className="segment px-2 py-1"
+              className="segment px-2 "
             >
               {buttonText(option.label)}
             </button>
@@ -123,7 +123,7 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
             type="text"
             value={sticker.text ?? spec.text ?? ''}
             onChange={(e) => update({ text: e.target.value })}
-            className="flex-1 bg-surface-sunken border border-line rounded-sm px-2 py-1 text-sm text-ink"
+            className="flex-1 bg-surface-sunken border border-line rounded-sm px-2 text-sm text-ink"
           />
         </label>
       )}

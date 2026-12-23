@@ -88,7 +88,7 @@ const SpeakerCard = memo(function SpeakerCard({
             onChange={(e) => onRenameSpeaker(speaker.id, e.target.value)}
             placeholder={t('speaker.name')}
             aria-label={t('speaker.nameOf', { position })}
-            className="min-w-0 flex-1 bg-transparent hover:bg-surface-hover focus:bg-surface-hover rounded-sm px-1 py-0.5 text-sm font-semibold text-ink border border-transparent"
+            className="min-w-0 flex-1 bg-transparent hover:bg-surface-hover focus:bg-surface-hover rounded-sm px-1 text-sm font-semibold text-ink border border-transparent"
           />
         </div>
 
@@ -141,7 +141,7 @@ const SpeakerCard = memo(function SpeakerCard({
           {videoScanAvailable && (
             <button
               onClick={() => onOpenVideoScan(speaker.id)}
-              className="text-sm py-1.5 button-soft"
+              className="text-sm button-soft"
             >
               {buttonText(t('speaker.pickFrame'))}
             </button>
@@ -194,14 +194,14 @@ const SpeakerCard = memo(function SpeakerCard({
               <button
                 onClick={() => onTriggerRemoveBackground(speaker.id)}
                 {...commandProps('removeBackground', hasCutout ? t('speaker.rerun') : undefined)}
-                className="button-soft flex-1 py-1.5 text-sm font-semibold"
+                className="button-soft flex-1 text-sm font-semibold"
               >
                 {buttonText(hasCutout ? t('speaker.rerun') : t('cmd.removeBackground'))}
               </button>
               {hasCutout && (
                 <button
                   onClick={() => onAutoFrameSpeaker(speaker.id)}
-                  className="px-2 py-1.5 rounded-sm text-sm button-soft"
+                  className="px-2 rounded-sm text-sm button-soft"
                   {...commandProps('autoFrame')}
                 >
                   {buttonText(t('cmd.autoFrame'))}
@@ -209,7 +209,7 @@ const SpeakerCard = memo(function SpeakerCard({
               )}
               <button
                 onClick={() => inputRef.current?.click()}
-                className="px-2 py-1.5 rounded-sm text-sm button-soft"
+                className="px-2 rounded-sm text-sm button-soft"
                 title={t('speaker.replaceHint')}
               >
                 {buttonText(t('common.replace'))}
@@ -217,7 +217,7 @@ const SpeakerCard = memo(function SpeakerCard({
               {videoScanAvailable && (
                 <button
                   onClick={() => onOpenVideoScan(speaker.id)}
-                  className="px-2 py-1.5 rounded-sm text-sm button-soft"
+                  className="px-2 rounded-sm text-sm button-soft"
                   title={t('speaker.videoHint')}
                 >
                   {buttonText(t('speaker.video'))}
@@ -230,7 +230,7 @@ const SpeakerCard = memo(function SpeakerCard({
             <div className="flex flex-col gap-1.5">
               <button
                 onClick={() => onEditMask?.(speaker.id)}
-                className="button-soft w-full py-1.5 text-sm font-medium"
+                className="button-soft w-full text-sm font-medium"
                 title={t('speaker.editMaskHint')}
               >
                 {buttonText(speaker.manualMaskUrl ? t('speaker.editPaintedMask') : t('speaker.editMask'))}
@@ -288,7 +288,7 @@ function SpeakerSlotsPanel({
         {project.speakers.filter((s) => s.sourceImageUrl).length >= 2 && (
           <button
             onClick={() => onMatchHeadSizes()}
-            className="text-sm px-3 py-1.5 button-soft"
+            className="text-sm px-3 button-soft"
             {...commandProps('matchHeadSizes')}
           >
             {buttonText(t('cmd.matchHeadSizes'))}
@@ -297,7 +297,7 @@ function SpeakerSlotsPanel({
         {videoScanAvailable && (
           <button
             onClick={() => onOpenVideoScan(null)}
-            className="text-sm px-3 py-1.5 button-soft"
+            className="text-sm px-3 button-soft"
             title={t('speaker.pickFramesHint')}
           >
             {buttonText(t('speaker.pickFrames'))}
@@ -334,7 +334,7 @@ function SpeakerSlotsPanel({
             {project.background.imageUrl && (
               <button
                 onClick={onClearBackgroundImage}
-                className="text-xs text-ink-secondary font-medium px-1.5 py-0.5 rounded-sm hover:bg-danger-subtle hover:text-danger-text"
+                className="text-xs text-ink-secondary font-medium px-1.5 rounded-sm hover:bg-danger-subtle hover:text-danger-text"
               >
                 {buttonText(t('speaker.clearImage'))}
               </button>
@@ -348,7 +348,7 @@ function SpeakerSlotsPanel({
               </div>
               <button
                 onClick={() => bgInputRef.current?.click()}
-                className="text-sm px-2.5 py-1 button-soft"
+                className="text-sm px-2.5 button-soft"
               >
                 {buttonText(t('speaker.changePhoto'))}
               </button>

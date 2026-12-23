@@ -20,14 +20,14 @@ function DecorPanel({ decor, onUpdateDecor }) {
         <div className="flex gap-1.5">
           <button
             onClick={() => onUpdateDecor({ seed: newSplashSeed() })}
-            className="text-xs px-2 py-1 button-soft"
+            className="text-xs px-2 button-soft"
             title={t('decor.shuffleHint')}
           >
             {buttonText(t('common.shuffle'))}
           </button>
           <button
             onClick={() => onUpdateDecor(randomDecor(LOUD_COLORS))}
-            className="text-xs px-2 py-1 button-soft"
+            className="text-xs px-2 button-soft"
             title={t('decor.surpriseHint')}
           >
             {buttonText(t('decor.surprise'))}
@@ -81,7 +81,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                         key={position.id}
                         onClick={() => setElement(spec.id, { position: position.id })}
                         aria-pressed={settings.position === position.id}
-                        className="segment px-2 py-0.5"
+                        className="segment px-2 "
                       >
                         {buttonText(position.label)}
                       </button>

@@ -68,7 +68,7 @@ function MattingModelBanner() {
     <div className="flex items-center gap-2 text-sm">
       <button
         onClick={download}
-        className="px-3 py-1.5 button-soft"
+        className="px-3 button-soft"
         title={t('matting.hint')}
       >
         {buttonText(t('matting.get', { size: model.sizeMb }))}

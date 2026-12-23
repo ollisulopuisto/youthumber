@@ -45,17 +45,26 @@ test('a layer shows its buttons when pointed at or reached by keyboard, not befo
   await expect.poll(opacity).toBe('1')
 })
 
-for (const [density, heights] of [['comfortable', [40, 32, 28]], ['compact', [26, 22, 18]]]) {
+const HEIGHTS = {
+  comfortable: { top: 40, toolbar: 32, panel: 28 },
+  compact: { top: 26, toolbar: 22, panel: 18 },
+}
+for (const [density, heights] of Object.entries(HEIGHTS)) {
   test.describe(density, () => {
     test.use({ density })
-    test('controls are as high as Selkeä says, in the top row, the toolbar and a panel', async ({ editor }) => {
-      const height = (locator) => locator.evaluate((e) => e.offsetHeight)
-      const measured = await Promise.all([
-        height(editor.getByRole('button', { name: 'Save', exact: true })),
-        height(editor.getByLabel('Layout', { exact: true })),
-        height(editor.locator('button', { hasText: '+ Bug' })),
-      ])
-      expect(measured).toEqual(heights)
+    test('every control is as high as Selkeä says, in the top row, the toolbar and the panels', async ({ editor }) => {
+      const controls = await editor.evaluate(() =>
+        [...document.querySelectorAll('header button, header select, header input, .controls-sm button, .controls-sm select, .controls-sm input[type="text"]')]
+          // Not a line of text: a colour to pick, and the areas a photo is dropped on.
+          .filter((e) => e.offsetHeight && !e.matches('.swatch, [aria-label^="Upload"]') && !/^Upload/.test(e.textContent))
+          .map((e) => ({
+            name: e.getAttribute('aria-label') || e.textContent,
+            place: e.closest('.controls-lg') ? 'top' : e.closest('.controls-sm') ? 'panel' : 'toolbar',
+            height: e.offsetHeight,
+          }))
+      )
+      for (const place of Object.keys(heights)) expect(controls.filter((c) => c.place === place).length).toBeGreaterThan(5)
+      expect(controls.filter((c) => c.height !== heights[c.place])).toEqual([])
     })
   })
 }

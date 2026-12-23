@@ -112,13 +112,13 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
           <button
             onClick={onAddText}
             {...commandProps('addText')}
-            className="text-xs px-2 py-1 button-soft"
+            className="text-xs px-2 button-soft"
           >
             {buttonText(t('layers.addText'))}
           </button>
           <button
             onClick={() => bugInput.current?.click()}
-            className="text-xs px-2 py-1 button-soft"
+            className="text-xs px-2 button-soft"
             title={t('layers.addBugHint')}
           >
             {buttonText(t('layers.addBug'))}
@@ -137,7 +137,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
           <button
             onClick={onAddElement}
             {...commandProps('addElement')}
-            className="text-xs px-2 py-1 button-soft"
+            className="text-xs px-2 button-soft"
           >
             {buttonText(t('layers.addElement'))}
           </button>
@@ -196,7 +196,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                     }}
                     onBlur={() => finishRename(layerId, info.name, true)}
                     onFocus={(e) => e.target.select()}
-                    className="w-[130px] rounded-sm bg-surface-sunken border border-accent px-1 py-0.5 text-sm text-ink"
+                    className="w-[130px] rounded-sm bg-surface-sunken border border-accent px-1 text-sm text-ink"
                   />
                 ) : (
                   <span

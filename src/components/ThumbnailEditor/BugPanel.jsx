@@ -3,7 +3,7 @@ import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
 import { t } from '../../i18n/i18n'
 
-const BUTTON = 'text-xs px-2 py-1 button-soft'
+const BUTTON = 'text-xs px-2 button-soft'
 
 function Slider({ label, value, min, max, step, format, onChange }) {
   return (
@@ -46,7 +46,7 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
           <button
             onClick={() => onRemove(bug.id)}
             {...commandProps('delete')}
-            className="text-xs px-2 py-1 button-soft button-soft-danger"
+            className="text-xs px-2 button-soft button-soft-danger"
           >
             {buttonText(t('cmd.delete'))}
           </button>
