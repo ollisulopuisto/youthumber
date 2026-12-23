@@ -143,7 +143,17 @@ docs: Update README with new font options
 
 ## Testing
 
-Before submitting a PR, test:
+```bash
+npm test                 # logic and components, without a real browser
+npm run test:browser     # the built app in Chromium: layout, looks, canvas, export
+uv run pytest            # the engine and the desktop shell
+```
+
+Test what a person sees or gets, not class names or source text. What depends on layout or on
+the canvas belongs in `browser-tests/`. Code that needs macOS is tested on a Mac, by the nightly
+run and the DMG build; elsewhere those tests are skipped.
+
+Before submitting a PR, also try by hand:
 
 1. **All formats**: Both 16:9 and 9:16
 2. **All templates**: Ensure they render correctly

@@ -42,6 +42,21 @@ test('a right click on the text opens its menu there', async ({ editor }) => {
   expect(Math.abs(box.x - text.x)).toBeLessThan(10)
 })
 
+test('the menu takes the focus, and Esc or a click elsewhere closes it', async ({ editor }) => {
+  const menu = editor.getByRole('menu')
+  const { x, y } = await textMiddle(editor)
+  const open = async () => {
+    await editor.mouse.click(x, y, { button: 'right' })
+    await expect(menu.getByRole('menuitem').and(editor.locator(':focus'))).toHaveCount(1)
+  }
+  await open()
+  await editor.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await open()
+  await editor.mouse.click(5, 5)
+  await expect(menu).toHaveCount(0)
+})
+
 test('a click on the bare picture clears the selection', async ({ editor }) => {
   const box = await picture(editor).boundingBox()
   await editor.mouse.click(box.x + 8, box.y + box.height - 8)
