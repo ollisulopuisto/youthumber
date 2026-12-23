@@ -101,6 +101,8 @@ def build_launcher(
         "CFBundleExecutable": "YouThumber",
         "CFBundleIconFile": "YouThumber",
         "CFBundlePackageType": "APPL",
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": ["en", "fi"],
         "CFBundleShortVersionString": _version(),
         "LSMinimumSystemVersion": "12.0",
         "NSHighResolutionCapable": True,

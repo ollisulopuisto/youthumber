@@ -1,5 +1,6 @@
 import type { LayoutPreset, PanelRect, SlotLayout } from '../../types/thumbnail'
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from './canvasSize'
+import { t, translated } from '../../i18n/i18n'
 
 export const MAX_SPEAKERS = 4
 
@@ -32,22 +33,22 @@ function panelSlot(panel: PanelRect, personHeight: number, scale: number): SlotL
 const WIDE_PANEL: PanelRect = { x: 0, y: 0, width: PORTRAIT_WIDTH, height: WIDE_PANEL_HEIGHT }
 const CLOSE_PANEL: PanelRect = { x: 0, y: WIDE_PANEL_HEIGHT, width: PORTRAIT_WIDTH, height: 1280 - WIDE_PANEL_HEIGHT }
 
-const PORTRAIT_LAYOUTS: LayoutPreset[] = [
-  { id: 'portrait-solo-spotlight', name: 'Solo spotlight', description: 'One large speaker beneath a bold title', speakerCount: 1,
+const PORTRAIT_LAYOUTS: LayoutPreset[] = translated('layout', [
+  { id: 'portrait-solo-spotlight', speakerCount: 1,
     slots: [{ transform: { x: 360, y: 850, scaleX: 1.15, scaleY: 1.15, rotation: 0 }, frame: { centerX: 360, centerY: 800, personHeight: 1000 } }], textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-stacked-duo', name: 'Stacked duo', description: 'Two speakers arranged top and bottom for portrait video', speakerCount: 2,
+  { id: 'portrait-stacked-duo', speakerCount: 2,
     slots: [320, 930].map((y) => ({ transform: { x: 360, y, scaleX: 0.76, scaleY: 0.76, rotation: 0 }, frame: { centerX: 360, centerY: y, personHeight: 570 } })), textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-stacked-panels', name: 'Stacked panels', description: 'Two speakers in equal 720x640 panels, top and bottom, like the stacked vertical video', speakerCount: 2,
+  { id: 'portrait-stacked-panels', speakerCount: 2,
     slots: [0, 1].map((i) => panelSlot({ x: 0, y: i * HALF_PANEL_HEIGHT, width: PORTRAIT_WIDTH, height: HALF_PANEL_HEIGHT }, 560, 0.7)), textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-wide-top', name: 'Wide on top', description: 'Wide-shot panel above a large close-up panel', speakerCount: 2,
+  { id: 'portrait-wide-top', speakerCount: 2,
     slots: [panelSlot(WIDE_PANEL, 360, 0.45), panelSlot(CLOSE_PANEL, 800, 1.0)], textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-wide-bottom', name: 'Wide on bottom', description: 'Large close-up panel above a wide-shot panel', speakerCount: 2,
+  { id: 'portrait-wide-bottom', speakerCount: 2,
     slots: [panelSlot({ ...CLOSE_PANEL, y: 0 }, 800, 1.0), panelSlot({ ...WIDE_PANEL, y: 1280 - WIDE_PANEL_HEIGHT }, 360, 0.45)], textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-three-up', name: 'Three-up panel', description: 'Three speakers in a vertical stack', speakerCount: 3,
+  { id: 'portrait-three-up', speakerCount: 3,
     slots: [280, 650, 1020].map((y) => ({ transform: { x: 360, y, scaleX: 0.58, scaleY: 0.58, rotation: 0 }, frame: { centerX: 360, centerY: y, personHeight: 390 } })), textStyleAndPosition: portraitTextStyle },
-  { id: 'portrait-four-grid', name: 'Four-corner grid', description: 'Four speakers in a compact two-by-two grid', speakerCount: 4,
+  { id: 'portrait-four-grid', speakerCount: 4,
     slots: [{ x: 205, y: 440 }, { x: 515, y: 440 }, { x: 205, y: 900 }, { x: 515, y: 900 }].map(({ x, y }) => ({ transform: { x, y, scaleX: 0.48, scaleY: 0.48, rotation: 0 }, frame: { centerX: x, centerY: y, personHeight: 340 } })), textStyleAndPosition: portraitTextStyle },
-]
+], { name: '', description: '.hint' })
 
 // Auto-frame targets before layouts existed: 27% / 73% of width, 60% down, person
 // filling 1.05x canvas height. The three original two-speaker layouts keep them.
@@ -92,19 +93,15 @@ function evenSlots(count: number, scale: number, personHeight: number): SlotLayo
  * All layouts, in menu order. The first layout for each speaker count is its default.
  * To add a layout, append an object here — nothing else needs to change.
  */
-export const LAYOUT_PRESETS: LayoutPreset[] = [
+export const LAYOUT_PRESETS: LayoutPreset[] = translated('layout', [
   {
     id: 'solo-centre',
-    name: 'Solo centre',
-    description: 'One speaker centred and large, headline across the top',
     speakerCount: 1,
     slots: [slot(640, 430, 1.05, CANVAS_HEIGHT * 1.1)],
     textStyleAndPosition: BOLD_YELLOW_TEXT,
   },
   {
     id: 'side-by-side',
-    name: 'Dual speaker debate',
-    description: 'Balanced side-by-side layout with bold centered headline',
     speakerCount: 2,
     slots: [
       withFrameX(slot(320, 440, 0.9, TWO_SPEAKER_PERSON_HEIGHT), CANVAS_WIDTH * 0.27),
@@ -114,8 +111,6 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'host-guest-spotlight',
-    name: 'Host & guest spotlight',
-    description: 'Prominent guest on right, host on left with angled headline',
     speakerCount: 2,
     slots: [
       withFrameX(slot(260, 460, 0.8, TWO_SPEAKER_PERSON_HEIGHT, -3), CANVAS_WIDTH * 0.27),
@@ -139,8 +134,6 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'dramatic-clash',
-    name: 'Dramatic clash',
-    description: 'Overlapping centered speakers with high-impact uppercase headline',
     speakerCount: 2,
     slots: [
       withFrameX(slot(440, 430, 0.95, TWO_SPEAKER_PERSON_HEIGHT, -4), CANVAS_WIDTH * 0.27),
@@ -164,21 +157,17 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   },
   {
     id: 'panel-of-three',
-    name: 'Panel of three',
-    description: 'Three speakers in equal thirds',
     speakerCount: 3,
     slots: evenSlots(3, 0.7, CANVAS_HEIGHT * 0.95),
     textStyleAndPosition: BOLD_YELLOW_TEXT,
   },
   {
     id: 'panel-of-four',
-    name: 'Panel of four',
-    description: 'Four speakers in equal quarters; neighbours overlap slightly',
     speakerCount: 4,
     slots: evenSlots(4, 0.55, CANVAS_HEIGHT * 0.85),
     textStyleAndPosition: BOLD_YELLOW_TEXT,
   },
-]
+], { name: '', description: '.hint' })
 
 export function getLayoutsForCount(count: number, portrait = false): LayoutPreset[] {
   return (portrait ? PORTRAIT_LAYOUTS : LAYOUT_PRESETS).filter((l) => l.speakerCount === count)
@@ -195,12 +184,15 @@ export function getLayout(id: string): LayoutPreset | undefined {
 }
 
 const POSITION_LABELS: Record<number, string[]> = {
-  1: ['Centre'],
-  2: ['Left', 'Right'],
-  3: ['Left', 'Centre', 'Right'],
-  4: ['Left', 'Centre-left', 'Centre-right', 'Right'],
+  1: ['common.centre'],
+  2: ['common.left', 'common.right'],
+  3: ['common.left', 'common.centre', 'common.right'],
+  4: ['common.left', 'speaker.centreLeft', 'speaker.centreRight', 'common.right'],
 }
 
 export function positionLabels(count: number): string[] {
-  return POSITION_LABELS[count] ?? Array.from({ length: count }, (_, i) => `Position ${i + 1}`)
+  return (
+    POSITION_LABELS[count]?.map((key) => t(key)) ??
+    Array.from({ length: count }, (_, i) => t('speaker.position', { n: i + 1 }))
+  )
 }

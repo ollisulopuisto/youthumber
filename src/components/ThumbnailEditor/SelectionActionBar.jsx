@@ -4,6 +4,7 @@ import { placeBar } from '../../modules/thumbnail/floatingPosition'
 import { ShortcutKeys } from './Kbd'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 /**
  * A few commands for the selected canvas object, floating just above it (below it when
@@ -51,7 +52,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
     <div
       ref={barRef}
       role="toolbar"
-      aria-label={`Actions for ${label}`}
+      aria-label={t('common.actionsFor', { name: label })}
       onKeyDown={handleKeyDown}
       data-placement={at?.placement}
       className="fixed z-40 flex items-center gap-0.5 p-1 rounded-md bg-surface-raised shadow-raised text-sm text-ink"
@@ -59,7 +60,7 @@ function SelectionActionBar({ rect, viewportRef, label, commands, isEnabled, onR
     >
       {commands.map((command) => {
         const more = command.id === 'properties'
-        const text = more ? 'More…' : command.label
+        const text = more ? t('bar.more') : command.label
         const enabled = isEnabled(command)
         return (
           <button

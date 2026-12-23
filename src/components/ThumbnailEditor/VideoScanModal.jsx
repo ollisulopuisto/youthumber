@@ -7,13 +7,14 @@ import {
 } from '../../services/videoScan'
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 const MAX_PEOPLE = 6
 
 const SORT_MODES = [
-  { id: 'quality', label: 'Best quality', hint: 'sharp, well lit, eyes open' },
-  { id: 'expression', label: 'Most expressive', hint: 'smiling, talking, eyebrows up' },
-  { id: 'gesture', label: 'Gesturing', hint: 'hands up, pointing' },
+  { id: 'quality', labelKey: 'scan.quality' },
+  { id: 'expression', labelKey: 'scan.expression' },
+  { id: 'gesture', labelKey: 'scan.gesture' },
 ]
 
 function formatTimestamp(seconds) {
@@ -66,7 +67,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
       const result = await scanVideoForSpeakers(path, { numPeople, onProgress: setProgress })
       if (!result.length) {
         setError(
-          'No clear, well-framed faces were found. The video may be too dark, too zoomed out, or people are rarely on camera.'
+          t('scan.noFaces')
         )
         setPhase('error')
         return
@@ -184,7 +185,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
           onClick={() => setShowAllPositions(true)}
           className="text-sm px-2 py-1 text-ink-secondary hover:text-ink underline"
         >
-          {buttonText('Other positions…')}
+          {buttonText(t('scan.otherPositions'))}
         </button>
       )}
     </div>
@@ -196,14 +197,14 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Pick speaker frames from a video"
+      aria-label={t('speaker.pickFrames')}
     >
       <div
         className="bg-surface-raised rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto p-5 shadow-dialog flex flex-col gap-4 text-ink"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-md font-semibold text-ink">Pick speaker frames from a video</h2>
+          <h2 className="text-md font-semibold text-ink">{t('speaker.pickFrames')}</h2>
           <div className="flex items-center gap-3">
             {phase === 'results' && (
               <button
@@ -213,16 +214,16 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                 }}
                 className="text-sm text-ink-secondary hover:text-ink underline"
               >
-                {buttonText('Scan another video')}
+                {buttonText(t('scan.another'))}
               </button>
             )}
             <button
               ref={closeRef}
               onClick={onClose}
               className="text-ink-secondary hover:text-ink text-sm font-medium rounded-sm px-1.5 py-0.5"
-              aria-label="Close"
+              aria-label={t('common.close')}
             >
-              {buttonText('Close')}
+              {buttonText(t('common.close'))}
             </button>
           </div>
         </div>
@@ -230,7 +231,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
         {phase === 'setup' && (
           <div className="flex flex-col items-center gap-4 py-10">
             <label className="flex items-center gap-2 text-sm text-ink-secondary">
-              People in the video
+              {t('scan.people')}
               <input
                 type="number"
                 min={1}
@@ -243,7 +244,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               />
             </label>
             <p className="text-sm text-ink-tertiary max-w-sm text-center">
-              Count everyone who is on camera, even people you will leave off the thumbnail.
+              {t('scan.peopleHelp')}
             </p>
             {selectedPath && (
               <p className="text-sm text-ink-secondary max-w-sm text-center break-all">
@@ -254,7 +255,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               onClick={startScan}
               className="px-4 py-2 rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent text-md font-semibold"
             >
-              {buttonText(selectedPath ? 'Scan video' : 'Choose video…')}
+              {buttonText(selectedPath ? t('scan.start') : t('scan.choose'))}
             </button>
           </div>
         )}
@@ -265,7 +266,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             <div
               className="w-64 h-1.5 bg-surface-active rounded-pill overflow-hidden"
               role="progressbar"
-              aria-label="Scan progress"
+              aria-label={t('scan.progress')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress * 100)}
@@ -277,8 +278,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             )}
             <p className="text-sm text-ink-secondary tabular-nums">{Math.round(progress * 100)}%</p>
             <p className="text-sm text-ink-secondary text-center max-w-md">
-              Looking at a frame every 5 seconds for faces, expressions and hands — roughly 5
-              minutes per hour of video…
+              {t('scan.running')}
             </p>
           </div>
         )}
@@ -291,7 +291,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               onClick={() => setPhase('setup')}
               className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             >
-              {buttonText('Try again')}
+              {buttonText(t('common.tryAgain'))}
             </button>
           </div>
         )}
@@ -300,27 +300,26 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-2 -mt-1">
               <p className="text-sm text-ink-tertiary">
-                {fileName(scan.path)} · {people.length} {people.length === 1 ? 'person' : 'people'},
-                most-seen first. Click a frame to see it large.
+                {t('scan.found', { file: fileName(scan.path), count: people.length })}
               </p>
               <div
                 className="flex rounded-sm border border-line overflow-hidden text-sm"
                 role="group"
-                aria-label="Sort frames by"
+                aria-label={t('scan.sort')}
               >
                 {SORT_MODES.map((mode) => (
                   <button
                     key={mode.id}
                     onClick={() => setSortMode(mode.id)}
                     aria-pressed={sortMode === mode.id}
-                    title={mode.hint}
+                    title={t(`scan.${mode.id}Hint`)}
                     className={`px-2.5 py-1 transition-colors ${
                       sortMode === mode.id
                         ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink'
                         : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
                     }`}
                   >
-                    {buttonText(mode.label)}
+                    {buttonText(t(mode.labelKey))}
                   </button>
                 ))}
               </div>
@@ -329,14 +328,13 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
             {people.map((person, personIndex) => (
               <section key={personIndex} className="flex flex-col gap-2">
                 <h3 className="text-sm font-semibold text-ink-secondary">
-                  Person {personIndex + 1}{' '}
-                  <span className="font-normal text-ink-tertiary">· seen in {person.frameCount} frames</span>
+                  {t('scan.person', { n: personIndex + 1 })}{' '}
+                  <span className="font-normal text-ink-tertiary">{t('scan.seenIn', { count: person.frameCount })}</span>
                   {sortMode !== 'quality' &&
                     !person.frames.some((f) => (f.scores?.[sortMode] ?? 0) > 0) && (
                       <span className="font-normal text-ink-secondary">
                         {' '}
-                        · no {sortMode === 'gesture' ? 'gestures' : 'expressions'} found — showing
-                        frames unranked
+                        {sortMode === 'gesture' ? t('scan.noGestures') : t('scan.noExpressions')}
                       </span>
                     )}
                 </h3>
@@ -352,12 +350,12 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                         className={`group relative rounded-md overflow-hidden border bg-surface-sunken text-left ${
                           assignedTo.length ? 'border-accent' : 'border-line-subtle hover:border-accent'
                         }`}
-                        title="Click to view large"
+                        title={t('scan.enlarge')}
                       >
                         <div className="aspect-[4/5] overflow-hidden bg-surface-sunken">
                           <img
                             src={frame.image}
-                            alt={`Person ${personIndex + 1} at ${formatTimestamp(frame.timestampSeconds)}`}
+                            alt={t('scan.personAt', { n: personIndex + 1, time: formatTimestamp(frame.timestampSeconds) })}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                         </div>
@@ -389,13 +387,13 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                 }))
               }
               className="text-xl text-ink-secondary hover:text-ink px-2"
-              aria-label="Previous frame"
+              aria-label={t('scan.previous')}
             >
               ‹
             </button>
             <img
               src={viewedFrame.image}
-              alt={`Person ${viewing.personIndex + 1} at ${formatTimestamp(viewedFrame.timestampSeconds)}`}
+              alt={t('scan.personAt', { n: viewing.personIndex + 1, time: formatTimestamp(viewedFrame.timestampSeconds) })}
               className="max-h-[70vh] max-w-[75vw] rounded-lg shadow-dialog object-contain"
             />
             <button
@@ -403,15 +401,15 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                 setViewing((v) => ({ ...v, frameIndex: (v.frameIndex + 1) % viewedFrames.length }))
               }
               className="text-xl text-ink-secondary hover:text-ink px-2"
-              aria-label="Next frame"
+              aria-label={t('scan.next')}
             >
               ›
             </button>
           </div>
           <div className="flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
             <p className="text-sm text-ink-secondary tabular-nums">
-              Person {viewing.personIndex + 1} · {formatTimestamp(viewedFrame.timestampSeconds)} ·{' '}
-              {viewing.frameIndex + 1}/{viewedFrames.length} · ← → to browse, Esc to close
+              {t('scan.person', { n: viewing.personIndex + 1 })} · {formatTimestamp(viewedFrame.timestampSeconds)} ·{' '}
+              {viewing.frameIndex + 1}/{viewedFrames.length} · {t('scan.browse')}
             </p>
             {assignButtons(viewedFrame, 'lg')}
           </div>

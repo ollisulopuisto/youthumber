@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
 import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 /** Changelog bullets lead with `**Lead.**` markdown bold; render it as bold. */
 function ItemText({ text }) {
@@ -51,13 +52,13 @@ function WhatsNewModal({ version, entries, onClose }) {
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-line-subtle">
           <h2 id="whatsnew-title" className="text-lg font-semibold text-ink">
-            What&apos;s new in YouThumber {version}
+            {t('whatsNew.title')} {version}
           </h2>
           <button
             ref={closeRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <Icon name="close" />
           </button>
@@ -84,7 +85,7 @@ function WhatsNewModal({ version, entries, onClose }) {
             onClick={onClose}
             className="px-3 py-1.5 text-md font-medium rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent transition-colors"
           >
-            {buttonText('Close')}
+            {buttonText(t('common.close'))}
           </button>
         </div>
       </div>

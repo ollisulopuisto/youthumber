@@ -5,6 +5,7 @@ import { placeMenu } from '../../modules/thumbnail/floatingPosition'
 import { ShortcutKeys } from './Kbd'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 /**
  * The right-click menu for a canvas object: the commands its selection bar and the palette
@@ -80,7 +81,7 @@ function ContextMenu({ menu, label, project, isEnabled, onRun, onClose }) {
     <div
       ref={menuRef}
       role="menu"
-      aria-label={`Actions for ${label}`}
+      aria-label={t('common.actionsFor', { name: label })}
       onKeyDown={handleKeyDown}
       onContextMenu={(e) => e.preventDefault()}
       className="fixed z-50 min-w-[180px] p-1 rounded-md bg-surface-raised shadow-raised text-sm text-ink"

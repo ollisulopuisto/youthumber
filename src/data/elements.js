@@ -19,13 +19,14 @@
  *
  * To add an element: append it here. The picker, canvas and properties need no changes.
  */
+import { translated } from '../i18n/i18n'
 
-export const ELEMENT_CATEGORIES = [
-  { id: 'headline', name: 'With the headline' },
-  { id: 'reaction', name: 'Reactions' },
-  { id: 'versus', name: 'Debate' },
-  { id: 'podcast', name: 'Podcast' },
-]
+export const ELEMENT_CATEGORIES = translated('elementGroup', [
+  { id: 'headline' },
+  { id: 'reaction' },
+  { id: 'versus' },
+  { id: 'podcast' },
+], { name: '' })
 
 const BOLD_FONT = 'Anton, Impact, "Arial Black", sans-serif'
 
@@ -91,11 +92,10 @@ function burstPath(cx, cy, outer, inner, spikes, stretchX = 1) {
  */
 
 /** @type {ElementSpec[]} */
-export const ELEMENTS = [
+export const ELEMENTS = translated('element', [
   // ── With the headline ──────────────────────────────────────────────────────
   {
     id: 'brush-banner',
-    name: 'Brush stroke',
     category: 'headline',
     fit: { mode: 'behind', pad: [0.35, 0.2] },
     viewBox: [200, 70],
@@ -110,7 +110,6 @@ export const ELEMENTS = [
   },
   {
     id: 'torn-paper',
-    name: 'Torn paper',
     category: 'headline',
     fit: { mode: 'behind', pad: [0.3, 0.3] },
     viewBox: [200, 66],
@@ -125,7 +124,6 @@ export const ELEMENTS = [
   },
   {
     id: 'pill',
-    name: 'Pill',
     category: 'headline',
     fit: { mode: 'behind', pad: [0.45, 0.15] },
     viewBox: [200, 60],
@@ -134,7 +132,6 @@ export const ELEMENTS = [
   },
   {
     id: 'slant-box',
-    name: 'Slanted box',
     category: 'headline',
     fit: { mode: 'behind', pad: [0.35, 0.12] },
     viewBox: [200, 60],
@@ -146,7 +143,6 @@ export const ELEMENTS = [
   },
   {
     id: 'burst-back',
-    name: 'Burst',
     category: 'headline',
     fit: { mode: 'behind', pad: [0.55, 0.9] },
     viewBox: [200, 120],
@@ -157,7 +153,6 @@ export const ELEMENTS = [
   },
   {
     id: 'hand-box',
-    name: 'Hand-drawn box',
     category: 'headline',
     fit: { mode: 'around', pad: [0.25, 0.3] },
     viewBox: [200, 60],
@@ -172,7 +167,6 @@ export const ELEMENTS = [
   },
   {
     id: 'brackets',
-    name: 'Corner brackets',
     category: 'headline',
     fit: { mode: 'around', pad: [0.2, 0.2] },
     viewBox: [200, 60],
@@ -181,7 +175,6 @@ export const ELEMENTS = [
   },
   {
     id: 'zigzag-underline',
-    name: 'Zigzag underline',
     category: 'headline',
     fit: { mode: 'under' },
     viewBox: [200, 30],
@@ -190,7 +183,6 @@ export const ELEMENTS = [
   },
   {
     id: 'tape',
-    name: 'Tape',
     category: 'headline',
     fit: { mode: 'corner', rotate: 35 },
     viewBox: [80, 28],
@@ -202,7 +194,6 @@ export const ELEMENTS = [
   // ── Reactions ──────────────────────────────────────────────────────────────
   {
     id: 'scribble-circle',
-    name: 'Scribble circle',
     category: 'headline',
     fit: { mode: 'around', pad: [0.75, 1] },
     viewBox: [100, 100],
@@ -217,7 +208,6 @@ export const ELEMENTS = [
   },
   {
     id: 'underline',
-    name: 'Underline swoosh',
     category: 'headline',
     fit: { mode: 'under' },
     viewBox: [200, 60],
@@ -229,7 +219,6 @@ export const ELEMENTS = [
   },
   {
     id: 'highlighter',
-    name: 'Highlighter',
     category: 'headline',
     fit: { mode: 'behind', pad: [0.2, 0.05] },
     viewBox: [200, 60],
@@ -239,7 +228,6 @@ export const ELEMENTS = [
   },
   {
     id: 'exclamation',
-    name: 'Exclamation',
     category: 'reaction',
     fit: { mode: 'side' },
     viewBox: [60, 100],
@@ -251,7 +239,6 @@ export const ELEMENTS = [
   },
   {
     id: 'question',
-    name: 'Question mark',
     category: 'reaction',
     viewBox: [80, 100],
     colors: { primary: '#FFE600', accent: '#FFFFFF' },
@@ -264,7 +251,6 @@ export const ELEMENTS = [
   },
   {
     id: 'interrobang',
-    name: '?!',
     category: 'reaction',
     viewBox: [120, 100],
     colors: { primary: '#FFE600', accent: '#FF1F1F' },
@@ -279,7 +265,6 @@ export const ELEMENTS = [
   },
   {
     id: 'shock-lines',
-    name: 'Shock lines',
     category: 'reaction',
     viewBox: [120, 80],
     colors: { primary: '#FFFFFF', accent: '#FFE600' },
@@ -290,7 +275,6 @@ export const ELEMENTS = [
   },
   {
     id: 'sweat-drop',
-    name: 'Sweat drop',
     category: 'reaction',
     viewBox: [60, 90],
     colors: { primary: '#4FC3F7', accent: '#FFFFFF' },
@@ -301,7 +285,6 @@ export const ELEMENTS = [
   },
   {
     id: 'anger',
-    name: 'Anger mark',
     category: 'reaction',
     viewBox: [100, 100],
     colors: { primary: '#FF1F1F', accent: '#FFFFFF' },
@@ -315,7 +298,6 @@ export const ELEMENTS = [
   },
   {
     id: 'pointer-arrow',
-    name: 'Pointing arrow',
     category: 'reaction',
     fit: { mode: 'sideLeft' },
     viewBox: [100, 100],
@@ -327,7 +309,6 @@ export const ELEMENTS = [
   },
   {
     id: 'loop-arrow',
-    name: 'Loop arrow',
     category: 'reaction',
     viewBox: [140, 80],
     colors: { primary: '#FFFFFF', accent: '#FFE600' },
@@ -338,7 +319,6 @@ export const ELEMENTS = [
   },
   {
     id: 'sparkle',
-    name: 'Sparkle',
     category: 'reaction',
     fit: { mode: 'corner' },
     viewBox: [100, 100],
@@ -350,7 +330,6 @@ export const ELEMENTS = [
   },
   {
     id: 'heart',
-    name: 'Heart',
     category: 'reaction',
     viewBox: [100, 90],
     colors: { primary: '#FF1F6B', accent: '#FFFFFF' },
@@ -363,7 +342,6 @@ export const ELEMENTS = [
   // ── Debate ─────────────────────────────────────────────────────────────────
   {
     id: 'vs-badge',
-    name: 'VS badge',
     category: 'versus',
     viewBox: [120, 120],
     colors: { primary: '#FF1F1F', accent: '#FFE600' },
@@ -375,7 +353,6 @@ export const ELEMENTS = [
   },
   {
     id: 'lightning',
-    name: 'Lightning divider',
     category: 'versus',
     viewBox: [60, 200],
     colors: { primary: '#FFE600', accent: '#FFFFFF' },
@@ -383,7 +360,6 @@ export const ELEMENTS = [
   },
   {
     id: 'speech',
-    name: 'Speech bubble',
     category: 'versus',
     // Behind the headline the bubble holds it; its own text starts empty then.
     fit: { mode: 'behind', pad: [0.35, 0.45], clearsText: true },
@@ -402,7 +378,6 @@ export const ELEMENTS = [
   },
   {
     id: 'thought',
-    name: 'Thought bubble',
     category: 'versus',
     fit: { mode: 'behind', pad: [0.45, 0.75], clearsText: true },
     viewBox: [120, 100],
@@ -420,7 +395,6 @@ export const ELEMENTS = [
   },
   {
     id: 'quote',
-    name: 'Quote marks',
     category: 'versus',
     viewBox: [100, 80],
     colors: { primary: '#FFE600', accent: '#FFFFFF' },
@@ -431,7 +405,6 @@ export const ELEMENTS = [
   },
   {
     id: 'check',
-    name: 'Check',
     category: 'versus',
     viewBox: [100, 100],
     colors: { primary: '#22C55E', accent: '#FFFFFF' },
@@ -442,7 +415,6 @@ export const ELEMENTS = [
   },
   {
     id: 'cross',
-    name: 'Cross',
     category: 'versus',
     viewBox: [100, 100],
     colors: { primary: '#EF4444', accent: '#FFFFFF' },
@@ -453,7 +425,6 @@ export const ELEMENTS = [
   },
   {
     id: 'scale',
-    name: 'Scales',
     category: 'versus',
     viewBox: [120, 100],
     colors: { primary: '#FFFFFF', accent: '#FFE600' },
@@ -468,7 +439,6 @@ export const ELEMENTS = [
   // ── Podcast ────────────────────────────────────────────────────────────────
   {
     id: 'microphone',
-    name: 'Microphone',
     category: 'podcast',
     viewBox: [100, 100],
     colors: { primary: '#FFFFFF', accent: '#FF1F6B' },
@@ -480,7 +450,6 @@ export const ELEMENTS = [
   },
   {
     id: 'headphones',
-    name: 'Headphones',
     category: 'podcast',
     viewBox: [100, 100],
     colors: { primary: '#FFFFFF', accent: '#00E5FF' },
@@ -492,7 +461,6 @@ export const ELEMENTS = [
   },
   {
     id: 'waveform',
-    name: 'Waveform',
     category: 'podcast',
     viewBox: [210, 80],
     colors: { primary: '#00E5FF', accent: '#FFFFFF' },
@@ -500,7 +468,6 @@ export const ELEMENTS = [
   },
   {
     id: 'equaliser',
-    name: 'Equaliser',
     category: 'podcast',
     viewBox: [104, 100],
     colors: { primary: '#76FF03', accent: '#FF3D00' },
@@ -508,7 +475,6 @@ export const ELEMENTS = [
   },
   {
     id: 'on-air',
-    name: 'On air',
     category: 'podcast',
     viewBox: [160, 60],
     colors: { primary: '#FF1F1F', accent: '#FFFFFF' },
@@ -521,7 +487,6 @@ export const ELEMENTS = [
   },
   {
     id: 'live',
-    name: 'Live',
     category: 'podcast',
     viewBox: [120, 56],
     colors: { primary: '#FF1F1F', accent: '#FFFFFF' },
@@ -534,7 +499,6 @@ export const ELEMENTS = [
   },
   {
     id: 'new-burst',
-    name: 'NEW sticker',
     category: 'podcast',
     viewBox: [120, 120],
     colors: { primary: '#FFE600', accent: '#111111' },
@@ -546,7 +510,6 @@ export const ELEMENTS = [
   },
   {
     id: 'episode',
-    name: 'Episode badge',
     category: 'podcast',
     viewBox: [110, 110],
     colors: { primary: '#111111', accent: '#FFE600' },
@@ -557,7 +520,7 @@ export const ELEMENTS = [
       { text: 'EP 42', label: true, x: 55, y: 68, size: 34, fill: 'accent', font: BOLD_FONT, maxWidth: 74 },
     ],
   },
-]
+], { name: '' })
 
 export function findElement(id) {
   return ELEMENTS.find((e) => e.id === id)

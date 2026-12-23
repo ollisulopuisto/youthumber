@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchMattingModel, startMattingDownload } from '../../services/mattingModel'
 import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 /**
  * Offers the engine's sharper-edges model (BiRefNet) and shows its download progress.
@@ -40,18 +41,18 @@ function MattingModelBanner() {
   }
 
   if (model.status === 'ready') {
-    return <span className="text-sm text-ok-text">✓ Sharp edges on</span>
+    return <span className="text-sm text-ok-text">{t('matting.ready')}</span>
   }
 
   if (downloading) {
     const percent = Math.round((model.progress ?? 0) * 100)
     return (
       <div className="flex items-center gap-2 text-sm text-ink-secondary">
-        <span>Downloading sharp-edges model…</span>
+        <span>{t('matting.downloading')}</span>
         <div
           className="w-32 h-1.5 bg-surface-active rounded-pill overflow-hidden"
           role="progressbar"
-          aria-label="Model download progress"
+          aria-label={t('matting.progress')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
@@ -68,9 +69,9 @@ function MattingModelBanner() {
       <button
         onClick={download}
         className="px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-accent-text border border-line-strong transition-colors"
-        title="Cleaner edges on hands and hair. One-time download."
+        title={t('matting.hint')}
       >
-        {buttonText(`Get sharper cutout edges (${model.sizeMb} MB download)`)}
+        {buttonText(t('matting.get', { size: model.sizeMb }))}
       </button>
       {(model.status === 'error' || error) && (
         <span className="text-danger-text">{error || model.error}</span>

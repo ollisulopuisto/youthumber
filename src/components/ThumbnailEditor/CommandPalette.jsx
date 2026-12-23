@@ -4,6 +4,7 @@ import { ariaKeyShortcuts, formatBinding, getShortcut, matchPaletteRow, matchSho
 import { nextEnabledIndex, paletteCommands, searchCommands } from '../../modules/commands/commands'
 import Icon from '../Icon'
 import { ShortcutKeys } from './Kbd'
+import { t } from '../../i18n/i18n'
 
 /**
  * Every command the editor has, found by typing part of its name. Opens with ⌘K or the
@@ -72,7 +73,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Find a command"
+        aria-label={t('cmd.palette')}
         className="w-full max-w-md bg-surface-raised rounded-lg shadow-dialog flex flex-col max-h-[70vh]"
         onClick={(e) => e.stopPropagation()}
         onKeyDownCapture={handleKeyDown}
@@ -91,10 +92,10 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
             setQuery(e.target.value)
             setActive(0)
           }}
-          placeholder="Type a command…"
+          placeholder={t('palette.placeholder')}
           className="w-full px-4 py-3 bg-transparent border-b border-line-subtle text-md text-ink placeholder:text-ink-tertiary outline-none"
         />
-        <ul id="palette-list" role="listbox" aria-label="Commands" className="overflow-y-auto p-1.5">
+        <ul id="palette-list" role="listbox" aria-label={t('palette.list')} className="overflow-y-auto p-1.5">
           {results.map((command, index) => {
             const enabled = isEnabled(command)
             const isActive = index === highlighted
@@ -127,7 +128,7 @@ function CommandPalette({ layerId, project, isEnabled, onRun, onClose }) {
               </li>
             )
           })}
-          {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-tertiary">No command matches “{query}”.</li>}
+          {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-tertiary">{t('palette.empty', { query })}</li>}
         </ul>
         {/* What the highlighted command does; always there, so the list does not jump. */}
         <p id="palette-hint" className="min-h-9 px-4 py-2 border-t border-line-subtle text-sm text-ink-secondary">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { listTextures, renderTexture } from '../../services/textures'
 import { PROCGEN_STYLES, renderProcgen } from '../../modules/thumbnail/procgen'
 import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 const PREVIEW = { width: 320, height: 180 }
 const FULL = { width: 1920, height: 1080 }
@@ -121,18 +122,18 @@ function TexturePicker({ initialColors, onPick }) {
           <input
             key={i}
             type="color"
-            aria-label={`Texture colour ${i + 1}`}
+            aria-label={t('texture.colour', { n: i + 1 })}
             value={colors[i]}
             onChange={(e) => setColors((prev) => prev.map((c, j) => (j === i ? e.target.value : c)))}
-            className="w-8 h-8 rounded-sm border border-line cursor-pointer bg-transparent"
+            className="color-well rounded-sm border border-line cursor-pointer bg-transparent"
           />
         ))}
         <button
           onClick={() => setSeed(randomSeed())}
           className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-          title="New random variation of every texture"
+          title={t('texture.shuffleHint')}
         >
-          {buttonText('Shuffle')}
+          {buttonText(t('common.shuffle'))}
         </button>
       </div>
       <div className="grid grid-cols-4 gap-1.5">
@@ -143,22 +144,22 @@ function TexturePicker({ initialColors, onPick }) {
             disabled={picking !== null}
             className="relative aspect-video rounded-sm overflow-hidden border border-line hover:border-accent bg-surface-sunken disabled:opacity-60"
             title={preset.name}
-            aria-label={`${preset.name} texture`}
+            aria-label={t('common.textureOf', { name: preset.name })}
           >
             {previews[preset.id] && (
               <img src={previews[preset.id]} alt="" className="w-full h-full object-cover" />
             )}
             <span className="absolute bottom-0 inset-x-0 bg-surface-raised text-xs text-ink px-1 truncate">
-              {picking === preset.id ? 'Rendering…' : preset.name}
+              {picking === preset.id ? t('texture.rendering') : preset.name}
             </span>
           </button>
         ))}
       </div>
       {available === false && (
         <p className="text-xs text-ink-tertiary">
-          More textures come from the YouThumber app&apos;s local engine, which isn&apos;t reachable here.{' '}
+          {t('texture.offline')}{' '}
           <button onClick={() => checkEngine()} className="underline text-ink-secondary hover:text-ink">
-            {buttonText('Try again')}
+            {buttonText(t('common.tryAgain'))}
           </button>
         </p>
       )}

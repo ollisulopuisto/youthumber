@@ -2,6 +2,7 @@
  * One-click headline looks. Each sets the effects (and font) but leaves the text, size
  * and position alone. `splashSeed` is filled in when applied so each click gets a new splat.
  */
+import { translated } from '../i18n/i18n'
 
 const PLAIN = {
   slant: 0,
@@ -12,10 +13,9 @@ const PLAIN = {
   splashStyle: 'none',
 }
 
-export const TEXT_LOOKS = [
+export const TEXT_LOOKS = translated('look', [
   {
     id: 'plain',
-    name: 'Plain',
     style: {
       ...PLAIN,
       fillColor: '#FFFFFF',
@@ -26,7 +26,6 @@ export const TEXT_LOOKS = [
   },
   {
     id: 'hype',
-    name: 'Hype',
     style: {
       ...PLAIN,
       fontFamily: 'Anton',
@@ -45,7 +44,6 @@ export const TEXT_LOOKS = [
   },
   {
     id: 'comic',
-    name: 'Comic',
     style: {
       ...PLAIN,
       fontFamily: 'Bangers',
@@ -67,7 +65,6 @@ export const TEXT_LOOKS = [
   },
   {
     id: 'neon-pop',
-    name: 'Neon Pop',
     style: {
       ...PLAIN,
       fontFamily: 'Luckiest Guy',
@@ -88,7 +85,6 @@ export const TEXT_LOOKS = [
   },
   {
     id: 'banner',
-    name: 'Banner',
     style: {
       ...PLAIN,
       fontFamily: 'Anton',
@@ -109,7 +105,6 @@ export const TEXT_LOOKS = [
   },
   {
     id: 'sunburst',
-    name: 'Sunburst',
     style: {
       ...PLAIN,
       fontFamily: 'Luckiest Guy',
@@ -130,7 +125,6 @@ export const TEXT_LOOKS = [
   },
   {
     id: 'brush',
-    name: 'Brush',
     style: {
       ...PLAIN,
       fontFamily: 'Anton',
@@ -148,4 +142,4 @@ export const TEXT_LOOKS = [
       transform: { rotation: -2 },
     },
   },
-]
+], { name: '' })

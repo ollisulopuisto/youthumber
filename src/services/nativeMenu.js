@@ -8,7 +8,11 @@
  */
 import { formatBinding, getShortcut } from '../modules/shortcuts/shortcuts'
 import { commandForId } from '../modules/commands/commands'
-import { titleCase } from '../modules/commands/titleCase'
+import { buttonText } from '../modules/commands/buttonText'
+import { onLanguageChange, t } from '../i18n/i18n'
+
+/** The bar exists only on a Mac. */
+const menuText = (text) => buttonText(text, true)
 
 /** A binding as it appears in a menu: the same text the tooltips show on a Mac (⌘S, ⇧⌘Z). Display only. */
 function keyHint(binding) {
@@ -20,7 +24,7 @@ function commandItem(shortcutId, label) {
   return {
     kind: 'item',
     id: shortcutId,
-    label: titleCase(label || shortcut.label),
+    label: menuText(label || shortcut.label),
     keys: keyHint(shortcut.bindings[0]),
     enabled: true,
   }
@@ -32,7 +36,7 @@ function clipboardItem(id, label, keys) {
 
 /** A command with no keyboard shortcut: the menu is where it can be found. */
 function commandOnlyItem(id) {
-  return { kind: 'item', id, label: titleCase(commandForId(id)?.label ?? id), keys: '', enabled: true }
+  return { kind: 'item', id, label: menuText(commandForId(id)?.label ?? id), keys: '', enabled: true }
 }
 
 /**
@@ -45,9 +49,11 @@ function commandOnlyItem(id) {
  */
 export function buildNativeMenuSpec() {
   return [
+    // The Mac's own place for settings: the native side puts these in the application menu.
+    { id: 'app', label: t('menu.app'), items: [commandItem('settings')] },
     {
       id: 'file',
-      label: 'File',
+      label: t('menu.file'),
       items: [
         commandItem('newProject'),
         commandItem('projects'),
@@ -56,20 +62,20 @@ export function buildNativeMenuSpec() {
         commandItem('export'),
         { kind: 'separator' },
         // AppKit runs window.* items itself and shows the real key (⌘W here).
-        { kind: 'item', id: 'window.close', label: 'Close Window', keys: '', enabled: true },
+        { kind: 'item', id: 'window.close', label: menuText(t('menu.window.close')), keys: '', enabled: true },
       ],
     },
     {
       id: 'edit',
-      label: 'Edit',
+      label: t('menu.edit'),
       items: [
         commandItem('undo'),
         commandItem('redo'),
         { kind: 'separator' },
-        clipboardItem('edit.cut', 'Cut', '⌘X'),
-        clipboardItem('edit.copy', 'Copy', '⌘C'),
-        clipboardItem('edit.paste', 'Paste', '⌘V'),
-        clipboardItem('edit.select_all', 'Select All', '⌘A'),
+        clipboardItem('edit.cut', t('menu.cut'), '⌘X'),
+        clipboardItem('edit.copy', t('menu.copy'), '⌘C'),
+        clipboardItem('edit.paste', t('menu.paste'), '⌘V'),
+        clipboardItem('edit.select_all', menuText(t('menu.selectAll')), '⌘A'),
         { kind: 'separator' },
         commandItem('duplicate'),
         commandItem('delete'),
@@ -78,7 +84,7 @@ export function buildNativeMenuSpec() {
     },
     {
       id: 'object',
-      label: 'Object',
+      label: t('menu.object'),
       items: [
         commandOnlyItem('addText'),
         commandOnlyItem('addElement'),
@@ -97,7 +103,7 @@ export function buildNativeMenuSpec() {
     },
     {
       id: 'arrange',
-      label: 'Arrange',
+      label: t('menu.arrange'),
       items: [
         commandItem('bringForward'),
         commandItem('sendBackward'),
@@ -108,20 +114,20 @@ export function buildNativeMenuSpec() {
     },
     {
       id: 'view',
-      label: 'View',
+      label: t('menu.view'),
       items: [commandOnlyItem('toggleOrientation'), commandOnlyItem('matchHeadSizes'), commandItem('palette')],
     },
     {
       id: 'window',
-      label: 'Window',
+      label: t('menu.window'),
       items: [
         // AppKit runs these through the responder chain and shows its own keys.
-        { kind: 'item', id: 'window.minimize', label: 'Minimize', keys: '', enabled: true },
+        { kind: 'item', id: 'window.minimize', label: menuText(t('menu.window.minimize')), keys: '', enabled: true },
       ],
     },
     {
       id: 'help',
-      label: 'Help',
+      label: t('menu.help'),
       items: [commandItem('help')],
     },
   ]
@@ -147,6 +153,8 @@ export async function installNativeMenus() {
 export function installNativeMenusWhenReady() {
   if (typeof window === 'undefined') return () => {}
   let started = false
+  // A new language redraws the bar, once there is one.
+  const stopFollowing = onLanguageChange(() => started && void installNativeMenus())
   const install = () => {
     if (started) return
     started = true
@@ -154,8 +162,11 @@ export function installNativeMenusWhenReady() {
   }
   if (window.pywebview?.api?.set_native_menu) {
     install()
-    return () => {}
+    return stopFollowing
   }
   window.addEventListener('pywebviewready', install)
-  return () => window.removeEventListener('pywebviewready', install)
+  return () => {
+    stopFollowing()
+    window.removeEventListener('pywebviewready', install)
+  }
 }

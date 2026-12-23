@@ -122,11 +122,14 @@ def bundle_sparkle(
 
 
 def stamp_version(app: Path) -> None:
-    """Puts the CalVer version in Info.plist and restores the app signature."""
+    """Puts the CalVer version and the languages in Info.plist, and restores the signature."""
     plist_path = app / "Contents" / "Info.plist"
     info = plistlib.loads(plist_path.read_bytes())
     info["CFBundleShortVersionString"] = project_version()
     info["CFBundleVersion"] = project_version()
+    # macOS runs the app, and tells the page its language, in one of these.
+    info["CFBundleDevelopmentRegion"] = "en"
+    info["CFBundleLocalizations"] = ["en", "fi"]
     plist_path.write_bytes(plistlib.dumps(info))
     identity = os.environ.get("APPLE_SIGNING_IDENTITY")
     if identity:

@@ -5,12 +5,13 @@ import { loadShowPresetsPersistent } from '../../modules/shows/showPreferences'
 import Icon from '../Icon'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
+import { t } from '../../i18n/i18n'
 
 const TABS = [
-  { id: 'setup', label: 'Setup' },
-  { id: 'faces', label: 'Faces' },
-  { id: 'edit', label: 'Edit' },
-  { id: 'export', label: 'Export' },
+  { id: 'setup', labelKey: 'toolbar.setup' },
+  { id: 'faces', labelKey: 'toolbar.faces' },
+  { id: 'edit', labelKey: 'toolbar.edit' },
+  { id: 'export', labelKey: 'common.export' },
 ]
 
 const SPEAKER_COUNTS = Array.from({ length: MAX_SPEAKERS }, (_, i) => i + 1)
@@ -38,6 +39,7 @@ function Toolbar({
   onOpenShortcuts,
   onOpenWhatsNew,
   onOpenPalette,
+  onOpenSettings,
   onSetSpeakerCount,
   saveStatus = 'idle',
 }) {
@@ -111,7 +113,7 @@ function Toolbar({
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
     event.preventDefault()
-    const index = TABS.findIndex((t) => t.id === tab)
+    const index = TABS.findIndex((item) => item.id === tab)
     const next = TABS[(index + step + TABS.length) % TABS.length]
     setTab(next.id)
     document.getElementById(`toolbar-tab-${next.id}`)?.focus()
@@ -123,38 +125,38 @@ function Toolbar({
   return (
     <header className="w-full bg-surface-panel border-b border-line-subtle px-4 py-2 flex flex-col gap-2 text-ink">
       {/* Row 1: always there. Name, the four steps, undo/redo/save and Export. */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="controls-lg flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="w-9 h-9 -m-0.5" />
-          <span className="font-semibold text-md hidden sm:inline text-ink">YouThumber</span>
+          <span className="font-semibold text-md hidden sm:inline text-ink">{t('menu.app')}</span>
         </div>
 
         <input
           type="text"
           value={project.name}
           onChange={(e) => onUpdateProjectName(e.target.value)}
-          placeholder="Untitled project"
-          aria-label="Project name"
+          placeholder={t('toolbar.untitled')}
+          aria-label={t('toolbar.projectName')}
           className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 py-1 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-36 sm:w-52"
         />
 
-        <div role="tablist" aria-label="Steps" className="flex rounded-sm border border-line overflow-hidden text-sm">
-          {TABS.map((t) => (
+        <div role="tablist" aria-label={t('toolbar.steps')} className="flex rounded-sm border border-line overflow-hidden text-sm">
+          {TABS.map((item) => (
             <button
-              key={t.id}
-              id={`toolbar-tab-${t.id}`}
+              key={item.id}
+              id={`toolbar-tab-${item.id}`}
               role="tab"
               type="button"
-              aria-selected={tab === t.id}
+              aria-selected={tab === item.id}
               aria-controls="toolbar-step-panel"
-              tabIndex={tab === t.id ? 0 : -1}
-              onClick={() => setTab(t.id)}
+              tabIndex={tab === item.id ? 0 : -1}
+              onClick={() => setTab(item.id)}
               onKeyDown={tabKeyDown}
               className={`px-3 py-1 font-semibold transition-colors focus-visible:-outline-offset-2 ${
-                tab === t.id ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
+                tab === item.id ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
               }`}
             >
-              {buttonText(t.label)}
+              {buttonText(t(item.labelKey))}
             </button>
           ))}
         </div>
@@ -163,18 +165,18 @@ function Toolbar({
           <button
             onClick={onUndo}
             disabled={!canUndo}
-            className="w-7 h-7 flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
+            className="icon-button flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
             {...commandProps('undo')}
-            aria-label="Undo"
+            aria-label={t('common.undo')}
           >
             <Icon name="undo" />
           </button>
           <button
             onClick={onRedo}
             disabled={!canRedo}
-            className="w-7 h-7 flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
+            className="icon-button flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
             {...commandProps('redo')}
-            aria-label="Redo"
+            aria-label={t('cmd.redo')}
           >
             <Icon name="redo" />
           </button>
@@ -185,11 +187,11 @@ function Toolbar({
             className={buttonClass + ' disabled:opacity-60 disabled:cursor-not-allowed'}
             {...commandProps('save')}
           >
-            {buttonText(saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved ✓' : 'Save')}
+            {buttonText(saveStatus === 'saving' ? t('toolbar.saving') : saveStatus === 'saved' ? t('toolbar.saved') : t('common.save'))}
           </button>
           {/* Announce the save result to screen readers, matching the button label. */}
           <span role="status" aria-live="polite" className="sr-only">
-            {saveStatus === 'saved' ? 'Project saved' : saveStatus === 'saving' ? 'Saving project' : ''}
+            {saveStatus === 'saved' ? t('toolbar.savedStatus') : saveStatus === 'saving' ? t('toolbar.savingStatus') : ''}
           </span>
 
           <button
@@ -197,7 +199,7 @@ function Toolbar({
             {...commandProps('export')}
             className="px-3.5 py-1.5 text-sm font-semibold rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent flex items-center gap-1.5"
           >
-            <span>{buttonText('Export')}{' '}{exportSettings.resolution === 'fullhd' ? fullHdDimensions : hdDimensions}</span>
+            <span>{buttonText(t('toolbar.exportSize', { size: exportSettings.resolution === 'fullhd' ? fullHdDimensions : hdDimensions }))}</span>
           </button>
         </div>
       </div>
@@ -212,14 +214,14 @@ function Toolbar({
         {tab === 'setup' && (
           <>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Speakers</span>
-              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label="Number of speakers">
+              <span className={labelClass}>{t('toolbar.speakers')}</span>
+              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label={t('toolbar.speakersGroup')}>
                 {SPEAKER_COUNTS.map((n) => (
                   <button
                     key={n}
                     onClick={() => onSetSpeakerCount(n)}
                     aria-pressed={n === speakerCount}
-                    title={`${n} speaker${n === 1 ? '' : 's'}`}
+                    title={t('toolbar.speakerCount', { count: n })}
                     className={`px-2.5 py-1 font-medium transition-colors focus-visible:-outline-offset-2 ${
                       n === speakerCount ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
                     }`}
@@ -231,7 +233,7 @@ function Toolbar({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Show</span>
+              <span className={labelClass}>{t('toolbar.show')}</span>
               <div className="flex items-center gap-1.5">
                 <select
                   onChange={(e) => {
@@ -239,31 +241,31 @@ function Toolbar({
                     if (show) onApplyShowPreset(show)
                   }}
                   defaultValue=""
-                  aria-label="Show preset"
+                  aria-label={t('toolbar.showPreset')}
                   className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover"
-                  title="Load saved show styling and layout preferences"
+                  title={t('toolbar.showPresetHint')}
                 >
                   <option value="" disabled>
-                    Choose a show preset…
+                    {t('toolbar.choosePreset')}
                   </option>
                   {showPresets.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} ({s.speakerCount}P)
+                      {s.name} ({t('toolbar.speakerCount', { count: s.speakerCount })})
                     </option>
                   ))}
                 </select>
                 <button
                   onClick={onOpenShows}
                   className="px-2 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
-                  title="Manage saved show preferences"
+                  title={t('toolbar.manageShowsHint')}
                 >
-                  {buttonText('Manage shows…')}
+                  {buttonText(t('toolbar.manageShows'))}
                 </button>
               </div>
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Layout</span>
+              <span className={labelClass}>{t('toolbar.layout')}</span>
               <select
                 value={project.layoutId}
                 onChange={(e) => {
@@ -271,8 +273,8 @@ function Toolbar({
                   if (layout) onSelectLayout(layout)
                 }}
                 className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover"
-                title={`Layouts for ${speakerCount} speaker${speakerCount === 1 ? '' : 's'}`}
-                aria-label="Layout"
+                title={t('toolbar.layoutsFor', { count: speakerCount })}
+                aria-label={t('toolbar.layout')}
               >
                 {layouts.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -283,9 +285,9 @@ function Toolbar({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Orientation</span>
+              <span className={labelClass}>{t('toolbar.orientation')}</span>
               {/* Manual 9:16 <-> 16:9 flip; the pressed side is the current one. */}
-              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label="Orientation">
+              <div className="flex items-center rounded-sm border border-line overflow-hidden text-sm" role="group" aria-label={t('toolbar.orientation')}>
                 {[
                   { portrait: false, label: '16:9' },
                   { portrait: true, label: '9:16' },
@@ -309,28 +311,21 @@ function Toolbar({
 
             {/* Backend Model / Remover Selector & Health Badge */}
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Background removal</span>
+              <span className={labelClass}>{t('toolbar.removal')}</span>
               <div className="flex items-center gap-1.5">
                 <select
                   value={activeRemoverId}
                   onChange={handleRemoverChange}
-                  aria-label="Background removal engine"
+                  aria-label={t('toolbar.engine')}
                   className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover tabular-nums"
-                  title="Select local background removal engine"
+                  title={t('toolbar.engine')}
                 >
                   {availableRemovers.map((remover) => {
                     const isCoreML = remover.id.includes('coreml')
-                    const statusTag = isCoreML
-                      ? coreMLStatus === 'checking'
-                        ? ' (checking…)'
-                        : coreMLStatus === 'online'
-                          ? ''
-                          : ' (not available)'
-                      : ''
+                    const key = !isCoreML || coreMLStatus === 'online' ? null : coreMLStatus === 'checking' ? 'toolbar.checking' : 'toolbar.unavailable'
                     return (
                       <option key={remover.id} value={remover.id}>
-                        {remover.name}
-                        {statusTag}
+                        {key ? t(key, { name: remover.name }) : remover.name}
                       </option>
                     )
                   })}
@@ -339,10 +334,10 @@ function Toolbar({
                 {coreMLStatus === 'offline' ? (
                   <div
                     className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-sm bg-surface-raised border border-line text-ink-secondary text-sm font-medium"
-                    title="This Mac’s own engine did not answer. The built-in one is used instead: slower, and with softer edges."
+                    title={t('toolbar.softerHint')}
                   >
                     <span className="w-1.5 h-1.5 rounded-pill bg-ink-tertiary" />
-                    <span>Softer edges</span>
+                    <span>{t('toolbar.softer')}</span>
                   </div>
                 ) : null}
               </div>
@@ -352,7 +347,7 @@ function Toolbar({
 
         {tab === 'faces' && (
           <div className="flex flex-col gap-1">
-            <span className={labelClass}>Video</span>
+            <span className={labelClass}>{t('toolbar.video')}</span>
             {/* Always rendered: the click, not render timing, decides whether the
                 desktop app's video machinery is there and says so when it is not. */}
             <button
@@ -360,7 +355,7 @@ function Toolbar({
               className={buttonClass}
               {...commandProps('importVideo')}
             >
-              {buttonText('Import video…')}
+              {buttonText(t('cmd.importVideo'))}
             </button>
           </div>
         )}
@@ -368,45 +363,48 @@ function Toolbar({
         {tab === 'edit' && (
           <>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>History</span>
+              <span className={labelClass}>{t('toolbar.history')}</span>
               <select
-                aria-label="Undo branches"
-                title="Session history: choose an alternate branch, then undo to earlier edits. History ends when this app closes. No automatic pruning; images can use significant memory."
+                aria-label={t('toolbar.branches')}
+                title={t('toolbar.branchesHint')}
                 className="max-w-40 bg-surface-raised text-sm rounded-sm border border-line p-1"
                 value={historyHead}
                 onChange={(event) => onGotoHistory(event.target.value)}
               >
-                {historyTips.map((node) => <option key={node.id} value={node.id}>{node.label}{node.id === historyHead ? ' (current)' : ' (branch)'}</option>)}
+                {historyTips.map((node) => <option key={node.id} value={node.id}>{t(node.id === historyHead ? 'toolbar.branchCurrent' : 'toolbar.branchOther', { name: node.id ? t('history.edit', { n: node.id }) : t('history.start') })}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Project</span>
+              <span className={labelClass}>{t('toolbar.project')}</span>
               <button
                 onClick={onOpenProjects}
                 className={buttonClass}
                 {...commandProps('projects')}
               >
-                {buttonText('Projects…')}
+                {buttonText(t('toolbar.projects'))}
               </button>
             </div>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Help</span>
+              <span className={labelClass}>{t('toolbar.help')}</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={onOpenPalette}
                   className={buttonClass}
                   {...commandProps('palette')}
                 >
-                  {buttonText('Commands')}
+                  {buttonText(t('palette.list'))}
                 </button>
-                <button onClick={onOpenWhatsNew} className={buttonClass} title="What changed in this version">
-                  {buttonText('What’s new')}
+                <button onClick={onOpenWhatsNew} className={buttonClass} title={t('toolbar.whatsNewHint')}>
+                  {buttonText(t('toolbar.whatsNew'))}
+                </button>
+                <button onClick={onOpenSettings} className={buttonClass} {...commandProps('settings')}>
+                  {buttonText(t('cmd.settings'))}
                 </button>
                 <button
                   onClick={onOpenShortcuts}
-                  className="w-7 h-7 text-md font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
+                  className="icon-button text-md font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
                   {...commandProps('help')}
-                  aria-label="Keyboard shortcuts"
+                  aria-label={t('cmd.help')}
                 >
                   ?
                 </button>
@@ -418,11 +416,11 @@ function Toolbar({
         {tab === 'export' && (
           <>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Format</span>
+              <span className={labelClass}>{t('toolbar.format')}</span>
               <select
                 value={exportSettings.format}
                 onChange={(e) => onChangeExportSettings({ format: e.target.value })}
-                aria-label="Export format"
+                aria-label={t('toolbar.exportFormat')}
                 className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 py-1 text-sm tabular-nums"
               >
                 <option value="jpeg">JPG</option>
@@ -430,13 +428,13 @@ function Toolbar({
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <span className={labelClass}>Size</span>
+              <span className={labelClass}>{t('common.size')}</span>
               <select
                 value={exportSettings.resolution}
                 onChange={(e) => onChangeExportSettings({ resolution: e.target.value })}
-                aria-label="Export resolution"
+                aria-label={t('toolbar.exportResolution')}
                 className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 py-1 text-sm tabular-nums"
-                title="Export resolution"
+                title={t('toolbar.exportResolution')}
               >
                 <option value="hd">{hdDimensions}</option>
                 <option value="fullhd">{fullHdDimensions}</option>

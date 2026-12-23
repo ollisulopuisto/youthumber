@@ -83,11 +83,33 @@ html[data-theme="dark"] {
   color-scheme: dark;
 }
 
+/* Compact (services/density.ts) reads Selkeä's compact values under the same names. */
+html[data-density="compact"] {
+  --text-xs: var(--text-xs-compact);
+  --text-xs--line-height: 14px;
+  --text-sm: var(--text-sm-compact);
+  --text-sm--line-height: 16px;
+  --text-md: var(--text-md-compact);
+  --text-md--line-height: 16px;
+  --text-lg: var(--text-lg-compact);
+  --text-lg--line-height: 20px;
+  --text-xl: var(--text-xl-compact);
+  --text-xl--line-height: 24px;
+  --control-h: var(--control-h-compact);
+  --control-h-sm: var(--control-h-sm-compact);
+  --control-h-lg: var(--control-h-lg-compact);
+  --pad-panel: var(--pad-panel-compact);
+  --row-gap: var(--row-gap-compact);
+  --form-label-w: var(--form-label-w-compact);
+  --list-gap: var(--list-gap-compact);
+  --list-pad-y: var(--list-pad-y-compact);
+}
+
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.4;
   background-color: var(--surface-app);
   color: var(--text);
@@ -106,6 +128,33 @@ body {
 
 /* One consistent keyboard focus ring (system-style 2px accent ring with offset). */
 @layer base {
+  /*
+   * The height of every control, set here and nowhere else: 32 px, 40 px in the top bar
+   * (controls-lg) and 28 px in the side panels' dense rows (controls-sm).
+   */
+  .controls-lg {
+    --control-min: var(--control-h-lg);
+  }
+  .controls-sm {
+    --control-min: var(--control-h-sm);
+  }
+  button,
+  select,
+  input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]) {
+    min-height: var(--control-min, var(--control-h));
+  }
+  /* A square control: one icon, or a colour. */
+  .icon-button,
+  .color-well {
+    flex-shrink: 0;
+    width: var(--control-min, var(--control-h));
+    height: var(--control-min, var(--control-h));
+  }
+  /* A ready-made colour or gradient to pick: a picture, not a control with words. */
+  .swatch {
+    min-height: 0;
+  }
+
   :where(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;

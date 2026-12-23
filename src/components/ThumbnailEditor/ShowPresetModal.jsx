@@ -8,6 +8,7 @@ import {
   createShowPresetFromProject,
 } from '../../modules/shows/showPreferences'
 import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
   const [presets, setPresets] = useState([])
@@ -20,7 +21,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
     try {
       setPresets(await loadShowPresetsPersistent())
     } catch (err) {
-      setSaveError(`Could not load show presets: ${err.message}`)
+      setSaveError(t('shows.loadFailed', { error: err.message }))
     }
   }
 
@@ -37,7 +38,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
     window.addEventListener('keydown', onKey)
     loadShowPresetsPersistent()
       .then((items) => { if (active) setPresets(items) })
-      .catch((err) => { if (active) setSaveError(`Could not load show presets: ${err.message}`) })
+      .catch((err) => { if (active) setSaveError(t('shows.loadFailed', { error: err.message })) })
     return () => {
       active = false
       window.removeEventListener('keydown', onKey)
@@ -53,11 +54,11 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
   /** The Undo button of a message: writes `preset` back as it was. */
   const bringBack = (preset) => ({
     action: {
-      label: 'Undo',
+      label: t('common.undo'),
       run: () =>
         saveShowPresetPersistent(preset)
           .then(refreshList)
-          .catch((err) => showError(`Could not bring back “${preset.name}”: ${err.message}`)),
+          .catch((err) => showError(t('projects.restoreFailed', { name: preset.name, error: err.message }))),
     },
   })
 
@@ -65,10 +66,10 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
     e.stopPropagation()
     try {
       await deleteShowPresetPersistent(item.id)
-      showToast(`Deleted “${item.name}”`, bringBack(item))
+      showToast(t('common.deleted', { name: item.name }), bringBack(item))
       await refreshList()
     } catch (err) {
-      setSaveError(`Could not delete show preset: ${err.message}`)
+      setSaveError(t('shows.deleteFailed', { error: err.message }))
     }
   }
 
@@ -84,7 +85,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
       setShowSaveDialog(false)
       await refreshList()
     } catch (err) {
-      setSaveError(`Could not save show preset: ${err.message}`)
+      setSaveError(t('shows.saveFailed', { error: err.message }))
     }
   }
 
@@ -100,9 +101,9 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
     try {
       await saveShowPresetPersistent(updatedPreset)
       await refreshList()
-      showToast(`Replaced the style of “${item.name}” with the current one`, bringBack(item))
+      showToast(t('shows.replaced', { name: item.name }), bringBack(item))
     } catch (err) {
-      setSaveError(`Could not update show preset: ${err.message}`)
+      setSaveError(t('shows.updateFailed', { error: err.message }))
     }
   }
 
@@ -112,7 +113,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Show preferences"
+      aria-label={t('shows.title')}
     >
       <div
         className="bg-surface-raised rounded-lg w-full max-w-lg p-5 shadow-dialog flex flex-col gap-4 text-ink"
@@ -122,17 +123,17 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
           <div className="flex items-center gap-2">
             
             <div>
-              <h2 className="text-lg font-semibold text-ink">Show presets</h2>
+              <h2 className="text-lg font-semibold text-ink">{t('shows.title')}</h2>
               <p className="text-sm text-ink-secondary">
-                Presets for recurring shows: speaker count, background, headline, extra texts and logos with their words and places
+                {t('shows.help')}
               </p>
             </div>
           </div>
           <button
             ref={closeRef}
             onClick={onClose}
-            className="text-ink-secondary hover:text-ink text-md font-semibold w-6 h-6 flex items-center justify-center rounded-sm hover:bg-surface-hover"
-            aria-label="Close"
+            className="text-ink-secondary hover:text-ink text-md font-semibold icon-button flex items-center justify-center rounded-sm hover:bg-surface-hover"
+            aria-label={t('common.close')}
           >
             <Icon name="close" />
           </button>
@@ -146,20 +147,20 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             onClick={() => setShowSaveDialog(true)}
             className="w-full py-2 px-3 rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm transition-colors flex items-center justify-center gap-2"
           >
-            <span>{buttonText('Save current style as new show preset')}</span>
+            <span>{buttonText(t('shows.saveNew'))}</span>
           </button>
         ) : (
           <form
             onSubmit={handleSaveCurrentAsShow}
             className="p-3 bg-surface-raised rounded-md border border-line flex flex-col gap-2"
           >
-            <label className="text-sm font-semibold text-ink">Show name</label>
+            <label className="text-sm font-semibold text-ink">{t('shows.name')}</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={newShowName}
                 onChange={(e) => setNewShowName(e.target.value)}
-                placeholder="e.g., Weekly Tech Breakdown"
+                placeholder={t('shows.namePlaceholder')}
                 autoFocus
                 className="flex-1 bg-surface-sunken border border-line rounded-sm px-2.5 py-1.5 text-sm text-ink"
               />
@@ -167,14 +168,14 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 type="submit"
                 className="px-3 py-1.5 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm rounded-sm transition-colors"
               >
-                {buttonText('Save')}
+                {buttonText(t('common.save'))}
               </button>
               <button
                 type="button"
                 onClick={() => setShowSaveDialog(false)}
                 className="px-2.5 py-1.5 bg-surface-active hover:bg-surface-active text-ink-secondary text-sm rounded-sm transition-colors"
               >
-                {buttonText('Cancel')}
+                {buttonText(t('common.cancel'))}
               </button>
             </div>
           </form>
@@ -205,11 +206,11 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                       className="w-3 h-3 rounded-pill border border-line-strong"
                       style={{ backgroundColor: item.background.color }}
                     />
-                    <span>Background</span>
+                    <span>{t('common.background')}</span>
                   </span>
                   <span>•</span>
                   <span>
-                    Font: <strong className="text-ink">{item.text.fontFamily}</strong>
+                    {t('common.font')}: <strong className="text-ink">{item.text.fontFamily}</strong>
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
@@ -217,7 +218,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                       className="w-3 h-3 rounded-pill border border-line-strong"
                       style={{ backgroundColor: item.text.fillColor }}
                     />
-                    <span>Text</span>
+                    <span>{t('common.text')}</span>
                   </span>
                 </div>
               </div>
@@ -227,25 +228,25 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                   onClick={() => handleApply(item)}
                   className="px-2.5 py-1 text-sm font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                 >
-                  {buttonText('Apply')}
+                  {buttonText(t('shows.apply'))}
                 </button>
 
                 {!item.id.startsWith('preset_') && (
                   <button
                     onClick={(e) => handleUpdateShow(e, item)}
                     className="px-2.5 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
-                    title="Replace this preset with the current style"
+                    title={t('shows.updateHint')}
                   >
-                    {buttonText('Update')}
+                    {buttonText(t('shows.update'))}
                   </button>
                 )}
 
                 {!item.id.startsWith('preset_') && (
                   <button
                     onClick={(e) => handleDelete(e, item)}
-                    className="w-7 h-7 flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle rounded-sm transition-colors"
-                    title="Delete show preset"
-                    aria-label={`Delete ${item.name}`}
+                    className="icon-button flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle rounded-sm transition-colors"
+                    title={t('shows.delete')}
+                    aria-label={t('common.deleteNamed', { name: item.name })}
                   >
                     <Icon name="trash" />
                   </button>

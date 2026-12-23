@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { isVideoName } from '../../services/videoDrop'
 import { speakerIdAt } from '../../modules/video/dropTarget'
+import { t } from '../../i18n/i18n'
 
 const hasFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes('Files')
 
@@ -54,7 +55,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
       if (!video) {
         setPending(null)
         if (names.length) {
-          setProblem(`${names[0]} is not a video the scan can open (MP4, MOV, MKV and similar).`)
+          setProblem(t('drop.notVideo', { name: names[0] }))
           later(() => setProblem(null), 7000)
         }
         return
@@ -65,7 +66,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
         setPending(null)
         // The scan opened meanwhile: nothing went wrong.
         if (openedRef.current !== openedThen) return
-        setProblem(`Could not open ${video} by dropping it. Use Import video… to choose it instead.`)
+        setProblem(t('drop.failed', { name: video }))
         later(() => setProblem(null), 9000)
       }, timeoutMs)
     }
@@ -100,7 +101,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
           className="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-md bg-surface-raised px-4 py-2.5 text-sm font-medium text-ink shadow-raised"
           aria-hidden="true"
         >
-          Drop to use the video for {describeSpeaker ? describeSpeaker(overCard) : 'this position'}
+          {t('drop.useFor', { name: describeSpeaker ? describeSpeaker(overCard) : t('drop.thisPosition') })}
         </div>
       )}
       {hover && !overCard && (
@@ -110,7 +111,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
         >
           <div className="absolute inset-3 rounded-md border-2 border-dashed border-accent" />
           <p className="relative rounded-md bg-surface-panel border border-line px-5 py-3 text-md font-medium text-ink">
-            Drop a video to scan it for speaker frames
+            {t('drop.any')}
           </p>
         </div>
       )}
@@ -120,7 +121,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
           className="fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2.5 rounded-lg bg-surface-raised px-4 py-2.5 text-sm text-ink shadow-raised"
         >
           <span className="h-3.5 w-3.5 animate-spin rounded-pill border-2 border-line-strong border-t-accent" />
-          Opening {waitingFor}…
+          {t('drop.opening', { name: waitingFor })}
         </div>
       )}
       {problem && (

@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import appearance, diagnostics, native_menu, updater
+from . import appearance, diagnostics, native_menu, updater, words
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .paths import get_app_icon_path, get_dist_dir, get_user_data_dir
 
@@ -78,7 +78,7 @@ class DesktopApi:
 
             window = webview.windows[0] if webview.windows else None
             if window is None:
-                return {"status": "error", "message": "The app window is not ready."}
+                return {"status": "error", "message": words.text("window_not_ready")}
 
             result = window.create_file_dialog(
                 webview.FileDialog.SAVE,
@@ -94,14 +94,14 @@ class DesktopApi:
             return self._write(data_url, path)
         except Exception as e:
             logger.exception("save_image failed")
-            return {"status": "error", "message": f"Could not save the export: {e}"}
+            return {"status": "error", "message": words.text("export_failed", error=e)}
 
     def save_image_to(self, data_url: str, path: str, mode: str) -> dict[str, str]:
         """Finishes an export whose file existed. ``mode``: ``replace`` or ``keep_both``
         (writes ``name (2).jpg`` beside it). Only a path ``save_image`` returned as
         ``exists`` is accepted."""
         if path not in self._pending:
-            return {"status": "error", "message": "That export is no longer waiting."}
+            return {"status": "error", "message": words.text("export_gone")}
         self._pending.discard(path)
         if mode == "keep_both":
             try:
@@ -111,7 +111,10 @@ class DesktopApi:
                 }
             except Exception as e:
                 logger.exception("writing the export failed: %s", path)
-                return {"status": "error", "message": f"Could not write {path}: {e}"}
+                return {
+                    "status": "error",
+                    "message": words.text("write_failed", path=path, error=e),
+                }
         if mode != "replace":
             return {"status": "error", "message": f"Unknown choice: {mode}"}
         return self._write(data_url, path)
@@ -122,7 +125,10 @@ class DesktopApi:
             write_data_url_to_path(data_url, path)
         except Exception as e:
             logger.exception("writing the export failed: %s", path)
-            return {"status": "error", "message": f"Could not write {path}: {e}"}
+            return {
+                "status": "error",
+                "message": words.text("write_failed", path=path, error=e),
+            }
         return {"status": "saved", "path": path}
 
     def pick_video_file(self) -> str | None:
@@ -137,8 +143,8 @@ class DesktopApi:
             webview.FileDialog.OPEN,
             allow_multiple=False,
             file_types=(
-                "Video Files (*.mp4;*.mov;*.m4v;*.mkv;*.webm;*.avi)",
-                "All files (*.*)",
+                f"{words.text('video_files')} (*.mp4;*.mov;*.m4v;*.mkv;*.webm;*.avi)",
+                f"{words.text('all_files')} (*.*)",
             ),
         )
         if not result:
@@ -317,7 +323,7 @@ STARTUP_FAILED_HTML = """
 <html>
     <head><meta name="color-scheme" content="light dark"></head>
     <body style="font-family:system-ui,sans-serif;padding:40px;text-align:center;">
-        <h2>YouThumber's engine didn't start</h2>
+        <h2>{title}</h2>
         <p>{error}</p>
     </body>
 </html>
@@ -382,8 +388,12 @@ def launch_gui(
         if not server.wait_until_ready(timeout=60.0):
             server.stop()
             server.sock.close()  # refuses the waiting page request instead of hanging
-            error = server.error or "Timed out while starting."
-            window.load_html(STARTUP_FAILED_HTML.format(error=html.escape(str(error))))
+            error = server.error or words.text("timed_out")
+            window.load_html(
+                STARTUP_FAILED_HTML.format(
+                    title=words.text("engine_failed"), error=html.escape(str(error))
+                )
+            )
             return
         window.events.loaded.wait(timeout=30.0)
         register_video_drop(window)
@@ -410,6 +420,7 @@ def launch_gui(
         # projects) on every launch; keep it in a fixed folder instead.
         webview.start(
             func=watch_startup,
+            localization=words.webview_localization(),
             debug=debug,
             private_mode=False,
             storage_path=str(get_user_data_dir() / "webview"),

@@ -4,6 +4,7 @@
  *
  * colors[0] is the dark base, colors[1] the accent, colors[2] (optional) a second accent.
  */
+import { translated } from '../../i18n/i18n'
 
 /** Small fast seeded PRNG: () => float in [0, 1). */
 export function mulberry32(seed) {
@@ -436,16 +437,16 @@ function mixHex(a, b, t) {
   return `#${m.map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
-export const PROCGEN_STYLES = [
-  { id: 'mesh', name: 'Mesh glow' },
-  { id: 'lowpoly', name: 'Low-poly' },
-  { id: 'contours', name: 'Contours' },
-  { id: 'flow', name: 'Flow lines' },
-  { id: 'rings', name: 'Rings' },
-  { id: 'truchet', name: 'Truchet' },
-  { id: 'waves', name: 'Waves' },
-  { id: 'voronoi', name: 'Facets' },
-]
+export const PROCGEN_STYLES = translated('texture', [
+  { id: 'mesh' },
+  { id: 'lowpoly' },
+  { id: 'contours' },
+  { id: 'flow' },
+  { id: 'rings' },
+  { id: 'truchet' },
+  { id: 'waves' },
+  { id: 'voronoi' },
+], { name: '' })
 
 const browserCanvas = (width, height) => {
   const canvas = document.createElement('canvas')

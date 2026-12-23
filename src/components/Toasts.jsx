@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Icon from './Icon'
 import { dismissToast, getToasts, subscribeToasts } from '../services/toasts'
+import { t } from '../i18n/i18n'
 
 /** Long enough to read and to reach Undo. */
 const SHOWN_MS = 8000
@@ -42,9 +43,9 @@ function Toast({ toast }) {
       <button
         type="button"
         onClick={() => dismissToast(toast.id)}
-        aria-label="Close message"
-        title="Close message"
-        className="shrink-0 w-6 h-6 flex items-center justify-center rounded-sm text-ink-secondary hover:text-ink hover:bg-surface-hover"
+        aria-label={t('toast.close')}
+        title={t('toast.close')}
+        className="icon-button flex items-center justify-center rounded-sm text-ink-secondary hover:text-ink hover:bg-surface-hover"
       >
         <Icon name="close" />
       </button>
@@ -56,7 +57,7 @@ function Toast({ toast }) {
 function Toasts() {
   const toasts = useSyncExternalStore(subscribeToasts, getToasts)
   const show = (error) =>
-    toasts.filter((t) => (t.kind === 'error') === error).map((t) => <Toast key={t.id} toast={t} />)
+    toasts.filter((toast) => (toast.kind === 'error') === error).map((toast) => <Toast key={toast.id} toast={toast} />)
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4">
       <div role="alert" className="flex flex-col items-center gap-2">{show(true)}</div>

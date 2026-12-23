@@ -1,14 +1,14 @@
 import type { ShowPreferences, ShowSpeakerTransform } from '../../types/showPreset'
 import type { ThumbnailProject } from '../../types/thumbnail'
 import { newBugId, newTextLayerId, setSpeakerCount } from '../thumbnail/thumbnailState'
+import { translated } from '../../i18n/i18n'
 import { resolveBaseUrl, parseErrorResponse } from '../../services/backend'
 
 const SHOW_PRESETS_STORAGE_KEY = 'yt_thumb_show_presets'
 
-export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = [
+export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = translated('preset', [
   {
     id: 'preset_dual_debate',
-    name: 'Dual Speaker Debate',
     speakerCount: 2,
     background: { type: 'solid', color: '#0f172a' },
     text: {
@@ -31,7 +31,6 @@ export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = [
   },
   {
     id: 'preset_solo_breakdown',
-    name: 'Solo Deep Dive',
     speakerCount: 1,
     background: { type: 'solid', color: '#1e1b4b' },
     text: {
@@ -51,7 +50,6 @@ export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = [
   },
   {
     id: 'preset_interview_spotlight',
-    name: 'Interview Spotlight',
     speakerCount: 2,
     background: { type: 'solid', color: '#18181b' },
     text: {
@@ -74,7 +72,6 @@ export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = [
   },
   {
     id: 'preset_three_panel',
-    name: 'Three-Way Panel',
     speakerCount: 3,
     background: { type: 'solid', color: '#0f172a' },
     text: {
@@ -98,7 +95,6 @@ export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = [
   },
   {
     id: 'preset_four_roundtable',
-    name: 'Four-Way Roundtable',
     speakerCount: 4,
     background: { type: 'solid', color: '#1c1917' },
     text: {
@@ -121,7 +117,7 @@ export const DEFAULT_SHOW_PRESETS: ShowPreferences[] = [
       { x: 1120, y: 440, scale: 0.55, rotation: 2 },
     ],
   },
-]
+] as Omit<ShowPreferences, 'name'>[], { name: '' })
 
 /** v1 stored transforms as `{ speaker1, speaker2 }`; v2 uses a left-to-right array. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

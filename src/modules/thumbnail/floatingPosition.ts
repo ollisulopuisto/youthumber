@@ -25,6 +25,17 @@ export function intersectRect(a: Rect, b: Rect): Rect | null {
   return { left, top, width: right - left, height: bottom - top }
 }
 
+/**
+ * Where an object of the picture is on the page: `box` in the picture's own pixels (1280 wide,
+ * as fabric gives it), shown at `zoom` in the canvas at `shown`. Null when it is outside.
+ */
+export function onPage(box: Rect, zoom: number, shown: Rect): Rect | null {
+  return intersectRect(
+    { left: shown.left + box.left * zoom, top: shown.top + box.top * zoom, width: box.width * zoom, height: box.height * zoom },
+    shown
+  )
+}
+
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
 /**

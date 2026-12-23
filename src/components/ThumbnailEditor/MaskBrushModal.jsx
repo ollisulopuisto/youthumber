@@ -5,6 +5,7 @@ import { createStrokeHistory } from '../../modules/thumbnail/maskStrokes'
 import { applyManualEdits } from '../../services/background-removal/composite'
 import { matchShortcut, formatBinding, getShortcut } from '../../modules/shortcuts/shortcuts'
 import { buttonText } from '../../modules/commands/buttonText'
+import { t } from '../../i18n/i18n'
 
 const PREVIEW_MAX = 1100
 const HARDNESS = 0.6
@@ -246,58 +247,58 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Edit mask by hand"
+      aria-label={t('mask.title')}
     >
       <div
         className="bg-surface-raised rounded-lg shadow-dialog w-full max-w-5xl max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
-          <h2 className="text-md font-semibold text-ink">Edit mask by hand</h2>
+          <h2 className="text-md font-semibold text-ink">{t('mask.title')}</h2>
           <button
             ref={closeRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <Icon name="close" />
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-line-subtle">
-          <div className="flex gap-1.5" role="group" aria-label="Brush">
+          <div className="flex gap-1.5" role="group" aria-label={t('mask.brush')}>
             <button className={toolClass(mode === 'erase')} aria-pressed={mode === 'erase'} onClick={() => setMode('erase')}>
-              {buttonText('Erase')}
+              {buttonText(t('mask.erase'))}
             </button>
             <button className={toolClass(mode === 'restore')} aria-pressed={mode === 'restore'} onClick={() => setMode('restore')}>
-              {buttonText('Restore')}
+              {buttonText(t('mask.restore'))}
             </button>
           </div>
           <label className="flex items-center gap-2 text-sm text-ink-secondary">
-            Size
+            {t('common.size')}
             <input
               type="range"
               min="4"
               max="160"
               value={size}
               onChange={(e) => setSize(Number(e.target.value))}
-              aria-label="Brush size"
+              aria-label={t('mask.brushSize')}
               className="accent-accent w-36"
             />
             <span className="tabular-nums text-ink-secondary w-10">{size}px</span>
           </label>
           <div className="flex gap-1.5 ml-auto">
-            <button className={pill} onClick={undo} disabled={!canStep.undo} title={`Undo ${hint('undo')}`}>
-              {buttonText('Undo')}
+            <button className={pill} onClick={undo} disabled={!canStep.undo} title={`${t('common.undo')} ${hint('undo')}`}>
+              {buttonText(t('common.undo'))}
             </button>
-            <button className={pill} onClick={redo} disabled={!canStep.redo} title={`Redo ${hint('redo')}`}>
-              {buttonText('Redo')}
+            <button className={pill} onClick={redo} disabled={!canStep.redo} title={`${t('cmd.redo')} ${hint('redo')}`}>
+              {buttonText(t('cmd.redo'))}
             </button>
           </div>
         </div>
 
         <div className="relative flex-1 min-h-0 overflow-auto p-4 flex items-center justify-center bg-surface-sunken">
-          {failed && <p className="text-sm text-ink-secondary">The photo or its mask could not be loaded.</p>}
+          {failed && <p className="text-sm text-ink-secondary">{t('mask.loadFailed')}</p>}
           <div className="relative inline-block" style={failed ? { display: 'none' } : undefined}>
             <canvas
               ref={displayRef}
@@ -308,7 +309,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
               onPointerUp={endStroke}
               onPointerCancel={endStroke}
               onPointerLeave={() => setCursor(null)}
-              aria-label="Mask canvas"
+              aria-label={t('mask.canvas')}
             />
             {cursor && ready && (
               <div
@@ -325,18 +326,18 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
         </div>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-line-subtle">
-          <p className="text-xs text-ink-tertiary">Red shows what is cut away. Edits stay when background removal runs again.</p>
+          <p className="text-xs text-ink-tertiary">{t('mask.help')}</p>
           <div className="flex gap-1.5">
             {speaker.manualMaskUrl && (
               <button className={pill} onClick={() => onApply(null)}>
-                {buttonText('Remove all edits')}
+                {buttonText(t('mask.clear'))}
               </button>
             )}
             <button className={pill} onClick={onClose}>
-              {buttonText('Cancel')}
+              {buttonText(t('common.cancel'))}
             </button>
             <button className={toolClass(true)} onClick={done} disabled={!ready}>
-              {buttonText('Done')}
+              {buttonText(t('mask.done'))}
             </button>
           </div>
         </div>

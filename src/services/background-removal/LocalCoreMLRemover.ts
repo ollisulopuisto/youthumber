@@ -1,8 +1,11 @@
 import type { BackgroundRemover, ImageSource, RemovalOptions, RemovalResult } from './types'
+import { t } from '../../i18n/i18n'
 
 export class LocalCoreMLRemover implements BackgroundRemover {
   readonly id = 'coreml-local'
-  readonly name = 'This Mac’s own engine'
+  get name() {
+    return t('remover.thisMac')
+  }
   baseUrl: string
 
   constructor(baseUrl?: string) {
@@ -53,7 +56,7 @@ export class LocalCoreMLRemover implements BackgroundRemover {
   async remove(image: ImageSource, options: RemovalOptions = {}): Promise<RemovalResult> {
     const { onProgress, signal } = options
 
-    onProgress?.(10, 'Connecting to this Mac’s own engine')
+    onProgress?.(10, t('remover.connecting'))
 
     // Convert source to string data URL if Blob
     let sourceDataUrl: string
@@ -70,7 +73,7 @@ export class LocalCoreMLRemover implements BackgroundRemover {
       throw new Error('Unsupported ImageSource format for Core ML remover')
     }
 
-    onProgress?.(30, 'Dispatching to Apple Neural Engine / Metal GPU')
+    onProgress?.(30, t('remover.processing'))
 
     const response = await fetch(`${this.baseUrl}/remove`, {
       method: 'POST',
@@ -86,15 +89,15 @@ export class LocalCoreMLRemover implements BackgroundRemover {
       signal,
     })
 
-    onProgress?.(80, 'Decoding alpha mask and cutout')
+    onProgress?.(80, t('remover.decoding'))
 
     if (!response.ok) {
       const errText = await response.text().catch(() => response.statusText)
-      throw new Error(`Core ML removal failed (${response.status}): ${errText}`)
+      throw new Error(t('remover.failed', { status: response.status, error: errText }))
     }
 
     const data = await response.json()
-    onProgress?.(100, 'Complete')
+    onProgress?.(100, t('remover.complete'))
 
     return {
       image: data.image,
