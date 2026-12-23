@@ -1,4 +1,7 @@
+import { createRequire } from 'node:module'
 import { test as base, expect } from '@playwright/test'
+
+const montserrat = createRequire(import.meta.url).resolve('@fontsource/montserrat/files/montserrat-latin-700-normal.woff2')
 
 /**
  * `editor` opens the app with a new project, and fails the test on any error the page throws.
@@ -13,15 +16,36 @@ export const test = base.extend({
       localStorage.setItem('density', value)
       localStorage.setItem('whats-new-seen', '99.12.31.1')
     }, density)
+    await serveFonts(page)
     await page.goto('/')
     await expect(selectionBar(page)).toBeVisible()
-    await page.evaluate(() => document.fonts.ready)
+    await headlineFont(page)
     await run(page)
     expect(errors).toEqual([])
   },
 })
 
 export { expect }
+
+/** Stands in for Google Fonts, with the headline's font only. `late` ('list' or 'font') comes
+ * once `arrived` is settled. */
+export async function serveFonts(page, late, arrived) {
+  await page.route('https://fonts.googleapis.com/**', async (route) => {
+    if (late === 'list') await arrived
+    await route.fulfill({
+      contentType: 'text/css',
+      body: '@font-face { font-family: Montserrat; font-weight: 700; src: url(https://fonts.gstatic.com/m.woff2) }',
+    })
+  })
+  await page.route('https://fonts.gstatic.com/**', async (route) => {
+    if (late === 'font') await arrived
+    await route.fulfill({ path: montserrat, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' } })
+  })
+}
+
+/** Waits until the headline's font is there and the page has been drawn with it. */
+export const headlineFont = (page) =>
+  page.waitForFunction(() => [...document.fonts].some((face) => face.family.includes('Montserrat') && face.status === 'loaded'))
 
 // Fabric's upper canvas takes the pointer; it lies over the drawn one.
 export const picture = (page) => page.locator('canvas.upper-canvas')

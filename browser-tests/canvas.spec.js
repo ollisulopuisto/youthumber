@@ -1,7 +1,7 @@
 // The picture itself. Component tests replace the canvas with a stand-in, so these are the only
 // tests that select, drag, rotate and export the real one.
 import { readFile } from 'node:fs/promises'
-import { drag, expect, layer, picture, rotateHandle, selectionBar, test } from './app.js'
+import { drag, expect, layer, picture, rotateHandle, selectionBar, serveFonts, test } from './app.js'
 
 const tilt = async (page) => parseInt((await page.locator('label', { hasText: 'Tilt' }).innerText()).replace(/\D*(-?\d+)°.*/s, '$1'))
 
@@ -23,41 +23,41 @@ test('dragging the text moves it, and Undo puts it back', async ({ editor }) => 
   await expect.poll(async () => Math.round((await selectionBar(editor).boundingBox()).x - before.x)).toBe(0)
 })
 
-test('the selection bar stays with the text when its font arrives late', async ({ editor }) => {
-  // Tilted, a text is higher the wider its letters are, and the bar lies above it.
-  const handle = await rotateHandle(editor)
-  await drag(editor, handle, { x: handle.x + 120, y: handle.y + 60 })
-  await expect(selectionBar(editor)).toBeVisible()
-  await editor.getByRole('button', { name: 'Save', exact: true }).click()
-  const place = async () => {
-    const { x, y } = await selectionBar(editor).boundingBox()
-    return [Math.round(x), Math.round(y)]
-  }
-  const load = async () => {
-    await editor.reload()
+for (const late of ['font', 'list']) {
+  test(`the headline is measured again when its font arrives late (the ${late})`, async ({ editor }) => {
+    // Tilted, a text is higher the wider its letters are, and the bar lies below it.
+    const handle = await rotateHandle(editor)
+    await drag(editor, handle, { x: handle.x + 120, y: handle.y + 60 })
+    await expect(selectionBar(editor)).toBeVisible()
+    const place = async () => {
+      const { x, y } = await selectionBar(editor).boundingBox()
+      return [Math.round(x), Math.round(y)]
+    }
+    const right = await place()
+    await editor.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(editor.getByRole('status').filter({ hasText: /saved/i })).toBeAttached()
+
+    // Until its font is there, a letter is half as wide as it should be.
+    await editor.addInitScript(() => {
+      const measure = CanvasRenderingContext2D.prototype.measureText
+      CanvasRenderingContext2D.prototype.measureText = function (text) {
+        const real = measure.call(this, text)
+        const here = [...document.fonts].some((face) => face.family.includes('Montserrat') && face.status === 'loaded')
+        return here ? real : new Proxy(real, { get: (o, key) => o[key] * 0.5 })
+      }
+    })
+    let arrive
+    await editor.unrouteAll()
+    await serveFonts(editor, late, new Promise((resolve) => { arrive = resolve }))
+    // Not until everything has loaded: what we hold back holds that up too.
+    await editor.reload({ waitUntil: 'domcontentloaded' })
     await layer(editor, 'Headline text').click()
     await expect(selectionBar(editor)).toBeVisible()
-  }
-  await load()
-  await editor.evaluate(() => document.fonts.ready.then(() => {}))
-  const right = await place()
-
-  // The system's own font is much narrower here, and the text's font comes when we say.
-  await editor.addInitScript(() => {
-    const measure = CanvasRenderingContext2D.prototype.measureText
-    CanvasRenderingContext2D.prototype.measureText = function (text) {
-      const real = measure.call(this, text)
-      return document.fonts.check(this.font) ? real : new Proxy(real, { get: (o, key) => o[key] * 0.5 })
-    }
+    expect(await place()).not.toEqual(right)
+    arrive()
+    await expect.poll(place).toEqual(right)
   })
-  let arrive
-  const arrived = new Promise((resolve) => { arrive = resolve })
-  await editor.route(/\.woff2?/, async (route) => { await arrived; await route.continue() })
-  await load()
-  expect(await place()).not.toEqual(right)
-  arrive()
-  await expect.poll(place).toEqual(right)
-})
+}
 
 test('the selection bar goes away while the object is dragged', async ({ editor }) => {
   const text = await textMiddle(editor)
