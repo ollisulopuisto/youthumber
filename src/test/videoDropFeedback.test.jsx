@@ -13,6 +13,9 @@ afterEach(() => {
   container?.remove()
   root = container = undefined
   vi.useRealTimers()
+  // jsdom has none of its own; cardUnderPointer adds one, and the next test must not find it.
+  delete document.elementFromPoint
+  document.querySelectorAll('[data-speaker-id]').forEach((card) => card.remove())
 })
 
 function render(element) {
@@ -153,7 +156,6 @@ describe('VideoDropFeedback over a speaker card', () => {
     drag('dragenter')
     expect(card.getAttribute('data-drop-target')).toBe('true')
     expect(screen.queryByText(/Left · Host/)).not.toBeNull()
-    card.remove()
   })
 
   it('un-marks the card when the drag leaves', () => {
@@ -162,7 +164,6 @@ describe('VideoDropFeedback over a speaker card', () => {
     drag('dragenter')
     drag('dragleave')
     expect(card.getAttribute('data-drop-target')).not.toBe('true')
-    card.remove()
   })
 
   it('un-marks the card on drop', () => {
@@ -171,6 +172,5 @@ describe('VideoDropFeedback over a speaker card', () => {
     drag('dragenter')
     drag('drop')
     expect(card.getAttribute('data-drop-target')).not.toBe('true')
-    card.remove()
   })
 })

@@ -1,6 +1,6 @@
-// Selkeä, "Controls beside the content", "A budget for marks on the content" and "Depth": the
-// controls are a level of their own with soft buttons, the picture's marks are white in both
-// themes, and an ordinary row is quiet until it is pointed at or selected.
+// Selkeä, "A budget for marks on the content": the picture's marks are white in both themes, and
+// an ordinary row is quiet until it is pointed at or selected. How the controls look beside the
+// picture is measured in browser-tests/looks.spec.js.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, createElement as h } from 'react'
@@ -12,38 +12,6 @@ import { createDefaultProject } from '../modules/thumbnail/thumbnailState'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const read = (path) => readFileSync(join('src', path), 'utf8')
-// What is always on screen beside the picture; dialogs keep outlined buttons.
-const BESIDE = ['Toolbar', 'LayersPanel', 'PropertiesPanel', 'SpeakerSlotsPanel', 'BugPanel', 'DecorPanel', 'StickerPanel', 'TexturePicker', 'MattingModelBanner']
-const beside = BESIDE.map((name) => ({ name, text: read(`components/ThumbnailEditor/${name}.jsx`) }))
-const withMatch = (re) => beside.filter(({ text }) => re.test(text)).map(({ name }) => name)
-
-describe('controls beside the content', () => {
-  it('has soft buttons there, none with an outline', () => {
-    expect(withMatch(/border-line-strong(?! rounded-md)[^\n]*(?:button|hover:bg)|hover:bg-surface-hover[^'"`\n]*border-line-strong/)).toEqual([])
-    expect(withMatch(/bg-surface-panel/)).toEqual([])
-    expect(beside.filter(({ text }) => text.includes('button-soft')).length).toBeGreaterThan(6)
-  })
-  it('puts the controls on one level and the picture on another', () => {
-    const app = read('App.jsx')
-    expect(app.match(/ref=\{canvasAreaRef\} className="[^"]*/)[0]).toMatch(/bg-surface-panel/)
-    expect(app.match(/controls-sm min-w-0[^"]*/)[0]).toMatch(/bg-surface-raised/)
-    expect(read('components/ThumbnailEditor/Toolbar.jsx').match(/<header className="[^"]*/)[0]).toMatch(/bg-surface-raised/)
-  })
-  it('joins the buttons that are a choice of one, with one look for all', () => {
-    expect(withMatch(/bg-surface-active ring-1/)).toEqual([])
-  })
-  it('keeps the accent for Export and the selection', () => {
-    expect(withMatch(/bg-accent-fill/)).toEqual(['Toolbar'])
-    expect(withMatch(/accent-accent/)).toEqual([])
-  })
-})
-
-describe('depth', () => {
-  it('has no shadow on the bar that acts on the selected object', () => {
-    expect(read('components/ThumbnailEditor/SelectionActionBar.jsx')).not.toMatch(/shadow-raised/)
-  })
-})
-
 describe('marks on the picture', () => {
   it('are white with a dark edge, never the accent', () => {
     const tokens = read('styles/content-tokens.css')

@@ -63,6 +63,17 @@ test('on a desktop the whole picture and the controls show at once; the controls
   expect(canvas.width).toBeGreaterThan(600)
   expect(canvas.x + canvas.width).toBeLessThanOrEqual(side.x)
   expect(side.y + side.height).toBeLessThanOrEqual(900)
+  // The speakers take at most 40 % of the height, under the picture, and end where the window does.
+  const speakers = await editor.getByText('Upload background photo').evaluate((e) => {
+    const area = document.querySelector('[aria-label="Properties"]').parentElement.parentElement.lastElementChild
+    const { y, height, right } = area.getBoundingClientRect()
+    return { holds: area.contains(e), y, height, right }
+  })
+  expect(speakers.holds).toBe(true)
+  expect(speakers.y).toBeGreaterThanOrEqual(canvas.y + canvas.height)
+  expect(speakers.height).toBeLessThanOrEqual(361)
+  expect(speakers.y + speakers.height).toBeLessThanOrEqual(900)
+  expect(speakers.right).toBeLessThanOrEqual(side.x + 1)
   await editor.mouse.move(side.x + 200, side.y + 400)
   await editor.mouse.wheel(0, 400)
   await expect.poll(() => properties.locator('..').evaluate((e) => e.scrollTop)).toBeGreaterThan(100)

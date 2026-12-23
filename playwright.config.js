@@ -19,6 +19,7 @@ export default defineConfig({
     locale: 'en-US',
     colorScheme: 'light',
     viewport: { width: 1440, height: 900 },
+    actionTimeout: 5_000,
     screenshot: 'only-on-failure',
   },
   webServer: {

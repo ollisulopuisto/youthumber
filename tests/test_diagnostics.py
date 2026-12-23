@@ -96,8 +96,7 @@ def test_mac_log_path(monkeypatch, tmp_path):
 def test_probe_reports_success_and_stops(caplog):
     window = FakeWindow(["function:pick_video_file,set_native_menu"])
     with caplog.at_level(logging.INFO, logger="youthumber.diagnostics"):
-        diagnostics.install_bridge_probe(window, interval=0.01, max_attempts=5)
-        _wait_for(window, lambda: window.calls >= 1)
+        _run_probe(window, 5)
     assert window.calls == 1
     assert any("bridge ok" in r.message for r in caplog.records)
 
@@ -105,16 +104,16 @@ def test_probe_reports_success_and_stops(caplog):
 def test_probe_retries_after_exception_then_succeeds(caplog):
     window = FakeWindow([RuntimeError("boom"), "function:pick_video_file"])
     with caplog.at_level(logging.INFO, logger="youthumber.diagnostics"):
-        diagnostics.install_bridge_probe(window, interval=0.01, max_attempts=5)
-        _wait_for(window, lambda: window.calls >= 2)
+        _run_probe(window, 5)
+    assert window.calls == 2
     assert any("bridge ok" in r.message for r in caplog.records)
 
 
 def test_probe_logs_error_when_bridge_never_appears(caplog):
     window = FakeWindow(["pywebview-missing"] * 5)
     with caplog.at_level(logging.INFO, logger="youthumber.diagnostics"):
-        diagnostics.install_bridge_probe(window, interval=0.01, max_attempts=3)
-        _wait_for(window, lambda: window.calls >= 3)
+        _run_probe(window, 3)
+    assert window.calls == 3
     assert any(
         "unavailable" in r.message for r in caplog.records if r.levelno >= logging.ERROR
     )
@@ -123,25 +122,18 @@ def test_probe_logs_error_when_bridge_never_appears(caplog):
 def test_probe_logs_loaded_event(caplog):
     window = FakeWindow(["function:pick_video_file"])
     with caplog.at_level(logging.INFO, logger="youthumber.diagnostics"):
-        diagnostics.install_bridge_probe(window, interval=0.01, max_attempts=5)
+        _run_probe(window, 5)
         window.events.loaded.fire()
-        _wait_for(window, lambda: window.calls >= 1)
     assert any("loaded event" in r.message for r in caplog.records)
 
 
-def _wait_for(window, condition, timeout=5.0):
-    deadline = threading.Event()
-
-    def poll():
-        while not condition():
-            if deadline.wait(0.01):
-                return
-
-    thread = threading.Thread(target=poll, daemon=True)
-    thread.start()
-    deadline.wait(timeout)
-    deadline.set()
-    thread.join(timeout=1.0)
+def _run_probe(window, max_attempts):
+    """Run the probe to its end: what it logs last is written before its thread ends."""
+    diagnostics.install_bridge_probe(window, interval=0.01, max_attempts=max_attempts)
+    for thread in threading.enumerate():
+        if thread.name == "yt-bridge-probe":
+            thread.join(timeout=5.0)
+            assert not thread.is_alive()
 
 
 def test_faulthandler_guarded_when_stderr_missing(monkeypatch):
@@ -166,10 +158,7 @@ def test_probe_stops_when_pywebview_never_ready(caplog):
         [NotReady("Main window failed to start"), "function:pick_video_file"]
     )
     with caplog.at_level(logging.INFO, logger="youthumber.diagnostics"):
-        diagnostics.install_bridge_probe(window, interval=0.01, max_attempts=5)
-        _wait_for(window, lambda: window.calls >= 1)
-        deadline = threading.Event()
-        deadline.wait(0.2)
+        _run_probe(window, 5)
     assert window.calls == 1
     assert any(
         "never became ready" in r.message

@@ -9,6 +9,8 @@ frontend:
   - 'tsconfig.json'
   - 'vite.config.js'
   - 'vitest.config.ts'
+  - 'playwright.config.js'
+  - 'browser-tests/**'
   - '.github/workflows/**'
   - '.github/filters.yml'
 

@@ -39,23 +39,7 @@ async function mount() {
   await act(async () => { root.render(h(App)) })
 }
 
-describe('workspace and export defaults', () => {
-  it('lets Layers and Properties span the canvas and speaker rows on desktop', async () => {
-    await mount()
-    const properties = host.querySelector('[aria-label="Properties"]')
-    const sidebar = properties.parentElement
-    expect(sidebar.children).toHaveLength(2) // Layers and Properties remain separate cards.
-    expect(sidebar.className).toContain('xl:row-span-2')
-    expect(sidebar.className).toContain('xl:col-start-2')
-    expect(sidebar.className).toContain('xl:row-start-1')
-    expect(sidebar.className).toContain('xl:overflow-y-auto')
-    expect(sidebar.parentElement.className).toContain('xl:grid-rows-[minmax(0,1fr)_auto]')
-    const speakers = sidebar.parentElement.lastElementChild
-    expect(speakers.className).toContain('xl:max-h-[40vh]')
-    expect(speakers.className).toContain('xl:min-h-0')
-    expect(speakers.className).toContain('xl:overflow-y-auto')
-  })
-
+describe('export defaults', () => {
   it('exports 1080p initially and honors later 720p choices', async () => {
     await mount()
     // Format and size live on the Export step of the header.
