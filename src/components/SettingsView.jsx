@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LANGUAGES, languagePreference, setLanguagePreference, t, useLanguage } from '../i18n/i18n'
+import { LANGUAGES, setLanguagePreference, t, useLanguage, useLanguagePreference } from '../i18n/i18n'
 import { buttonText } from '../modules/commands/buttonText'
 import { setDensity, useDensity } from '../services/density'
 import Icon from './Icon'
@@ -20,11 +20,12 @@ function Row({ label, id, help, children }) {
 }
 
 function GeneralPane() {
+  const preference = useLanguagePreference()
   return (
     <Row label={t('settings.language')} id="settings-language" help={t('settings.languageHelp')}>
       <select
         id="settings-language"
-        value={languagePreference()}
+        value={preference}
         onChange={(e) => setLanguagePreference(e.target.value)}
         className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-md"
       >

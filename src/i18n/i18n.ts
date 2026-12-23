@@ -71,6 +71,11 @@ export function useLanguage(): Language {
   return useSyncExternalStore(onLanguageChange, language)
 }
 
+/** The user's choice as state. It can change while the language stays: from the system's to the same one by name. */
+export function useLanguagePreference(): LanguagePreference {
+  return useSyncExternalStore(onLanguageChange, languagePreference)
+}
+
 function fill(words: Record<string, string>, key: string, values: Record<string, unknown>): string {
   // Both languages use the singular for exactly one.
   const text = (values.count === 1 && words[`${key}.one`]) || words[key] || key
