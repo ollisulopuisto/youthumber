@@ -43,6 +43,18 @@ it('changes the language at once and remembers it', () => {
   expect(localStorage.getItem('language')).toBe('fi')
 })
 
+it('shows the choice even when the language stays the same', () => {
+  const select = container.querySelector('select')
+  for (const choice of ['en', 'system']) {
+    act(() => {
+      select.value = choice
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(language()).toBe('en')
+    expect(select.value).toBe(choice)
+  }
+})
+
 it('changes the density at once and remembers it', () => {
   act(() => byText('Appearance').click())
   expect(container.querySelector('h1').textContent).toBe('Appearance')
