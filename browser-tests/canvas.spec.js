@@ -23,6 +23,42 @@ test('dragging the text moves it, and Undo puts it back', async ({ editor }) => 
   await expect.poll(async () => Math.round((await selectionBar(editor).boundingBox()).x - before.x)).toBe(0)
 })
 
+test('the selection bar stays with the text when its font arrives late', async ({ editor }) => {
+  // Tilted, a text is higher the wider its letters are, and the bar lies above it.
+  const handle = await rotateHandle(editor)
+  await drag(editor, handle, { x: handle.x + 120, y: handle.y + 60 })
+  await expect(selectionBar(editor)).toBeVisible()
+  await editor.getByRole('button', { name: 'Save', exact: true }).click()
+  const place = async () => {
+    const { x, y } = await selectionBar(editor).boundingBox()
+    return [Math.round(x), Math.round(y)]
+  }
+  const load = async () => {
+    await editor.reload()
+    await layer(editor, 'Headline text').click()
+    await expect(selectionBar(editor)).toBeVisible()
+  }
+  await load()
+  await editor.evaluate(() => document.fonts.ready.then(() => {}))
+  const right = await place()
+
+  // The system's own font is much narrower here, and the text's font comes when we say.
+  await editor.addInitScript(() => {
+    const measure = CanvasRenderingContext2D.prototype.measureText
+    CanvasRenderingContext2D.prototype.measureText = function (text) {
+      const real = measure.call(this, text)
+      return document.fonts.check(this.font) ? real : new Proxy(real, { get: (o, key) => o[key] * 0.5 })
+    }
+  })
+  let arrive
+  const arrived = new Promise((resolve) => { arrive = resolve })
+  await editor.route(/\.woff2?/, async (route) => { await arrived; await route.continue() })
+  await load()
+  expect(await place()).not.toEqual(right)
+  arrive()
+  await expect.poll(place).toEqual(right)
+})
+
 test('the selection bar goes away while the object is dragged', async ({ editor }) => {
   const text = await textMiddle(editor)
   await editor.mouse.move(text.x, text.y)
