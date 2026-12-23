@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-23: version 26.12.23.4, basic commands in the top row
+
+Releases #220: Projects, Commands and Settings are in the top row on every step, and the
+selection bar follows the picture when the toolbar changes height (`watchPlace`). Checked in
+Chromium only, not yet on a real Mac. Tag `v26.12.23.4` is created by hand.
+
 ## 2026-12-23: version 26.12.23.3, controls beside the picture
 
 Releases #218: Selkeä's decisions of 2026-12-23 (soft buttons, controls on a surface of their
