@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.23.4] - 2026-12-23
+
 ### Changed
 
 - Projects, Commands and Settings are always in the top row, in the same place in every step. In a narrow window they show as icons.
