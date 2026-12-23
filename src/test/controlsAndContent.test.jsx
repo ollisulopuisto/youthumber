@@ -11,7 +11,7 @@ import { handleColors } from '../modules/thumbnail/handleColors'
 import { createDefaultProject } from '../modules/thumbnail/thumbnailState'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
-const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8')
+const read = (path) => readFileSync(join('src', path), 'utf8')
 // What is always on screen beside the picture; dialogs keep outlined buttons.
 const BESIDE = ['Toolbar', 'LayersPanel', 'PropertiesPanel', 'SpeakerSlotsPanel', 'BugPanel', 'DecorPanel', 'StickerPanel', 'TexturePicker', 'MattingModelBanner']
 const beside = BESIDE.map((name) => ({ name, text: read(`components/ThumbnailEditor/${name}.jsx`) }))

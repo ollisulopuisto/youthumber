@@ -1,4 +1,5 @@
 // REPRO (Palette): Toolbar buttons must have focus-visible styling for keyboard users.
+import { readFileSync } from 'node:fs'
 import { createRoot } from 'react-dom/client'
 import { act, createElement as h } from 'react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
@@ -63,7 +64,7 @@ describe('Toolbar keyboard accessibility', () => {
     buttons.forEach(expectFocusRing)
   })
 
-  it('focus outlines are inset for buttons inside an overflow-hidden group, so they are not clipped', async () => {
+  it('focus outlines are inset for buttons inside a joined group, so they are not clipped', async () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -100,7 +101,7 @@ describe('Toolbar keyboard accessibility', () => {
     const buttons = Array.from(container.querySelectorAll('button'))
     const clippedBy = (btn) => {
       for (let el = btn.parentElement; el && el !== container; el = el.parentElement) {
-        if (el.className.split(/\s+/).includes('overflow-hidden')) return el
+        if (el.className.split(/\s+/).includes('segmented')) return el
       }
       return null
     }
@@ -109,8 +110,10 @@ describe('Toolbar keyboard accessibility', () => {
     for (const btn of clipped) {
       expect(
         btn.className,
-        `Button "${btn.textContent}" sits in an overflow-hidden group; its outline is clipped unless inset`
-      ).toContain('focus-visible:-outline-offset-2')
+        `Button "${btn.textContent}" sits in a joined group; its outline is clipped unless inset`
+      ).toMatch(/(^| )segment( |$)/)
     }
+    const css = readFileSync('src/styles/index.css', 'utf8')
+    expect(css).toMatch(/\.segment:focus-visible \{\s*outline-offset: -2px;/)
   })
 })
