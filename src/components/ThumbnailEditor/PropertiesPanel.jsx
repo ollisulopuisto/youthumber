@@ -4,7 +4,6 @@ import { useCallback } from 'react'
 import { backgroundGradientPresets } from '../../data/backgroundGradients'
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import { cssGradient } from '../../modules/thumbnail/backgroundRender'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
 import FontPicker from './FontPicker'
 import TexturePicker from './TexturePicker'
 import DecorPanel from './DecorPanel'
@@ -19,6 +18,8 @@ import {
   SPLASH_STYLES,
   newSplashSeed,
 } from '../../modules/thumbnail/textEffects'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
 
 // "Blurred speaker photo" background: enough blur to read as a soft studio backdrop,
 // darkened so the cutouts and headline stand out. Starting points; both are sliders.
@@ -92,7 +93,7 @@ function SegmentedButtons({ options, value, onChange, label }) {
               : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
           }`}
         >
-          {option.label}
+          {buttonText(option.label)}
         </button>
       ))}
     </div>
@@ -194,29 +195,26 @@ function PropertiesPanel({
             <div className="flex gap-1">
               <button
                 onClick={() => onDuplicateText(extraText.id)}
-                title={shortcutTitle('duplicate', 'Duplicate')}
-                aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+                {...commandProps('duplicate')}
                 className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
               >
-                Duplicate
+                {buttonText('Duplicate')}
               </button>
               <button
                 onClick={() => onRemoveText(extraText.id)}
-                title={shortcutTitle('delete', 'Delete')}
-                aria-keyshortcuts={ariaKeyShortcuts('delete')}
+                {...commandProps('delete')}
                 className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
               >
-                Delete
+                {buttonText('Delete')}
               </button>
             </div>
           ) : (
             <button
               onClick={() => onDuplicateText('text')}
-              title={shortcutTitle('duplicate', 'Duplicate')}
-              aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+              {...commandProps('duplicate')}
               className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             >
-              Duplicate
+              {buttonText('Duplicate')}
             </button>
           )}
         </div>
@@ -306,7 +304,7 @@ function PropertiesPanel({
                 onClick={() => onUpdateText({ ...look.style, splashSeed: newSplashSeed() })}
                 className="py-1 rounded-sm bg-surface-panel text-ink hover:bg-surface-hover text-xs font-medium"
               >
-                {look.name}
+                {buttonText(look.name)}
               </button>
             ))}
           </div>
@@ -402,7 +400,7 @@ function PropertiesPanel({
                         : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
                     }`}
                   >
-                    {style.label}
+                    {buttonText(style.label)}
                   </button>
                 ))}
               </div>
@@ -511,7 +509,7 @@ function PropertiesPanel({
                 className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
                 title="Draw the splash with a new random shape"
               >
-                Shuffle
+                {buttonText('Shuffle')}
               </button>
             </div>
             <LoudSwatches label="Splash colour" onPick={(splashColor) => onUpdateText({ splashColor })} />
@@ -534,9 +532,10 @@ function PropertiesPanel({
           </h3>
           <button
             onClick={() => onResetSpeakerTransform(selectedLayer)}
+            {...commandProps('resetPosition')}
             className="text-xs text-ink-secondary hover:text-ink underline"
           >
-            Reset position
+            {buttonText('Reset position')}
           </button>
         </div>
 
@@ -625,13 +624,14 @@ function PropertiesPanel({
             onClick={() =>
               onUpdateSpeakerTransform(selectedLayer, { flipX: !transform.flipX })
             }
+            {...commandProps('flip')}
             className={`w-full py-1.5 rounded-sm font-medium border text-sm transition-colors flex items-center justify-center gap-1.5 ${
               transform.flipX
                 ? 'bg-surface-active border-line-strong text-ink'
                 : 'bg-surface-panel border-line-strong text-ink-secondary hover:bg-surface-hover'
             }`}
           >
-            <span>↔ Flip horizontally</span>
+            <span>{buttonText('↔ Flip horizontally')}</span>
           </button>
         </div>
 
@@ -651,9 +651,10 @@ function PropertiesPanel({
                     invert: false,
                   })
                 }
+                {...commandProps('resetMask')}
                 className="text-xs text-ink-secondary hover:text-ink underline"
               >
-                Reset mask
+                {buttonText('Reset mask')}
               </button>
             </div>
 
@@ -804,7 +805,7 @@ function PropertiesPanel({
                 onClick={() => onUpdateBackground({ color: bg.color || '#111827', type: 'solid' })}
                 className="text-xs text-danger-text hover:underline font-medium"
               >
-                Clear
+                {buttonText('Clear')}
               </button>
             )}
           </div>
@@ -910,7 +911,7 @@ function PropertiesPanel({
                   className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
                   title="Use this speaker's photo, blurred, as the background"
                 >
-                  Blurred {speakerLabel(project, s.id)}
+                  {buttonText('Blurred')}{' '}{speakerLabel(project, s.id)}
                 </button>
               ))}
             </div>

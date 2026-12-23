@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { buttonText } from '../../modules/commands/buttonText'
 
 /**
  * Two questions the export can ask. 'exists': the file is already there; Replace, Keep both
@@ -60,18 +61,18 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
           {kind === 'exists' ? (
             <>
               <button ref={safeRef} className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('cancel')}>
-                Cancel
+                {buttonText('Cancel')}
               </button>
               <button className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('keep')}>
-                Keep both
+                {buttonText('Keep both')}
               </button>
               <button className={`${button} bg-danger text-on-danger font-semibold`} onClick={() => onChoose('replace')}>
-                Replace
+                {buttonText('Replace')}
               </button>
             </>
           ) : (
             <button ref={safeRef} className={`${button} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`} onClick={() => onChoose('cancel')}>
-              OK
+              {buttonText('OK')}
             </button>
           )}
         </div>

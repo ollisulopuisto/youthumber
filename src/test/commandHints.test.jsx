@@ -7,7 +7,7 @@ import ts from 'typescript'
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ICON_NAMES } from '../components/Icon'
+import { ICON_NAMES } from '../components/iconPaths'
 import CommandPalette from '../components/ThumbnailEditor/CommandPalette'
 import { COMMANDS, commandTooltip, searchCommands } from '../modules/commands/commands'
 import { commandProps } from '../modules/commands/commandProps'
@@ -83,7 +83,7 @@ const HANDLERS = {
   threshold: 'resetMask',
 }
 
-const dir = join(__dirname, '..', 'components')
+const dir = join(import.meta.dirname, '..', 'components')
 const files = (d) =>
   readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? files(join(d, e.name)) : e.name.endsWith('.jsx') ? [join(d, e.name)] : []

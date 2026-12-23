@@ -1,7 +1,8 @@
 import { findElement } from '../../data/elements'
 import { LOUD_COLORS } from '../../modules/thumbnail/textEffects'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
 import ElementPreview from './ElementPreview'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
 
 function ColorRow({ label, value, onChange }) {
   return (
@@ -72,18 +73,16 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
           <button
             onClick={() => onDuplicate(sticker.id)}
             className={BUTTON}
-            title={shortcutTitle('duplicate', 'Duplicate')}
-            aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+            {...commandProps('duplicate')}
           >
-            Duplicate
+            {buttonText('Duplicate')}
           </button>
           <button
             onClick={() => onRemove(sticker.id)}
-            title={shortcutTitle('delete', 'Delete')}
-            aria-keyshortcuts={ariaKeyShortcuts('delete')}
+            {...commandProps('delete')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
           >
-            Delete
+            {buttonText('Delete')}
           </button>
         </div>
       </div>
@@ -91,8 +90,8 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
       {/* How it sits with the headline */}
       <div className="flex flex-wrap gap-1.5">
         {spec.fit && (
-          <button onClick={() => onFit(sticker.id)} className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong">
-            Fit to headline
+          <button onClick={() => onFit(sticker.id)} {...commandProps('fitToHeadline')} className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong">
+            {buttonText('Fit to headline')}
           </button>
         )}
         <div className="flex rounded-sm border border-line overflow-hidden text-xs" role="group" aria-label="Order">
@@ -101,19 +100,20 @@ function StickerPanel({ project, sticker, onUpdate, onRemove, onDuplicate, onFit
             { behind: false, label: 'In front' },
           ].map((option) => (
             <button
-              key={option.label}
+              key={buttonText(option.label)}
               onClick={() => onBehindText(sticker.id, option.behind)}
+              {...commandProps(option.behind ? 'behindText' : 'inFrontOfText')}
               aria-pressed={isBehindText === option.behind}
               className={`px-2 py-1 ${
                 isBehindText === option.behind ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
               }`}
             >
-              {option.label}
+              {buttonText(option.label)}
             </button>
           ))}
         </div>
-        <button onClick={() => update({ flipX: !sticker.flipX })} className={BUTTON}>
-          ↔ Flip
+        <button onClick={() => update({ flipX: !sticker.flipX })} {...commandProps('flip')} className={BUTTON}>
+          {buttonText('↔ Flip')}
         </button>
       </div>
 

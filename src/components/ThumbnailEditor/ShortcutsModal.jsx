@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
 import { SHORTCUTS, SHORTCUT_GROUPS, bindingKeys, isMacPlatform } from '../../modules/shortcuts/shortcuts'
+import { commandForShortcut } from '../../modules/commands/commands'
 import Kbd from './Kbd'
 
 /** Every keyboard shortcut, grouped. Opens with ? or the toolbar's keyboard button; Esc closes. */
@@ -64,7 +65,10 @@ function ShortcutsModal({ onClose }) {
                     key={shortcut.id}
                     className="flex items-center justify-between gap-3 py-1.5 border-b border-line-subtle last:border-b-0"
                   >
-                    <dt className="text-sm text-ink-secondary">{shortcut.label}</dt>
+                    <dt className="text-sm text-ink">
+                      {shortcut.label}
+                      <span className="block text-xs text-ink-secondary">{commandForShortcut(shortcut.id)?.hint}</span>
+                    </dt>
                     <dd className="flex items-center gap-1.5 shrink-0">
                       {shortcut.bindings.map((binding, i) => (
                         <span key={i} className="flex items-center gap-1">

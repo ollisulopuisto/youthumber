@@ -2,6 +2,8 @@ import { memo, useRef } from 'react'
 import { useDesktopVideoScanAvailable } from '../../services/videoScan'
 import { positionLabels } from '../../modules/thumbnail/layouts'
 import MattingModelBanner from './MattingModelBanner'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
 
 
 // Monochrome line icon (follows the current text color), instead of an emoji.
@@ -111,9 +113,10 @@ const SpeakerCard = memo(function SpeakerCard({
           {hasSource && (
             <button
               onClick={() => onRemoveSpeaker(speaker.id)}
+              {...commandProps('delete', 'Clear photo')}
               className="text-xs text-danger-text font-medium px-1.5 py-0.5 rounded-sm hover:bg-danger-subtle transition-colors"
             >
-              Clear
+              {buttonText('Clear')}
             </button>
           )}
         </div>
@@ -126,7 +129,7 @@ const SpeakerCard = memo(function SpeakerCard({
             className="border-2 border-dashed border-line hover:border-line-strong rounded-md p-4 flex flex-col items-center justify-center gap-1.5 bg-surface-raised hover:bg-surface-hover transition-colors text-center group"
           >
             <PhotoIcon className="w-7 h-7 text-ink-secondary group-hover:text-ink transition-colors" />
-            <span className="text-sm font-medium text-ink-secondary">Upload 1920×1080 photo</span>
+            <span className="text-sm font-medium text-ink-secondary">{buttonText('Upload photo (1920×1080)')}</span>
             <span className="text-xs text-ink-tertiary">JPG, PNG, WebP supported</span>
           </button>
           {videoScanAvailable && (
@@ -134,7 +137,7 @@ const SpeakerCard = memo(function SpeakerCard({
               onClick={() => onOpenVideoScan(speaker.id)}
               className="text-sm py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
             >
-              Pick a frame from a video
+              {buttonText('Pick a frame from a video')}
             </button>
           )}
         </div>
@@ -184,21 +187,22 @@ const SpeakerCard = memo(function SpeakerCard({
             <div className="flex flex-wrap items-center gap-1.5 mt-1">
               <button
                 onClick={() => onTriggerRemoveBackground(speaker.id)}
+                {...commandProps('removeBackground', hasCutout ? 'Re-run remover' : undefined)}
                 className={`flex-1 py-1.5 rounded-sm text-sm font-semibold transition-colors ${
                   hasCutout
                     ? 'bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
                     : 'bg-accent-fill hover:bg-accent-fill-hover text-on-accent'
                 }`}
               >
-                {hasCutout ? 'Re-run remover' : 'Remove background'}
+                {buttonText(hasCutout ? 'Re-run remover' : 'Remove background')}
               </button>
               {hasCutout && (
                 <button
                   onClick={() => onAutoFrameSpeaker(speaker.id)}
                   className="px-2 py-1.5 rounded-sm text-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
-                  title="Fit this person into their slot"
+                  {...commandProps('autoFrame')}
                 >
-                  Auto-frame
+                  {buttonText('Auto-frame')}
                 </button>
               )}
               <button
@@ -206,7 +210,7 @@ const SpeakerCard = memo(function SpeakerCard({
                 className="px-2 py-1.5 rounded-sm text-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
                 title="Replace with a new photo"
               >
-                Replace
+                {buttonText('Replace')}
               </button>
               {videoScanAvailable && (
                 <button
@@ -214,7 +218,7 @@ const SpeakerCard = memo(function SpeakerCard({
                   className="px-2 py-1.5 rounded-sm text-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
                   title="Pick a different frame from a video"
                 >
-                  Video
+                  {buttonText('Video')}
                 </button>
               )}
             </div>
@@ -227,7 +231,7 @@ const SpeakerCard = memo(function SpeakerCard({
                 className="w-full py-1.5 rounded-sm text-sm font-medium border bg-surface-panel border-line-strong text-ink hover:bg-surface-hover"
                 title="Paint the mask with a brush to fix what the remover got wrong"
               >
-                {speaker.manualMaskUrl ? 'Edit hand-painted mask…' : 'Edit mask by hand…'}
+                {buttonText(speaker.manualMaskUrl ? 'Edit hand-painted mask…' : 'Edit mask by hand…')}
               </button>
               {speaker.manualMaskUrl && (
                 <label className="flex items-center gap-2 text-sm text-ink-secondary cursor-pointer">
@@ -284,9 +288,9 @@ function SpeakerSlotsPanel({
           <button
             onClick={() => onMatchHeadSizes()}
             className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
-            title="Scale everyone so their heads are the same size, keeping each head in place"
+            {...commandProps('matchHeadSizes')}
           >
-            Match head sizes
+            {buttonText('Match head sizes')}
           </button>
         )}
         {videoScanAvailable && (
@@ -295,7 +299,7 @@ function SpeakerSlotsPanel({
             className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
             title="Scan one video and pick frames for every speaker"
           >
-            Pick speaker frames from a video
+            {buttonText('Pick speaker frames from a video')}
           </button>
         )}
       </div>
@@ -331,7 +335,7 @@ function SpeakerSlotsPanel({
                 onClick={onClearBackgroundImage}
                 className="text-xs text-danger-text font-medium px-1.5 py-0.5 rounded-sm hover:bg-danger-subtle transition-colors"
               >
-                Clear image
+                {buttonText('Clear image')}
               </button>
             )}
           </div>
@@ -345,7 +349,7 @@ function SpeakerSlotsPanel({
                 onClick={() => bgInputRef.current?.click()}
                 className="text-sm px-2.5 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
               >
-                Change photo
+                {buttonText('Change photo')}
               </button>
             </div>
           ) : (
@@ -354,7 +358,7 @@ function SpeakerSlotsPanel({
               className="border-2 border-dashed border-line hover:border-line-strong rounded-md p-3 flex flex-col items-center justify-center gap-1 bg-surface-raised hover:bg-surface-hover transition-colors text-center group"
             >
               <PhotoIcon className="w-6 h-6 text-ink-secondary group-hover:text-ink transition-colors" />
-              <span className="text-sm font-medium text-ink-secondary">Upload background photo</span>
+              <span className="text-sm font-medium text-ink-secondary">{buttonText('Upload background photo')}</span>
               <span className="text-xs text-ink-tertiary">Auto-fits 1280×720 canvas</span>
             </button>
           )}

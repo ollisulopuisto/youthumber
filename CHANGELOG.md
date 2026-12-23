@@ -4,6 +4,11 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Every command says what it does: in the tooltip of its button, under the list in the command palette, and in the keyboard shortcuts list. The palette also finds a command by the words of that sentence, and shows an icon for each.
+- On a Mac, buttons are written in Title Case, like the menus.
+
 ## [26.12.23.1] - 2026-12-23
 
 ### Changed

@@ -4,6 +4,7 @@ import { activeMaskUrl } from '../../modules/thumbnail/thumbnailState'
 import { createStrokeHistory } from '../../modules/thumbnail/maskStrokes'
 import { applyManualEdits } from '../../services/background-removal/composite'
 import { matchShortcut, formatBinding, getShortcut } from '../../modules/shortcuts/shortcuts'
+import { buttonText } from '../../modules/commands/buttonText'
 
 const PREVIEW_MAX = 1100
 const HARDNESS = 0.6
@@ -266,10 +267,10 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
         <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-line-subtle">
           <div className="flex gap-1.5" role="group" aria-label="Brush">
             <button className={toolClass(mode === 'erase')} aria-pressed={mode === 'erase'} onClick={() => setMode('erase')}>
-              Erase
+              {buttonText('Erase')}
             </button>
             <button className={toolClass(mode === 'restore')} aria-pressed={mode === 'restore'} onClick={() => setMode('restore')}>
-              Restore
+              {buttonText('Restore')}
             </button>
           </div>
           <label className="flex items-center gap-2 text-sm text-ink-secondary">
@@ -287,10 +288,10 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
           </label>
           <div className="flex gap-1.5 ml-auto">
             <button className={pill} onClick={undo} disabled={!canStep.undo} title={`Undo ${hint('undo')}`}>
-              Undo
+              {buttonText('Undo')}
             </button>
             <button className={pill} onClick={redo} disabled={!canStep.redo} title={`Redo ${hint('redo')}`}>
-              Redo
+              {buttonText('Redo')}
             </button>
           </div>
         </div>
@@ -328,14 +329,14 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
           <div className="flex gap-1.5">
             {speaker.manualMaskUrl && (
               <button className={pill} onClick={() => onApply(null)}>
-                Remove all edits
+                {buttonText('Remove all edits')}
               </button>
             )}
             <button className={pill} onClick={onClose}>
-              Cancel
+              {buttonText('Cancel')}
             </button>
             <button className={toolClass(true)} onClick={done} disabled={!ready}>
-              Done
+              {buttonText('Done')}
             </button>
           </div>
         </div>

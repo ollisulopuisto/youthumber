@@ -69,28 +69,28 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'newProject', label: 'New project', group: 'File', bindings: [{ mod: true, key: 'n' }], inInputs: true },
   { id: 'save', label: 'Save project', group: 'File', bindings: [{ mod: true, key: 's' }], inInputs: true },
   { id: 'export', label: 'Export thumbnail', group: 'File', bindings: [{ mod: true, key: 'e' }], inInputs: true },
-  { id: 'projects', label: 'Open projects', group: 'File', bindings: [{ mod: true, key: 'o' }], inInputs: true },
+  { id: 'projects', label: 'Open projects…', group: 'File', bindings: [{ mod: true, key: 'o' }], inInputs: true },
   {
     id: 'duplicate',
-    label: 'Duplicate selected text, logo or element',
+    label: 'Duplicate',
     group: 'Selection',
     bindings: [{ mod: true, key: 'd' }],
   },
   {
     id: 'delete',
-    label: 'Delete selected text, logo or element',
+    label: 'Delete',
     group: 'Selection',
     bindings: [{ key: 'Delete' }, { key: 'Backspace' }],
   },
   {
     id: 'nudge',
-    label: 'Move selection 1 px',
+    label: 'Move 1 px',
     group: 'Selection',
     bindings: ARROWS.map((key) => ({ key })),
   },
   {
     id: 'nudgeFar',
-    label: 'Move selection 10 px',
+    label: 'Move 10 px',
     group: 'Selection',
     bindings: ARROWS.map((key) => ({ shift: true, key })),
   },
@@ -104,7 +104,7 @@ export const SHORTCUTS: Shortcut[] = [
     bindings: [{ mod: true, key: 'k' }],
     inInputs: true,
   },
-  { id: 'help', label: 'Show keyboard shortcuts', group: 'Help', bindings: [{ shift: true, key: '?' }] },
+  { id: 'help', label: 'Keyboard shortcuts', group: 'Help', bindings: [{ shift: true, key: '?' }] },
   ...PALETTE_ROW_NUMBERS.map(
     (n): Shortcut => ({
       id: `paletteRow${n}`,

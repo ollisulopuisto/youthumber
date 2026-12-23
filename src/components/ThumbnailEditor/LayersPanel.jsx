@@ -4,6 +4,8 @@ import { withDecorLayer } from '../../modules/thumbnail/decor'
 import { COMMANDS } from '../../modules/commands/commands'
 import { useRef, useState } from 'react'
 import { findElement } from '../../data/elements'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
 
 function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer }) {
   const bugInput = useRef(null)
@@ -112,16 +114,17 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
           <span className="text-xs text-ink-tertiary tabular-nums">{layerOrder.length} items</span>
           <button
             onClick={onAddText}
+            {...commandProps('addText')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           >
-            + Text
+            {buttonText('+ Text')}
           </button>
           <button
             onClick={() => bugInput.current?.click()}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             title="Add a logo or bug image"
           >
-            + Bug
+            {buttonText('+ Bug')}
           </button>
           <input
             ref={bugInput}
@@ -136,9 +139,10 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
           />
           <button
             onClick={onAddElement}
+            {...commandProps('addElement')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           >
-            + Element
+            {buttonText('+ Element')}
           </button>
         </div>
       </div>
@@ -221,7 +225,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                     onClick={() => onDeleteLayer(layerId)}
                     aria-label={`Delete ${info.name}`}
                     className="w-6 h-6 rounded-sm flex items-center justify-center text-sm text-danger-text hover:bg-danger-subtle transition-colors"
-                    title="Delete layer (Delete)"
+                    {...commandProps('delete')}
                   >
                     <Icon name="trash" />
                   </button>

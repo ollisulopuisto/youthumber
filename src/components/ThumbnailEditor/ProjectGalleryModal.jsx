@@ -10,6 +10,7 @@ import {
   importProjectFromJSON,
 } from '../../modules/thumbnail/thumbnailStorage'
 import { describeSaveError } from '../../modules/thumbnail/newProject'
+import { buttonText } from '../../modules/commands/buttonText'
 
 function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
   const [projects, setProjects] = useState([])
@@ -125,7 +126,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
               onClick={() => fileInputRef.current?.click()}
               className="px-2.5 py-1 text-sm bg-surface-panel hover:bg-surface-hover text-ink rounded-sm border border-line-strong transition-colors"
             >
-              Import JSON
+              {buttonText('Import JSON')}
             </button>
             <button
               ref={closeRef}
@@ -176,7 +177,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                     className="px-2 py-1 text-sm bg-surface-active hover:bg-surface-hover rounded-sm text-ink border border-line-strong transition-colors"
                     title="Export JSON"
                   >
-                    Export
+                    {buttonText('Export')}
                   </button>
                   <button
                     onClick={(e) => handleDelete(e, item)}

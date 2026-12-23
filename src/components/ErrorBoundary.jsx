@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { buttonText } from '../modules/commands/buttonText'
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -48,13 +49,13 @@ class ErrorBoundary extends Component {
                 onClick={this.handleReset}
                 className="px-4 py-2 bg-surface-active text-ink rounded-sm text-md hover:bg-surface-active transition-colors"
               >
-                Try again
+                {buttonText('Try again')}
               </button>
               <button
                 onClick={this.handleReload}
                 className="px-4 py-2 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold rounded-sm text-md transition-colors"
               >
-                Reload app
+                {buttonText('Reload app')}
               </button>
             </div>
           </div>

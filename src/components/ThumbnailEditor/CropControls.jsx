@@ -1,4 +1,5 @@
 import { setCropEdge } from '../../modules/thumbnail/imageCrop'
+import { buttonText } from '../../modules/commands/buttonText'
 
 const EDGES = [
   ['left', 'Left'],
@@ -19,7 +20,7 @@ function CropControls({ crop, onChange }) {
           onClick={() => onChange(undefined)}
           className="text-xs px-2 py-0.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40"
         >
-          Reset crop
+          {buttonText('Reset crop')}
         </button>
       </div>
       {EDGES.map(([edge, label]) => {

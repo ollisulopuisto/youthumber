@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
+import { buttonText } from '../../modules/commands/buttonText'
 
 /** Changelog bullets lead with `**Lead.**` markdown bold; render it as bold. */
 function ItemText({ text }) {
@@ -83,7 +84,7 @@ function WhatsNewModal({ version, entries, onClose }) {
             onClick={onClose}
             className="px-3 py-1.5 text-md font-medium rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent transition-colors"
           >
-            Close
+            {buttonText('Close')}
           </button>
         </div>
       </div>

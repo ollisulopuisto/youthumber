@@ -1,5 +1,6 @@
 import CropControls from './CropControls'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
 
 const BUTTON = 'text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong'
 
@@ -37,18 +38,16 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
           <button
             onClick={() => onDuplicate(bug.id)}
             className={BUTTON}
-            title={shortcutTitle('duplicate', 'Duplicate')}
-            aria-keyshortcuts={ariaKeyShortcuts('duplicate')}
+            {...commandProps('duplicate')}
           >
-            Duplicate
+            {buttonText('Duplicate')}
           </button>
           <button
             onClick={() => onRemove(bug.id)}
-            title={shortcutTitle('delete', 'Delete')}
-            aria-keyshortcuts={ariaKeyShortcuts('delete')}
+            {...commandProps('delete')}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel text-ink border border-line-strong hover:text-danger-text hover:border-danger hover:bg-danger-subtle"
           >
-            Delete
+            {buttonText('Delete')}
           </button>
         </div>
       </div>
@@ -84,8 +83,8 @@ function BugPanel({ bug, onUpdate, onRemove, onDuplicate }) {
       <CropControls crop={bug.crop} onChange={(crop) => update({ crop })} />
 
       <div className="flex items-center gap-3">
-        <button onClick={() => update({ flipX: !bug.flipX })} className={BUTTON}>
-          ↔ Flip
+        <button onClick={() => update({ flipX: !bug.flipX })} {...commandProps('flip')} className={BUTTON}>
+          {buttonText('↔ Flip')}
         </button>
         <label className="flex items-center gap-2 text-sm text-ink-secondary cursor-pointer">
           <input

@@ -5,6 +5,7 @@ import {
   randomDecor,
 } from '../../modules/thumbnail/decor'
 import { LOUD_COLORS, newSplashSeed } from '../../modules/thumbnail/textEffects'
+import { buttonText } from '../../modules/commands/buttonText'
 
 /** Properties for the Graphics layer: which decorations are on, and each one's colour and place. */
 function DecorPanel({ decor, onUpdateDecor }) {
@@ -21,14 +22,14 @@ function DecorPanel({ decor, onUpdateDecor }) {
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             title="Same graphics, new random shapes"
           >
-            Shuffle
+            {buttonText('Shuffle')}
           </button>
           <button
             onClick={() => onUpdateDecor(randomDecor(LOUD_COLORS))}
             className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             title="A random loud combination"
           >
-            Surprise me
+            {buttonText('Surprise me')}
           </button>
         </div>
       </div>
@@ -86,7 +87,7 @@ function DecorPanel({ decor, onUpdateDecor }) {
                             : 'bg-surface-raised text-ink-secondary hover:bg-surface-hover'
                         }`}
                       >
-                        {position.label}
+                        {buttonText(position.label)}
                       </button>
                     ))}
                   </div>

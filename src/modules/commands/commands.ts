@@ -5,7 +5,7 @@
  * The work itself is done by the editor's handlers, handed over in a CommandContext.
  */
 import type { LayerId, ThumbnailProject } from '../../types/thumbnail'
-import { nudgeOffset, type ShortcutId } from '../shortcuts/shortcuts'
+import { nudgeOffset, shortcutTitle, type ShortcutId } from '../shortcuts/shortcuts'
 import { getSpeaker, speakerLabel } from '../thumbnail/thumbnailState'
 import { withDecorLayer } from '../thumbnail/decor'
 import { findElement } from '../../data/elements'
@@ -53,7 +53,12 @@ export interface CommandContext extends CommandState {
 
 export interface Command {
   id: string
+  /** The full name, in sentence case. */
   label: string
+  /** A name in components/Icon.jsx. */
+  icon: string
+  /** What the command does, in one sentence: the tooltip's second line, the palette and the shortcuts list. */
+  hint: string
   shortcutId?: ShortcutId
   /**
    * selection: acts on the selected layer; on the selection bar, right-click menu and palette.
@@ -152,6 +157,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'editText',
     label: 'Edit text',
+    icon: 'rename',
+    hint: 'Change the words of the selected text',
     scope: 'selection',
     onBar: true,
     appliesTo: is('headline', 'text'),
@@ -160,6 +167,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'removeBackground',
     label: 'Remove background',
+    icon: 'cut',
+    hint: 'Cut the person out of the photo',
     scope: 'selection',
     onBar: true,
     keywords: 'cutout',
@@ -173,6 +182,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'autoFrame',
     label: 'Auto-frame',
+    icon: 'scan-face',
+    hint: 'Fit the person into their slot by the position of the head',
     scope: 'selection',
     onBar: true,
     appliesTo: (id, project) => !!speakerOf(id, project)?.cutoutUrl,
@@ -181,6 +192,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'duplicate',
     label: 'Duplicate',
+    icon: 'copy',
+    hint: 'Make a copy of the selected text, logo or element',
     shortcutId: 'duplicate',
     scope: 'selection',
     onBar: true,
@@ -191,6 +204,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'delete',
     label: 'Delete',
+    icon: 'trash',
+    hint: 'Remove the selected layer, or the photo of a speaker',
     shortcutId: 'delete',
     scope: 'selection',
     onBar: true,
@@ -204,6 +219,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'fitToHeadline',
     label: 'Fit to headline',
+    icon: 'fit',
+    hint: 'Size and place the element to go with the headline',
     scope: 'selection',
     onBar: true,
     appliesTo: (id, project) => !!findElement(stickerOf(id, project)?.elementId)?.fit,
@@ -213,6 +230,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'behindText',
     label: 'Behind text',
+    icon: 'send-to-back',
+    hint: 'Put the element under the headline',
     scope: 'selection',
     onBar: true,
     appliesTo: (id, project) => !!stickerOf(id, project) && !isBehindText(id, project),
@@ -221,6 +240,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'inFrontOfText',
     label: 'In front of text',
+    icon: 'bring-to-front',
+    hint: 'Put the element over the headline',
     scope: 'selection',
     onBar: true,
     appliesTo: (id, project) => !!stickerOf(id, project) && isBehindText(id, project),
@@ -229,6 +250,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'flip',
     label: 'Flip',
+    icon: 'flip',
+    hint: 'Turn the layer left to right, as in a mirror image',
     scope: 'selection',
     onBar: true,
     keywords: 'mirror',
@@ -239,6 +262,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'resetPosition',
     label: 'Reset position',
+    icon: 'reset',
+    hint: 'Put the speaker back in their slot at the original size',
     scope: 'selection',
     onBar: true,
     appliesTo: is('speaker'),
@@ -247,6 +272,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'resetMask',
     label: 'Reset mask',
+    icon: 'eraser',
+    hint: 'Clear the feather, threshold and opacity set for the cutout',
     scope: 'selection',
     appliesTo: (id, project) => {
       const speaker = speakerOf(id, project)
@@ -257,6 +284,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'bringForward',
     label: 'Bring forward',
+    icon: 'up',
+    hint: 'Move the layer one step up in the stack',
     shortcutId: 'bringForward',
     scope: 'selection',
     appliesTo: (id, project) => !!layerKind(id, project) && id !== 'background',
@@ -269,6 +298,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'sendBackward',
     label: 'Send backward',
+    icon: 'older',
+    hint: 'Move the layer one step down in the stack',
     shortcutId: 'sendBackward',
     scope: 'selection',
     appliesTo: (id, project) => !!layerKind(id, project) && id !== 'background',
@@ -281,16 +312,38 @@ export const COMMANDS: Command[] = [
   {
     id: 'properties',
     label: 'Properties…',
+    icon: 'inspector',
+    hint: 'Show every setting of the selected layer',
     scope: 'selection',
     keywords: 'settings more',
     appliesTo: (id, project) => !!layerKind(id, project),
     run: (ctx) => ctx.showProperties(ctx.layerId!),
   },
-  { id: 'nudge', label: 'Move 1 px', shortcutId: 'nudge', scope: 'key', appliesTo: movable, run: nudge(false) },
-  { id: 'nudgeFar', label: 'Move 10 px', shortcutId: 'nudgeFar', scope: 'key', appliesTo: movable, run: nudge(true) },
+  {
+    id: 'nudge',
+    label: 'Move 1 px',
+    icon: 'move',
+    hint: 'Move the selected layer a little with the arrow keys',
+    shortcutId: 'nudge',
+    scope: 'key',
+    appliesTo: movable,
+    run: nudge(false),
+  },
+  {
+    id: 'nudgeFar',
+    label: 'Move 10 px',
+    icon: 'move',
+    hint: 'Move the selected layer further with Shift and the arrow keys',
+    shortcutId: 'nudgeFar',
+    scope: 'key',
+    appliesTo: movable,
+    run: nudge(true),
+  },
   {
     id: 'deselect',
     label: 'Deselect',
+    icon: 'select',
+    hint: 'Leave the layer as it is and select nothing',
     shortcutId: 'deselect',
     scope: 'app',
     appliesTo: (id) => !!id,
@@ -299,6 +352,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'undo',
     label: 'Undo',
+    icon: 'undo',
+    hint: 'Take back the last change',
     shortcutId: 'undo',
     scope: 'app',
     appliesTo: always,
@@ -308,16 +363,29 @@ export const COMMANDS: Command[] = [
   {
     id: 'redo',
     label: 'Redo',
+    icon: 'redo',
+    hint: 'Do again what was just taken back',
     shortcutId: 'redo',
     scope: 'app',
     appliesTo: always,
     isEnabled: ({ canRedo }) => canRedo !== false,
     run: (ctx) => ctx.redo(),
   },
-  { id: 'addText', label: 'Add text', scope: 'app', keywords: 'new', appliesTo: always, run: (ctx) => ctx.addText() },
+  {
+    id: 'addText',
+    label: 'Add text',
+    icon: 'type',
+    hint: 'Put a new text layer on the thumbnail',
+    scope: 'app',
+    keywords: 'new',
+    appliesTo: always,
+    run: (ctx) => ctx.addText(),
+  },
   {
     id: 'addElement',
     label: 'Add element…',
+    icon: 'shapes',
+    hint: 'Choose a banner, an arrow, a reaction or another drawing',
     scope: 'app',
     keywords: 'new sticker banner',
     appliesTo: always,
@@ -326,6 +394,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'newProject',
     label: 'New project',
+    icon: 'file',
+    hint: 'Save this project and start from an empty one',
     shortcutId: 'newProject',
     scope: 'app',
     keywords: 'create blank start over',
@@ -335,6 +405,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'save',
     label: 'Save project',
+    icon: 'save',
+    hint: 'Keep the project in the list of saved projects',
     shortcutId: 'save',
     scope: 'app',
     appliesTo: always,
@@ -343,6 +415,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'export',
     label: 'Export thumbnail',
+    icon: 'export',
+    hint: 'Write the finished picture to a file, as JPG or PNG',
     shortcutId: 'export',
     scope: 'app',
     keywords: 'download image jpg png',
@@ -352,6 +426,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'projects',
     label: 'Open projects…',
+    icon: 'folder',
+    hint: 'See the saved projects and open one of them',
     shortcutId: 'projects',
     scope: 'app',
     keywords: 'gallery load',
@@ -361,6 +437,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'importVideo',
     label: 'Import video…',
+    icon: 'import',
+    hint: 'Scan a video and pick frames for the speakers',
     scope: 'app',
     keywords: 'movie clip frames scan drop',
     appliesTo: always,
@@ -369,6 +447,8 @@ export const COMMANDS: Command[] = [
   {
     id: 'toggleOrientation',
     label: 'Switch orientation',
+    icon: 'rotate',
+    hint: 'Change between 16:9 and 9:16 and reset the speakers to the layout',
     scope: 'app',
     keywords: 'portrait landscape vertical horizontal 9:16 16:9 rotate',
     appliesTo: always,
@@ -377,15 +457,28 @@ export const COMMANDS: Command[] = [
   {
     id: 'matchHeadSizes',
     label: 'Match head sizes',
+    icon: 'users',
+    hint: 'Scale everyone so their heads are the same size, each staying in place',
     scope: 'app',
     keywords: 'scale heads faces same size equal',
     appliesTo: (_id, project) => project.speakers.filter((s) => s.sourceImageUrl).length >= 2,
     run: (ctx) => ctx.matchHeadSizes(),
   },
-  { id: 'palette', label: 'Find a command', shortcutId: 'palette', scope: 'key', appliesTo: always, run: (ctx) => ctx.openPalette() },
+  {
+    id: 'palette',
+    label: 'Find a command',
+    icon: 'search',
+    hint: 'Find any command by typing a part of its name',
+    shortcutId: 'palette',
+    scope: 'key',
+    appliesTo: always,
+    run: (ctx) => ctx.openPalette(),
+  },
   {
     id: 'help',
     label: 'Keyboard shortcuts',
+    icon: 'keyboard',
+    hint: 'List every key the editor knows',
     shortcutId: 'help',
     scope: 'app',
     keywords: 'help keys',
@@ -429,6 +522,12 @@ export function commandForId(id: string): Command | undefined {
   return byId.get(id)
 }
 
+/** A command's tooltip: 'Undo (⌘Z)', then the hint on a line of its own. */
+export function commandTooltip(command: Command, label = command.label, mac?: boolean): string {
+  const name = command.shortcutId ? shortcutTitle(command.shortcutId, label, mac) : label
+  return `${name}\n${command.hint}`
+}
+
 export function isCommandEnabled(command: Command, state: CommandState): boolean {
   return command.isEnabled ? command.isEnabled(state) : true
 }
@@ -463,8 +562,11 @@ export function searchCommands(commands: Command[], query: string): Command[] {
     .map((command, index) => {
       const label = matchScore(command.label, query)
       const keywords = command.keywords ? matchScore(command.keywords, query) : null
-      // A label match beats a keyword match.
-      const score = label ?? (keywords === null ? null : keywords - 2000)
+      // Words of the hint count only as they are written: scattered letters would match any sentence.
+      const q = query.trim().toLowerCase()
+      const inHint = command.hint.toLowerCase().indexOf(q)
+      // A label match beats a keyword match, and both beat the hint.
+      const score = label ?? (keywords !== null ? keywords - 2000 : inHint >= 0 ? -4000 - inHint : null)
       return { command, index, score }
     })
     .filter((r) => r.score !== null)

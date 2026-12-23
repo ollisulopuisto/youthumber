@@ -7,6 +7,7 @@ import {
   deleteShowPresetPersistent,
   createShowPresetFromProject,
 } from '../../modules/shows/showPreferences'
+import { buttonText } from '../../modules/commands/buttonText'
 
 function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
   const [presets, setPresets] = useState([])
@@ -145,7 +146,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             onClick={() => setShowSaveDialog(true)}
             className="w-full py-2 px-3 rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm transition-colors flex items-center justify-center gap-2"
           >
-            <span>Save current style as new show preset</span>
+            <span>{buttonText('Save current style as new show preset')}</span>
           </button>
         ) : (
           <form
@@ -166,14 +167,14 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 type="submit"
                 className="px-3 py-1.5 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm rounded-sm transition-colors"
               >
-                Save
+                {buttonText('Save')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowSaveDialog(false)}
                 className="px-2.5 py-1.5 bg-surface-active hover:bg-surface-active text-ink-secondary text-sm rounded-sm transition-colors"
               >
-                Cancel
+                {buttonText('Cancel')}
               </button>
             </div>
           </form>
@@ -226,7 +227,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                   onClick={() => handleApply(item)}
                   className="px-2.5 py-1 text-sm font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                 >
-                  Apply
+                  {buttonText('Apply')}
                 </button>
 
                 {!item.id.startsWith('preset_') && (
@@ -235,7 +236,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                     className="px-2.5 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                     title="Replace this preset with the current style"
                   >
-                    Update
+                    {buttonText('Update')}
                   </button>
                 )}
 

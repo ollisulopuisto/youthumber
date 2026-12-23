@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { listTextures, renderTexture } from '../../services/textures'
 import { PROCGEN_STYLES, renderProcgen } from '../../modules/thumbnail/procgen'
+import { buttonText } from '../../modules/commands/buttonText'
 
 const PREVIEW = { width: 320, height: 180 }
 const FULL = { width: 1920, height: 1080 }
@@ -131,7 +132,7 @@ function TexturePicker({ initialColors, onPick }) {
           className="text-xs px-2 py-1 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
           title="New random variation of every texture"
         >
-          Shuffle
+          {buttonText('Shuffle')}
         </button>
       </div>
       <div className="grid grid-cols-4 gap-1.5">
@@ -157,7 +158,7 @@ function TexturePicker({ initialColors, onPick }) {
         <p className="text-xs text-ink-tertiary">
           More textures come from the YouThumber app&apos;s local engine, which isn&apos;t reachable here.{' '}
           <button onClick={() => checkEngine()} className="underline text-ink-secondary hover:text-ink">
-            Try again
+            {buttonText('Try again')}
           </button>
         </p>
       )}

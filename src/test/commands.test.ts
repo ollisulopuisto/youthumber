@@ -326,7 +326,7 @@ describe('searchCommands', () => {
 })
 
 describe('nextEnabledIndex', () => {
-  const item = (id: string): Command => ({ id, label: id, scope: 'app', appliesTo: () => true, run: () => {} })
+  const item = (id: string): Command => ({ id, label: id, icon: 'file', hint: 'x', scope: 'app', appliesTo: () => true, run: () => {} })
   const commands = [item('a'), item('b'), item('c'), item('d')]
   const enabled = (command: Command) => command.id !== 'b' && command.id !== 'c'
 

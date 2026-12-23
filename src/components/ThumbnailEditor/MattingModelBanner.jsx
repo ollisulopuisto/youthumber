@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchMattingModel, startMattingDownload } from '../../services/mattingModel'
+import { buttonText } from '../../modules/commands/buttonText'
 
 /**
  * Offers the engine's sharper-edges model (BiRefNet) and shows its download progress.
@@ -69,7 +70,7 @@ function MattingModelBanner() {
         className="px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-accent-text border border-line-strong transition-colors"
         title="Cleaner edges on hands and hair. One-time download."
       >
-        Get sharper cutout edges ({model.sizeMb} MB download)
+        {buttonText(`Get sharper cutout edges (${model.sizeMb} MB download)`)}
       </button>
       {(model.status === 'error' || error) && (
         <span className="text-danger-text">{error || model.error}</span>

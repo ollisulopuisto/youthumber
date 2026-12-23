@@ -3,7 +3,8 @@ import { MAX_SPEAKERS, getLayoutsForCount } from '../../modules/thumbnail/layout
 import { defaultRemoverRegistry } from '../../services/background-removal'
 import { loadShowPresetsPersistent } from '../../modules/shows/showPreferences'
 import Icon from '../Icon'
-import { ariaKeyShortcuts, shortcutTitle } from '../../modules/shortcuts/shortcuts'
+import { buttonText } from '../../modules/commands/buttonText'
+import { commandProps } from '../../modules/commands/commandProps'
 
 const TABS = [
   { id: 'setup', label: 'Setup' },
@@ -153,7 +154,7 @@ function Toolbar({
                 tab === t.id ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
               }`}
             >
-              {t.label}
+              {buttonText(t.label)}
             </button>
           ))}
         </div>
@@ -163,9 +164,8 @@ function Toolbar({
             onClick={onUndo}
             disabled={!canUndo}
             className="w-7 h-7 flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
-            title={shortcutTitle('undo')}
+            {...commandProps('undo')}
             aria-label="Undo"
-            aria-keyshortcuts={ariaKeyShortcuts('undo')}
           >
             <Icon name="undo" />
           </button>
@@ -173,9 +173,8 @@ function Toolbar({
             onClick={onRedo}
             disabled={!canRedo}
             className="w-7 h-7 flex items-center justify-center rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40 disabled:cursor-not-allowed"
-            title={shortcutTitle('redo')}
+            {...commandProps('redo')}
             aria-label="Redo"
-            aria-keyshortcuts={ariaKeyShortcuts('redo')}
           >
             <Icon name="redo" />
           </button>
@@ -184,10 +183,9 @@ function Toolbar({
             onClick={onSaveProject}
             disabled={saveStatus === 'saving'}
             className={buttonClass + ' disabled:opacity-60 disabled:cursor-not-allowed'}
-            title={shortcutTitle('save', 'Save to local storage')}
-            aria-keyshortcuts={ariaKeyShortcuts('save')}
+            {...commandProps('save')}
           >
-            {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved ✓' : 'Save'}
+            {buttonText(saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved ✓' : 'Save')}
           </button>
           {/* Announce the save result to screen readers, matching the button label. */}
           <span role="status" aria-live="polite" className="sr-only">
@@ -196,11 +194,10 @@ function Toolbar({
 
           <button
             onClick={onExport}
-            title={shortcutTitle('export')}
-            aria-keyshortcuts={ariaKeyShortcuts('export')}
+            {...commandProps('export')}
             className="px-3.5 py-1.5 text-sm font-semibold rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent flex items-center gap-1.5"
           >
-            <span>Export {exportSettings.resolution === 'fullhd' ? fullHdDimensions : hdDimensions}</span>
+            <span>{buttonText('Export')}{' '}{exportSettings.resolution === 'fullhd' ? fullHdDimensions : hdDimensions}</span>
           </button>
         </div>
       </div>
@@ -260,7 +257,7 @@ function Toolbar({
                   className="px-2 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                   title="Manage saved show preferences"
                 >
-                  Manage shows…
+                  {buttonText('Manage shows…')}
                 </button>
               </div>
             </div>
@@ -299,11 +296,7 @@ function Toolbar({
                       if (o.portrait !== isPortrait) onToggleOrientation()
                     }}
                     aria-pressed={o.portrait === isPortrait}
-                    title={
-                      o.portrait === isPortrait
-                        ? `Current format ${o.label}`
-                        : `Switch to ${o.portrait ? 'portrait 9:16' : 'landscape 16:9'} - speaker positions reset to the layout preset`
-                    }
+                    {...commandProps('toggleOrientation')}
                     className={`px-2.5 py-1 font-medium transition-colors focus-visible:-outline-offset-2 ${
                       o.portrait === isPortrait ? 'bg-surface-active ring-1 ring-inset ring-line-strong font-semibold text-ink' : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
                     }`}
@@ -365,9 +358,9 @@ function Toolbar({
             <button
               onClick={onImportVideo}
               className={buttonClass}
-              title="Scan a video and pick frames for the speakers"
+              {...commandProps('importVideo')}
             >
-              Import video…
+              {buttonText('Import video…')}
             </button>
           </div>
         )}
@@ -391,10 +384,9 @@ function Toolbar({
               <button
                 onClick={onOpenProjects}
                 className={buttonClass}
-                title={shortcutTitle('projects', 'Open projects')}
-                aria-keyshortcuts={ariaKeyShortcuts('projects')}
+                {...commandProps('projects')}
               >
-                Projects…
+                {buttonText('Projects…')}
               </button>
             </div>
             <div className="flex flex-col gap-1">
@@ -403,20 +395,18 @@ function Toolbar({
                 <button
                   onClick={onOpenPalette}
                   className={buttonClass}
-                  title={shortcutTitle('palette', 'Find a command')}
-                  aria-keyshortcuts={ariaKeyShortcuts('palette')}
+                  {...commandProps('palette')}
                 >
-                  Commands
+                  {buttonText('Commands')}
                 </button>
                 <button onClick={onOpenWhatsNew} className={buttonClass} title="What changed in this version">
-                  What&apos;s new
+                  {buttonText('What’s new')}
                 </button>
                 <button
                   onClick={onOpenShortcuts}
                   className="w-7 h-7 text-md font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink-secondary border border-line-strong"
-                  title={shortcutTitle('help', 'Keyboard shortcuts')}
+                  {...commandProps('help')}
                   aria-label="Keyboard shortcuts"
-                  aria-keyshortcuts={ariaKeyShortcuts('help')}
                 >
                   ?
                 </button>

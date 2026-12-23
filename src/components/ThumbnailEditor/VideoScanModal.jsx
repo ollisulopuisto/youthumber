@@ -6,6 +6,7 @@ import {
   framesSortedBy,
 } from '../../services/videoScan'
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
+import { buttonText } from '../../modules/commands/buttonText'
 
 const MAX_PEOPLE = 6
 
@@ -183,7 +184,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
           onClick={() => setShowAllPositions(true)}
           className="text-sm px-2 py-1 text-ink-secondary hover:text-ink underline"
         >
-          Other positions…
+          {buttonText('Other positions…')}
         </button>
       )}
     </div>
@@ -212,7 +213,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                 }}
                 className="text-sm text-ink-secondary hover:text-ink underline"
               >
-                Scan another video
+                {buttonText('Scan another video')}
               </button>
             )}
             <button
@@ -221,7 +222,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               className="text-ink-secondary hover:text-ink text-sm font-medium rounded-sm px-1.5 py-0.5"
               aria-label="Close"
             >
-              Close
+              {buttonText('Close')}
             </button>
           </div>
         </div>
@@ -253,7 +254,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               onClick={startScan}
               className="px-4 py-2 rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent text-md font-semibold"
             >
-              {selectedPath ? 'Scan video' : 'Choose video…'}
+              {buttonText(selectedPath ? 'Scan video' : 'Choose video…')}
             </button>
           </div>
         )}
@@ -290,7 +291,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               onClick={() => setPhase('setup')}
               className="text-sm px-3 py-1.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong"
             >
-              Try again
+              {buttonText('Try again')}
             </button>
           </div>
         )}
@@ -319,7 +320,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
                         : 'bg-surface-raised hover:bg-surface-hover text-ink-secondary'
                     }`}
                   >
-                    {mode.label}
+                    {buttonText(mode.label)}
                   </button>
                 ))}
               </div>
