@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.23.3] - 2026-12-23
+
 ### Changed
 
 - The controls and the picture are told apart: the panels are one light surface, and their buttons have a fill instead of an outline.

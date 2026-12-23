@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-23: version 26.12.23.3, controls beside the picture
+
+Releases #218: Selkeä's decisions of 2026-12-23 (soft buttons, controls on a surface of their
+own, quiet layer rows, white marks on the picture) and the fix for the bar that covered the
+rotate handle in 26.12.23.2. `controlsAndContent.test.jsx` holds the rules. Not yet tried on a
+real Mac. Tag `v26.12.23.3` is created by hand.
+
 ## 2026-12-23: version 26.12.23.2, Finnish, settings and density
 
 Releases #216 together with #215. Version 26.12.23.1 was never tagged, so this is the
