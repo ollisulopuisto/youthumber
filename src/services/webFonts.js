@@ -1,6 +1,7 @@
 // The web fonts load on demand, from a list (index.html) that itself arrives after the page.
 
-/** The list of web fonts while it is on its way; index.html sets `media` to all once it is here. */
+/** The list of web fonts while it is on its way. index.html sets `media` to all once it is
+ * here, and removes the link if it fails. */
 const pendingList = () => document.querySelector('link[rel="stylesheet"][media="print"]')
 
 /**
