@@ -39,6 +39,15 @@ SEARCH_DIRS: tuple[str, ...] = (
     "/opt/local/bin",
 )
 
+# ffmpeg goes by a file's content, not its name: a playlist called clip.mkv would send it
+# to any address or file the playlist names. Only containers that hold the video themselves.
+INPUT_LIMITS: tuple[str, ...] = (
+    "-format_whitelist",
+    "matroska,webm,avi,mpegts,mpeg,mpegvideo,asf,flv,ogg,mov,mp4,m4a,3gp,3g2,mj2,mxf",
+    "-protocol_whitelist",
+    "file",
+)
+
 FRAME_TIMEOUT_SECONDS = 60
 PROBE_TIMEOUT_SECONDS = 30
 
@@ -75,6 +84,7 @@ def frame_command(
         "error",
         "-ss",
         str(seconds),
+        *INPUT_LIMITS,
         "-i",
         video,
         "-frames:v",
@@ -96,6 +106,7 @@ def duration_command(ffprobe: str, video: str) -> list[str]:
         ffprobe,
         "-v",
         "error",
+        *INPUT_LIMITS,
         "-show_entries",
         "format=duration",
         "-of",

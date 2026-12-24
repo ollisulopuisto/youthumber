@@ -4,7 +4,9 @@
 
 Releases #222: exports are 1920 px wide, compact controls have their height, photos do not share
 cutouts, and the headline waits for its font. `browser-tests/` runs the built app in Chromium in
-CI. Not yet tried on a real Mac. 26.12.23.4 was not released; its changes are in this version.
+CI. A security audit led to three fixes: the server refuses other sites' requests (Host and
+Origin), ffmpeg opens only real containers, and the workflows pin every action and keep the token
+off the disk. Not yet tried on a real Mac. 26.12.23.4 was not released; its changes are in this version.
 Tag `v26.12.24.1` is created by hand.
 
 ## 2026-12-23: version 26.12.23.4, basic commands in the top row

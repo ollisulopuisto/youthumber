@@ -258,8 +258,9 @@ class DesktopServer:
     numpy, PyObjC) take seconds, and the window doesn't need to wait for them.
     """
 
-    def __init__(self, dist_dir: Path, sock: socket.socket):
+    def __init__(self, dist_dir: Path, sock: socket.socket, name: str | None = None):
         self.dist_dir = dist_dir
+        self.name = name  # as given with --host
         self.sock = sock
         self.host, self.port = sock.getsockname()[:2]
         self.server: Any = None
@@ -278,7 +279,7 @@ class DesktopServer:
             from .server import create_app
 
             config = uvicorn.Config(
-                app=create_app(dist_dir=self.dist_dir, desktop=True),
+                app=create_app(dist_dir=self.dist_dir, desktop=True, host=self.name),
                 log_level="warning",
                 access_log=False,
             )
@@ -349,7 +350,7 @@ def launch_gui(
     if dist_dir is None:
         dist_dir = get_dist_dir()
 
-    server = DesktopServer(dist_dir, bind_free_socket(host, port))
+    server = DesktopServer(dist_dir, bind_free_socket(host, port), host)
     server.start()
 
     import webview

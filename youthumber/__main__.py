@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     # Headless server mode
     from youthumber.server import create_app
 
-    app = create_app(dist_dir=dist_dir)
+    app = create_app(dist_dir=dist_dir, host=args.host)
     url = f"http://{args.host}:{args.port}/"
 
     if not args.no_browser:
