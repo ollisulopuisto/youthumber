@@ -198,8 +198,10 @@ def log_native_menu_state() -> None:
     try:
         from AppKit import NSApp  # type: ignore[import-not-found]
 
+        from .native_menu import bar_title
+
         menu = NSApp.mainMenu()
-        titles = [item.title() for item in menu.itemArray()] if menu else []
+        titles = [bar_title(item) for item in menu.itemArray()] if menu else []
         logger.info("native menu titles: %s", titles)
     except Exception:
         logger.exception("could not inspect native menu state")

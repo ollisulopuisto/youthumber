@@ -31,9 +31,10 @@ RECORD = "sparkle.json"
 
 
 def _inline(text: str) -> str:
-    """Escape, then **bold** and [text](url): all the CHANGELOG uses."""
+    """Escape, then **bold**, `code` and [text](url): all the CHANGELOG uses."""
     out = html.escape(text, quote=False)
     out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
     return re.sub(
         r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
         lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>',

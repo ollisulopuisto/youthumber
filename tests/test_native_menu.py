@@ -108,6 +108,9 @@ class FakeMenu:
         self._title = title
         return self
 
+    def title(self):
+        return self._title
+
     def setAutoenablesItems_(self, flag):
         self.autoenables = flag
 
@@ -152,6 +155,10 @@ class FakeAppKit:
         self.NSApplication = NSApplication
 
 
+#: What AppKit calls an item that was given no title. pywebview titles only its submenus.
+UNTITLED = "NSMenuItem"
+
+
 def pywebview_menu():
     """What pywebview builds with no custom menu: app menu, Edit, View."""
     main = FakeMenu("main")
@@ -174,7 +181,7 @@ def pywebview_menu():
         ),
         ("View", [("Enter Full Screen", "toggleFullScreen:", "f")]),
     ):
-        top = FakeItem(title)
+        top = FakeItem(UNTITLED)
         sub = FakeMenu(title)
         for entry in entries:
             name, action = entry[0], entry[1]
@@ -260,7 +267,8 @@ def run_install(main, spec=SPEC, runs=None, **kw):
 
 
 def titles(menu):
-    return [i.title() for i in menu.items]
+    """What the user reads: the bar shows a submenu's own title."""
+    return [i.submenu().title() if i.submenu() else i.title() for i in menu.items]
 
 
 def test_normalize_spec_rejects_garbage_and_keeps_good_items():
@@ -320,6 +328,24 @@ def test_the_native_clipboard_items_stay_pywebviews_and_ours_for_them_are_droppe
         for i in edit.items
         if i.title() in ("Cut", "Copy", "Paste", "Select All")
     ] == ["cut:", "copy:", "paste:", "selectAll:"]
+
+
+def test_the_native_clipboard_items_take_the_pages_language():
+    main = pywebview_menu()
+    labels = ["Leikkaa", "Kopioi", "Liitä", "Valitse kaikki"]
+    ids = ["edit.cut", "edit.copy", "edit.paste", "edit.select_all"]
+    entries = [item(i, label) for i, label in zip(ids, labels, strict=True)]
+    spec = [{"id": "edit", "label": "Muokkaa", "items": entries}]
+    for _ in range(2):  # a change of language installs again
+        run_install(main, spec=spec)
+        edit = main.items[1].submenu()
+        assert titles(edit) == labels
+        assert [i.action() for i in edit.items] == [
+            "cut:",
+            "copy:",
+            "paste:",
+            "selectAll:",
+        ]
 
 
 def test_window_items_are_os_actions_with_real_key_equivalents():
@@ -488,7 +514,7 @@ def test_a_menu_command_returns_without_waiting_for_the_page(monkeypatch):
 def readd_pywebview_menus(main):
     """pywebview rebuilding its default menus after ours were drawn: they land at the end."""
     for title, action in (("Edit", "cut:"), ("View", "toggleFullScreen:")):
-        top = FakeItem(title)
+        top = FakeItem(UNTITLED)
         sub = FakeMenu(title)
         sub.addItem_(FakeItem("x", action))
         top.setSubmenu_(sub)

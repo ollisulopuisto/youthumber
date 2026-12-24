@@ -30,7 +30,10 @@ async function setup() {
       {
         version: '26.11.0.0',
         date: '2026-11-06',
-        items: ['**New feature.** Added exciting thumbnail options.'],
+        groups: [
+          { kind: 'Added', items: ['**Fit inside**: shrinks a text. From [OpenDesign](https://github.com/clawnify/OpenDesign).'] },
+          { kind: 'Removed', items: ['The library `@imgly/background-removal`.'] },
+        ],
       },
     ],
     onClose: vi.fn(),
@@ -47,6 +50,28 @@ describe('WhatsNewModal keyboard accessibility', () => {
   it('focuses the close button upon opening', async () => {
     const { closeBtn } = await setup()
     expect(closeBtn).toBeTruthy()
+    expect(document.activeElement).toBe(closeBtn)
+  })
+
+  it('shows headings, links and code, not their Markdown', async () => {
+    const { container } = await setup()
+    expect([...container.querySelectorAll('h4')].map((e) => e.textContent)).toEqual(['Added', 'Removed'])
+    expect([...container.querySelectorAll('li')].map((e) => e.textContent)).toEqual([
+      'Fit inside: shrinks a text. From OpenDesign.',
+      'The library @imgly/background-removal.',
+    ])
+    const link = container.querySelector('a')
+    expect(link.href).toBe('https://github.com/clawnify/OpenDesign')
+    // The app opens such a link in the browser; without this it would replace the editor.
+    expect(link.target).toBe('_blank')
+  })
+
+  it('moves with Tab from the close button to the links and back', async () => {
+    const { closeBtn, container } = await setup()
+    const tab = (shiftKey) => act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey })))
+    tab(false)
+    expect(document.activeElement).toBe(container.querySelector('a'))
+    tab(true)
     expect(document.activeElement).toBe(closeBtn)
   })
 

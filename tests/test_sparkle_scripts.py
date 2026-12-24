@@ -93,6 +93,11 @@ def test_appcast_notes_render_headings_without_hashes() -> None:
     assert html.count("<li>") == 2
 
 
+def test_appcast_notes_render_code_without_backticks() -> None:
+    html = _load("make_appcast").notes_html("- The library `@a/b<c>` is gone")
+    assert "<li>The library <code>@a/b&lt;c&gt;</code> is gone</li>" in html
+
+
 def test_appcast_fetch_retries_a_refused_connection(monkeypatch) -> None:
     import urllib.error
 
