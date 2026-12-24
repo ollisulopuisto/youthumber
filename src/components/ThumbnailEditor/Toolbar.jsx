@@ -21,7 +21,7 @@ function BasicButton({ icon, label, command, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="button-soft flex items-center justify-center text-sm font-medium icon-button min-[1360px]:w-auto min-[1360px]:px-2.5 min-[1360px]:py-1"
+      className="button-soft flex items-center justify-center text-sm font-medium icon-button min-[1360px]:w-auto min-[1360px]:px-2.5"
       {...commandProps(command)}
       aria-label={label}
     >
@@ -135,7 +135,7 @@ function Toolbar({
   }
 
   const labelClass = 'text-xs text-ink-secondary font-medium'
-  const buttonClass = 'px-2.5 py-1 text-sm font-medium button-soft'
+  const buttonClass = 'px-2.5 text-sm font-medium button-soft'
 
   return (
     <header className="w-full bg-surface-raised border-b border-line-subtle px-4 py-2 flex flex-col gap-2 text-ink">
@@ -152,7 +152,7 @@ function Toolbar({
           onChange={(e) => onUpdateProjectName(e.target.value)}
           placeholder={t('toolbar.untitled')}
           aria-label={t('toolbar.projectName')}
-          className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 py-1 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-40 min-[1360px]:w-52"
+          className="bg-surface-sunken hover:bg-surface-hover focus:bg-surface-sunken px-2.5 rounded-sm text-sm sm:text-md font-medium border border-line text-ink transition-colors w-40 min-[1360px]:w-52"
         />
 
         <BasicButton icon="folder" label={t('toolbar.projects')} command="projects" onClick={onOpenProjects} />
@@ -169,7 +169,7 @@ function Toolbar({
               tabIndex={tab === item.id ? 0 : -1}
               onClick={() => setTab(item.id)}
               onKeyDown={tabKeyDown}
-              className="segment px-3 py-1"
+              className="segment px-3 "
             >
               {buttonText(t(item.labelKey))}
             </button>
@@ -214,7 +214,7 @@ function Toolbar({
           <button
             onClick={onExport}
             {...commandProps('export')}
-            className="px-3.5 py-1.5 text-sm font-semibold rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent flex items-center gap-1.5"
+            className="px-3.5 text-sm font-semibold rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent flex items-center gap-1.5"
           >
             <span>{buttonText(t('toolbar.exportSize', { size: exportSettings.resolution === 'fullhd' ? fullHdDimensions : hdDimensions }))}</span>
           </button>
@@ -239,7 +239,7 @@ function Toolbar({
                     onClick={() => onSetSpeakerCount(n)}
                     aria-pressed={n === speakerCount}
                     title={t('toolbar.speakerCount', { count: n })}
-                    className="segment px-2.5 py-1"
+                    className="segment px-2.5 "
                   >
                     {n}
                   </button>
@@ -257,7 +257,7 @@ function Toolbar({
                   }}
                   defaultValue=""
                   aria-label={t('toolbar.showPreset')}
-                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover"
+                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-sm hover:bg-surface-hover"
                   title={t('toolbar.showPresetHint')}
                 >
                   <option value="" disabled>
@@ -271,7 +271,7 @@ function Toolbar({
                 </select>
                 <button
                   onClick={onOpenShows}
-                  className="px-2 py-1 text-sm font-medium button-soft"
+                  className="px-2 text-sm font-medium button-soft"
                   title={t('toolbar.manageShowsHint')}
                 >
                   {buttonText(t('toolbar.manageShows'))}
@@ -287,7 +287,7 @@ function Toolbar({
                   const layout = layouts.find((l) => l.id === e.target.value)
                   if (layout) onSelectLayout(layout)
                 }}
-                className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover"
+                className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-sm hover:bg-surface-hover"
                 title={t('toolbar.layoutsFor', { count: speakerCount })}
                 aria-label={t('toolbar.layout')}
               >
@@ -314,7 +314,7 @@ function Toolbar({
                     }}
                     aria-pressed={o.portrait === isPortrait}
                     {...commandProps('toggleOrientation')}
-                    className="segment px-2.5 py-1"
+                    className="segment px-2.5 "
                   >
                     {o.label}
                   </button>
@@ -330,7 +330,7 @@ function Toolbar({
                   value={activeRemoverId}
                   onChange={handleRemoverChange}
                   aria-label={t('toolbar.engine')}
-                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 py-1 text-sm hover:bg-surface-hover tabular-nums"
+                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-sm hover:bg-surface-hover tabular-nums"
                   title={t('toolbar.engine')}
                 >
                   {availableRemovers.map((remover) => {
@@ -410,7 +410,7 @@ function Toolbar({
                 value={exportSettings.format}
                 onChange={(e) => onChangeExportSettings({ format: e.target.value })}
                 aria-label={t('toolbar.exportFormat')}
-                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 py-1 text-sm tabular-nums"
+                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 text-sm tabular-nums"
               >
                 <option value="jpeg">JPG</option>
                 <option value="png">PNG</option>
@@ -422,7 +422,7 @@ function Toolbar({
                 value={exportSettings.resolution}
                 onChange={(e) => onChangeExportSettings({ resolution: e.target.value })}
                 aria-label={t('toolbar.exportResolution')}
-                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 py-1 text-sm tabular-nums"
+                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 text-sm tabular-nums"
                 title={t('toolbar.exportResolution')}
               >
                 <option value="hd">{hdDimensions}</option>

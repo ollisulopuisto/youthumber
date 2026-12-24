@@ -8,8 +8,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let container, root
 afterEach(() => {
-  act(() => root.unmount())
-  container.remove()
+  act(() => root?.unmount())
+  container?.remove()
+  root = container = undefined
 })
 
 function mount(crop, onChange) {
@@ -71,8 +72,7 @@ describe('crop in project state', () => {
 
   it('stores a bug crop', () => {
     let project = createDefaultProject('t', 2)
-    const bug = createBug ? createBug(project, 'data:image/png;base64,AA', 'logo', 100, 100) : null
-    expect(bug).toBeTruthy()
+    const bug = createBug(project, 'data:image/png;base64,AA', 'logo', 100, 100)
     project = addBug(project, bug)
     project = updateBug(project, bug.id, { crop: { left: 0.1, top: 0, right: 0, bottom: 0 } })
     expect(project.bugs[0].crop.left).toBe(0.1)

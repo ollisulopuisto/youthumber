@@ -130,7 +130,7 @@ function TexturePicker({ initialColors, onPick }) {
         ))}
         <button
           onClick={() => setSeed(randomSeed())}
-          className="text-xs px-2 py-1 button-soft"
+          className="text-xs px-2 button-soft"
           title={t('texture.shuffleHint')}
         >
           {buttonText(t('common.shuffle'))}

@@ -88,7 +88,7 @@ function SegmentedButtons({ options, value, onChange, label }) {
           key={option.id}
           onClick={() => onChange(option.id)}
           aria-pressed={value === option.id}
-          className="segment py-1 text-center text-xs"
+          className="segment text-center text-xs"
         >
           {buttonText(option.label)}
         </button>
@@ -193,14 +193,14 @@ function PropertiesPanel({
               <button
                 onClick={() => onDuplicateText(extraText.id)}
                 {...commandProps('duplicate')}
-                className="text-xs px-2 py-1 button-soft"
+                className="text-xs px-2 button-soft"
               >
                 {buttonText(t('cmd.duplicate'))}
               </button>
               <button
                 onClick={() => onRemoveText(extraText.id)}
                 {...commandProps('delete')}
-                className="text-xs px-2 py-1 button-soft button-soft-danger"
+                className="text-xs px-2 button-soft button-soft-danger"
               >
                 {buttonText(t('cmd.delete'))}
               </button>
@@ -209,7 +209,7 @@ function PropertiesPanel({
             <button
               onClick={() => onDuplicateText('text')}
               {...commandProps('duplicate')}
-              className="text-xs px-2 py-1 button-soft"
+              className="text-xs px-2 button-soft"
             >
               {buttonText(t('cmd.duplicate'))}
             </button>
@@ -280,7 +280,7 @@ function PropertiesPanel({
                 key={t(`props.align.${align}`)}
                 onClick={() => onUpdateText({ textAlign: align })}
                 aria-pressed={textState.textAlign === align}
-                className="segment py-1 text-center"
+                className="segment text-center"
               >
                 {t(`props.align.${align}`)}
               </button>
@@ -296,7 +296,7 @@ function PropertiesPanel({
               <button
                 key={look.id}
                 onClick={() => onUpdateText({ ...look.style, splashSeed: newSplashSeed() })}
-                className="button-soft py-1 text-xs font-medium"
+                className="button-soft text-xs font-medium"
               >
                 {buttonText(look.name)}
               </button>
@@ -387,7 +387,7 @@ function PropertiesPanel({
                     key={style.id}
                     onClick={() => onUpdateText({ accentStyle: style.id })}
                     aria-pressed={(textState.accentStyle || 'color') === style.id}
-                    className="segment px-2 py-0.5"
+                    className="segment px-2 "
                   >
                     {buttonText(style.label)}
                   </button>
@@ -495,7 +495,7 @@ function PropertiesPanel({
               </div>
               <button
                 onClick={() => onUpdateText({ splashSeed: newSplashSeed() })}
-                className="text-xs px-2 py-1 button-soft"
+                className="text-xs px-2 button-soft"
                 title={t('props.splashShuffle')}
               >
                 {buttonText(t('common.shuffle'))}
@@ -590,7 +590,7 @@ function PropertiesPanel({
               onChange={(e) =>
                 onUpdateSpeakerTransform(selectedLayer, { x: Number(e.target.value) })
               }
-              className="w-full bg-surface-sunken border border-line rounded-sm px-2 py-1 text-sm text-ink tabular-nums"
+              className="w-full bg-surface-sunken border border-line rounded-sm px-2 text-sm text-ink tabular-nums"
             />
           </div>
 
@@ -602,7 +602,7 @@ function PropertiesPanel({
               onChange={(e) =>
                 onUpdateSpeakerTransform(selectedLayer, { y: Number(e.target.value) })
               }
-              className="w-full bg-surface-sunken border border-line rounded-sm px-2 py-1 text-sm text-ink tabular-nums"
+              className="w-full bg-surface-sunken border border-line rounded-sm px-2 text-sm text-ink tabular-nums"
             />
           </div>
         </div>
@@ -615,7 +615,7 @@ function PropertiesPanel({
             }
             {...commandProps('flip')}
             aria-pressed={!!transform.flipX}
-            className="button-soft w-full py-1.5 font-medium text-sm flex items-center justify-center gap-1.5"
+            className="button-soft w-full font-medium text-sm flex items-center justify-center gap-1.5"
           >
             <span>{buttonText(t('props.flipHorizontally'))}</span>
           </button>
@@ -841,7 +841,7 @@ function PropertiesPanel({
                   key={t(`props.shape.${shape}`)}
                   onClick={() => setGradient({ type: shape })}
                   aria-pressed={customGradient.type === shape}
-                  className="segment px-2 py-1"
+                  className="segment px-2 "
                 >
                   {t(`props.shape.${shape}`)}
                 </button>
@@ -891,7 +891,7 @@ function PropertiesPanel({
                       imageDarken: STUDIO_DARKEN,
                     })
                   }
-                  className="text-xs px-2 py-1 button-soft"
+                  className="text-xs px-2 button-soft"
                   title={t('props.blurredHint')}
                 >
                   {buttonText(t('props.blurredNamed', { name: speakerLabel(project, s.id) }))}

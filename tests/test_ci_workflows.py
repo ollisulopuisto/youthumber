@@ -86,3 +86,12 @@ def test_a_newer_merge_really_replaces_an_older_macos_build() -> None:
     job = text[text.index("  build-macos:") :].split("    runs-on:")[0]
     assert "!cancelled()" in job
     assert "always()" not in job
+
+
+def test_the_browser_tests_run_when_the_frontend_or_they_change() -> None:
+    # Component tests replace the canvas with a stand-in, so a pull request that breaks
+    # selecting, dragging or exporting is caught only by these.
+    text = WORKFLOW.read_text()
+    job = text[text.index("\n  frontend:\n") : text.index("\n  backend:\n")]
+    assert job.index("playwright install") < job.index("npm run test:browser")
+    assert "browser-tests/**" in _filter_paths("frontend")

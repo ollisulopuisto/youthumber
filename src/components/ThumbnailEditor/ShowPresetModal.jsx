@@ -162,18 +162,18 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 onChange={(e) => setNewShowName(e.target.value)}
                 placeholder={t('shows.namePlaceholder')}
                 autoFocus
-                className="flex-1 bg-surface-sunken border border-line rounded-sm px-2.5 py-1.5 text-sm text-ink"
+                className="flex-1 bg-surface-sunken border border-line rounded-sm px-2.5 text-sm text-ink"
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm rounded-sm transition-colors"
+                className="px-3 bg-accent-fill hover:bg-accent-fill-hover text-on-accent font-semibold text-sm rounded-sm transition-colors"
               >
                 {buttonText(t('common.save'))}
               </button>
               <button
                 type="button"
                 onClick={() => setShowSaveDialog(false)}
-                className="px-2.5 py-1.5 bg-surface-active hover:bg-surface-active text-ink-secondary text-sm rounded-sm transition-colors"
+                className="px-2.5 bg-surface-active hover:bg-surface-active text-ink-secondary text-sm rounded-sm transition-colors"
               >
                 {buttonText(t('common.cancel'))}
               </button>
@@ -226,7 +226,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
               <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={() => handleApply(item)}
-                  className="px-2.5 py-1 text-sm font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+                  className="px-2.5 text-sm font-semibold rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                 >
                   {buttonText(t('shows.apply'))}
                 </button>
@@ -234,7 +234,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                 {!item.id.startsWith('preset_') && (
                   <button
                     onClick={(e) => handleUpdateShow(e, item)}
-                    className="px-2.5 py-1 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
+                    className="px-2.5 text-sm font-medium rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong transition-colors"
                     title={t('shows.updateHint')}
                   >
                     {buttonText(t('shows.update'))}

@@ -19,7 +19,7 @@ function CropControls({ crop, onChange }) {
           type="button"
           disabled={!crop}
           onClick={() => onChange(undefined)}
-          className="text-xs px-2 py-0.5 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40"
+          className="text-xs px-2 rounded-sm bg-surface-panel hover:bg-surface-hover text-ink border border-line-strong disabled:opacity-40"
         >
           {buttonText(t('crop.reset'))}
         </button>

@@ -17,23 +17,18 @@ function fastHash(str: string): string {
   return (hash >>> 0).toString(16)
 }
 
+// Reading a Blob or an element would take longer than it saves: each object is its own photo.
+const objectIds = new WeakMap<object, number>()
+let nextObjectId = 1
+
 function serializeSource(source: ImageSource): string {
   if (typeof source === 'string') {
-    // For long data URLs, hash sample and length to avoid gigantic string keys
-    if (source.length > 512) {
-      const head = source.slice(0, 128)
-      const tail = source.slice(-128)
-      return `str_${source.length}_${fastHash(head + tail)}`
-    }
-    return source
+    // The whole of a long data URL is hashed: its length and ends can match another photo's.
+    return source.length > 512 ? `str_${source.length}_${fastHash(source)}` : source
   }
-  if (source instanceof Blob) {
-    return `blob_${source.size}_${source.type}`
-  }
-  if ('width' in source && 'height' in source) {
-    return `dim_${source.width}x${source.height}`
-  }
-  return 'unknown_source'
+  let id = objectIds.get(source)
+  if (!id) objectIds.set(source, (id = nextObjectId++))
+  return `object_${id}`
 }
 
 function byteSize(value: unknown): number {

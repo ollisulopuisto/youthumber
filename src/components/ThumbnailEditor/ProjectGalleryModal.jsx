@@ -125,7 +125,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="px-2.5 py-1 text-sm bg-surface-panel hover:bg-surface-hover text-ink rounded-sm border border-line-strong transition-colors"
+              className="px-2.5 text-sm bg-surface-panel hover:bg-surface-hover text-ink rounded-sm border border-line-strong transition-colors"
             >
               {buttonText(t('projects.import'))}
             </button>
@@ -175,7 +175,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
                 <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                   <button
                     onClick={(e) => handleExportJSON(e, item.id)}
-                    className="px-2 py-1 text-sm bg-surface-active hover:bg-surface-hover rounded-sm text-ink border border-line-strong transition-colors"
+                    className="px-2 text-sm bg-surface-active hover:bg-surface-hover rounded-sm text-ink border border-line-strong transition-colors"
                     title={t('projects.exportHint')}
                   >
                     {buttonText(t('common.export'))}

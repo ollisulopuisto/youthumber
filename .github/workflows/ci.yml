@@ -76,8 +76,12 @@ jobs:
       - name: Run frontend unit tests
         run: npm test
 
-      - name: Build frontend
-        run: npm run build
+      - name: Install the browser for the browser tests
+        run: npx playwright install --with-deps --only-shell chromium
+
+      # Builds the app first and tests that build.
+      - name: Run the browser tests
+        run: npm run test:browser
 
   backend:
     name: Backend (Python + uv)

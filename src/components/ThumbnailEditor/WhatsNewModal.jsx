@@ -83,7 +83,7 @@ function WhatsNewModal({ version, entries, onClose }) {
         <div className="px-5 py-3 border-t border-line-subtle flex justify-end">
           <button
             onClick={onClose}
-            className="px-3 py-1.5 text-md font-medium rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent transition-colors"
+            className="px-3 text-md font-medium rounded-sm bg-accent-fill hover:bg-accent-fill-hover text-on-accent transition-colors"
           >
             {buttonText(t('common.close'))}
           </button>

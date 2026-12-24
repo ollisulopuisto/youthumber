@@ -97,7 +97,7 @@ function ContextMenu({ menu, label, project, isEnabled, onRun, onClose }) {
             onClick={() => onRun(command)}
             disabled={!enabled}
             {...commandProps(command.id)}
-            className={`flex w-full items-center justify-between gap-6 px-2.5 py-1.5 rounded-sm text-left whitespace-nowrap font-medium focus:outline-none focus:bg-surface-hover hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
+            className={`flex w-full items-center justify-between gap-6 px-2.5 rounded-sm text-left whitespace-nowrap font-medium focus:outline-none focus:bg-surface-hover hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
               command.danger ? 'text-danger-text focus:bg-danger-subtle hover:bg-danger-subtle' : ''
             }`}
           >

@@ -80,6 +80,19 @@ describe('CachedBackgroundRemover', () => {
     expect(hit.metadata?.cached).toBe(true)
   })
 
+  it('never gives one photo the cutout of another that only looks alike from outside', async () => {
+    const remover = new CachedBackgroundRemover(new MockBackgroundRemover())
+    // Same length, start and end; same size and type.
+    const url = (middle: string) => `data:image/png;base64,${'A'.repeat(400)}${middle}${'A'.repeat(400)}`
+    const blob = (text: string) => new Blob([text], { type: 'image/png' })
+    const pairs = [[url('host'), url('gues')], [blob('host'), blob('gues')]]
+    for (const [host, guest] of pairs) {
+      await remover.remove(host)
+      expect(remover.hasCached(host)).toBe(true)
+      expect(remover.hasCached(guest)).toBe(false)
+    }
+  })
+
   it('allows clearing the cache', async () => {
     const inner = new MockBackgroundRemover()
     const removeSpy = vi.spyOn(inner, 'remove')

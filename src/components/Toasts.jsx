@@ -35,7 +35,7 @@ function Toast({ toast }) {
             dismissToast(toast.id)
             toast.action.run()
           }}
-          className="shrink-0 px-2 py-1 rounded-sm font-semibold text-accent-text hover:bg-surface-hover"
+          className="shrink-0 px-2 rounded-sm font-semibold text-accent-text hover:bg-surface-hover"
         >
           {toast.action.label}
         </button>

@@ -59,3 +59,10 @@ it('stays while the pointer or the focus is on it', () => {
   wait(15000)
   expect(text()).not.toContain('Deleted')
 })
+
+it('shows the same message once, and three at most', () => {
+  for (const message of ['One', 'Two', 'Two', 'Three', 'Four']) act(() => showToast(message))
+  expect(text()).not.toContain('One')
+  expect(text().match(/Two/g)).toHaveLength(1)
+  for (const message of ['Three', 'Four']) expect(text()).toContain(message)
+})
