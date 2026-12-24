@@ -9,7 +9,9 @@ every bridge feature (video picker, native save) is dead in the packaged build.
 """
 
 import importlib.util
+import runpy
 import sys
+import types
 from pathlib import Path
 
 
@@ -42,3 +44,114 @@ def test_transformers_runtime_dependency_kernels_is_collected(monkeypatch) -> No
     module = _load_module()
     collected = _collect_all_args(module.pyinstaller_command())
     assert "kernels" in collected
+
+
+def _mac_command(monkeypatch) -> list:
+    monkeypatch.setattr(sys, "platform", "darwin")
+    return _load_module().pyinstaller_command()
+
+
+def test_the_mac_app_leaves_out_what_only_other_systems_use(monkeypatch) -> None:
+    """The Mac cuts out with PyTorch; ONNX Runtime is 79 MB it never loads. hf_xet only
+    speeds up downloads from Hugging Face's own client, which the app does not use."""
+    cmd = _mac_command(monkeypatch)
+    excluded = [cmd[i + 1] for i, flag in enumerate(cmd) if flag == "--exclude-module"]
+    assert excluded == ["onnxruntime", "hf_xet"]
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert "--exclude-module" not in _load_module().pyinstaller_command()
+
+
+def test_transformers_comes_without_its_models(monkeypatch, tmp_path) -> None:
+    """Our hook replaces --collect-all transformers, which took every model it knows:
+    47 MB of source and 22 MB of compiled code. BiRefNet brings its own model code."""
+    cmd = _mac_command(monkeypatch)
+    assert "transformers" not in _collect_all_args(cmd)
+    hook = Path(cmd[cmd.index("--additional-hooks-dir") + 1]) / "hook-transformers.py"
+
+    # The hook of pyinstaller-hooks-contrib, which ours takes the place of.
+    contrib = tmp_path / "contrib"
+    (contrib / "stdhooks").mkdir(parents=True)
+    (contrib / "stdhooks" / "hook-transformers.py").write_text(
+        "datas = [('/x/METADATA', 'tqdm.dist-info')]\nmodule_collection_mode = 'pyz+py'\n"
+    )
+    names = [
+        "transformers",
+        "transformers.modeling_utils",
+        "transformers.models",
+        "transformers.models.auto.modeling_auto",
+        "transformers.models.bert.modeling_bert",
+        "transformers.models.autoformer",
+    ]
+    files = [
+        ("/s/transformers/modeling_utils.py", "transformers"),
+        ("/s/transformers/models/__init__.py", "transformers/models"),
+        ("/s/transformers/models/auto/modeling_auto.py", "transformers/models/auto"),
+        ("/s/transformers/models/bert/modeling_bert.py", "transformers/models/bert"),
+        ("/s/transformers-5.dist-info/METADATA", "transformers-5.dist-info"),
+    ]
+
+    def collect_all(package, filter_submodules):
+        assert package == "transformers"
+        return files, [], [n for n in names if filter_submodules(n)]
+
+    hooks_module = types.ModuleType("PyInstaller.utils.hooks")
+    hooks_module.collect_all = collect_all
+    contrib_module = types.ModuleType("_pyinstaller_hooks_contrib")
+    contrib_module.__file__ = str(contrib / "__init__.py")
+    monkeypatch.setitem(sys.modules, "PyInstaller.utils.hooks", hooks_module)
+    monkeypatch.setitem(sys.modules, "_pyinstaller_hooks_contrib", contrib_module)
+
+    result = runpy.run_path(str(hook))
+    assert result["hiddenimports"] == names[:4]
+    assert result["datas"] == [*files[:3], files[4], ("/x/METADATA", "tqdm.dist-info")]
+    assert result["module_collection_mode"] == "pyz+py"
+
+
+def _app_with(tmp_path: Path, files: dict[str, bytes]) -> Path:
+    app = tmp_path / "YouThumber.app"
+    for name, data in files.items():
+        path = app / "Contents" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return app
+
+
+MACHO = b"\xcf\xfa\xed\xfe"
+
+
+def test_big_libraries_are_stripped_and_signed_again(tmp_path) -> None:
+    """Local symbols are 80 MB of libtorch. Stripping breaks a signature, so each library
+    is signed after it, and before the app around it is."""
+    module = _load_module()
+    big = MACHO + bytes(module.STRIP_FROM_BYTES)
+    app = _app_with(
+        tmp_path,
+        {
+            "Frameworks/torch/lib/libtorch_cpu.dylib": big,
+            "Frameworks/small.dylib": MACHO,
+            "Resources/data.bin": bytes(len(big)),
+            "MacOS/YouThumber": big,
+        },
+    )
+    link = app / "Contents" / "Resources" / "libtorch_cpu.dylib"
+    link.symlink_to("../Frameworks/torch/lib/libtorch_cpu.dylib")
+    calls = []
+    module.slim(app, "ID", run=lambda cmd, **kw: calls.append((cmd, kw)))
+    lib = str(app / "Contents/Frameworks/torch/lib/libtorch_cpu.dylib")
+    # Not the launcher: PyInstaller keeps the Python code at its end.
+    assert [c[0] for c, _ in calls] == ["strip", "codesign"]
+    assert calls[0][0] == ["strip", "-x", lib]
+    assert calls[1][0][-1] == lib and "ID" in calls[1][0]
+    assert all(kw.get("check") for _, kw in calls)
+
+
+def test_pytorchs_compiler_tools_are_left_out(tmp_path) -> None:
+    module = _load_module()
+    app = _app_with(tmp_path, {"Frameworks/torch/bin/protoc": MACHO})
+    other = app / "Contents" / "Resources" / "torch"
+    other.mkdir(parents=True)
+    (other / "bin").symlink_to("../../Frameworks/torch/bin", target_is_directory=True)
+    module.slim(app, None, run=lambda *a, **kw: None)
+    assert not (app / "Contents/Frameworks/torch/bin").exists()
+    # A link to nothing would make the app's signature invalid.
+    assert not (other / "bin").is_symlink()
