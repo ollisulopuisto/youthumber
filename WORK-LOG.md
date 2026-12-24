@@ -1,5 +1,14 @@
 # Work log
 
+## 2026-12-24: version 26.12.24.2, the studio fonts and a check before export
+
+Releases #224. The studio fonts had never loaded in the app since the content security policy came
+(2026-11-09): it refused the inline `onload` in `index.html`. The policy is now in
+`youthumber/csp.py`, and the browser tests run under it. `@imgly/background-removal` (AGPL-3.0) is
+gone, so the web version has no background removal. New: Check picture, Safe areas and Fit inside,
+after ideas from OpenTempl, CreatorCanvas and OpenDesign. Not yet tried on a real Mac.
+Tag `v26.12.24.2` is created by hand.
+
 ## 2026-12-24: version 26.12.24.1, fixes found by tests in a browser
 
 Releases #222: exports are 1920 px wide, compact controls have their height, photos do not share
