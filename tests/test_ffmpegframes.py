@@ -5,6 +5,8 @@ long video is never transcoded or remuxed.
 """
 
 import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -149,3 +151,88 @@ def test_resolve_video_path_accepts_mkv_and_still_rejects_text(
 
     assert accepted(mkv)
     assert not accepted(txt)
+
+
+# What says it is a video can be a playlist that sends ffmpeg elsewhere.
+PLAYLISTS = {
+    "dash": (
+        '<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"'
+        ' mediaPresentationDuration="PT1S"'
+        ' profiles="urn:mpeg:dash:profile:isoff-on-demand:2011"><Period>'
+        '<AdaptationSet mimeType="video/mp4"><Representation id="1" bandwidth="1">'
+        '<BaseURL>{url}</BaseURL><SegmentBase indexRange="0-1"/></Representation>'
+        "</AdaptationSet></Period></MPD>"
+    ),
+    "hls": "#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\n{url}\n#EXT-X-ENDLIST\n",
+    "concat": "ffconcat version 1.0\nfile {url}\n",
+}
+
+
+def test_ffmpeg_and_ffprobe_open_only_real_video_containers() -> None:
+    for cmd in (frame_command("ffmpeg", "v.mkv", 1), duration_command("ffprobe", "v")):
+        allowed = cmd[cmd.index("-format_whitelist") + 1].split(",")
+        assert not {"dash", "hls", "concat", "sdp", "rtsp", "image2"} & set(allowed)
+        assert cmd[cmd.index("-protocol_whitelist") + 1] == "file"
+
+
+needs_ffmpeg = pytest.mark.skipif(
+    not (find_tool("ffmpeg") and find_tool("ffprobe")), reason="ffmpeg not installed"
+)
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("kind", PLAYLISTS)
+def test_a_playlist_named_mkv_reaches_no_server(tmp_path, kind) -> None:
+    asked = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            asked.append(self.path)
+            self.send_error(404)
+
+        def log_message(self, *args) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        video = tmp_path / "clip.mkv"
+        url = f"http://127.0.0.1:{server.server_port}/secret.mp4"
+        video.write_text(PLAYLISTS[kind].format(url=url))
+        source = FfmpegSource(find_tool("ffmpeg"), find_tool("ffprobe"), str(video))
+        assert source.duration() == 0.0
+        assert source.frame_png(0) is None
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert asked == []
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize(
+    ("suffix", "codec"),
+    [
+        (".mkv", "mpeg4"),
+        (".webm", "libvpx"),
+        (".avi", "mpeg4"),
+        (".mts", "mpeg2video"),
+        (".m2ts", "mpeg2video"),
+        (".mpg", "mpeg2video"),
+        (".mpeg", "mpeg1video"),
+        (".wmv", "wmv2"),
+        (".flv", "flv"),
+        (".ogv", "libtheora"),
+        (".3gp", "mpeg4"),
+        (".mxf", "mpeg2video"),
+        (".vob", "mpeg2video"),
+        (".mp4", "mpeg4"),
+        (".mov", "mpeg4"),
+    ],
+)
+def test_every_kind_of_video_we_offer_still_opens(tmp_path, suffix, codec) -> None:
+    ffmpeg, video = find_tool("ffmpeg"), tmp_path / f"clip{suffix}"
+    make = [ffmpeg, "-v", "error", "-f", "lavfi", "-i", "testsrc=s=320x240:r=25:d=1"]
+    subprocess.run([*make, "-c:v", codec, str(video)], check=True, timeout=30)
+    source = FfmpegSource(ffmpeg, find_tool("ffprobe"), str(video))
+    assert source.duration() > 0.5
+    assert source.frame_png(0).startswith(b"\x89PNG")

@@ -4,12 +4,19 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.24.1] - 2026-12-24
+
 ### Fixed
 
 - Exported pictures are exactly 1920×1080 or 1080×1920. They were one pixel too narrow.
 - With compact density the controls are as low as they should be, so more fits in the window.
 - Two different photos can no longer get the same cutout.
 - The headline always gets its own font. With a slow connection it could stay in the system's font, or be measured with it, until the next edit.
+
+### Security
+
+- Other websites can no longer reach the app's own server while the app is open: not read or change show presets, take frames of a video, or start the model's download.
+- A file that only calls itself a video, such as a playlist, can no longer make ffmpeg fetch other addresses.
 
 ## [26.12.23.4] - 2026-12-23
 

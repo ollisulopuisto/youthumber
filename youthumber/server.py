@@ -2,9 +2,11 @@
 
 import binascii
 import io
+import ipaddress
 import json
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -12,6 +14,7 @@ import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -55,6 +58,35 @@ logger = logging.getLogger(__name__)
 SCAN_JOB_TTL_SECONDS = 600  # how long an unfetched finished scan is kept
 MAX_ACTIVE_SCAN_JOBS = 3  # maximum concurrent background video scan worker threads
 VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", *EXTRA_VIDEO_SUFFIXES}
+
+
+LOCAL_ORIGIN = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+
+
+def is_own_host(host: str, own_name: str | None = None) -> bool:
+    """Whether a Host header names this server: an address, localhost or ``own_name``.
+
+    Any other name is someone else's that points here (DNS rebinding), and the browser
+    would let that site read our answers.
+    """
+    try:
+        name = urlsplit(f"//{host}").hostname or ""
+        if name in ("localhost", (own_name or "localhost").lower()):
+            return True
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
+
+
+def may_write(origin: str | None, host: str) -> bool:
+    """Whether a page at ``origin`` may change things here: our own or a local one.
+
+    Browsers name the origin on every such request; scripts send none.
+    """
+    if origin is None or re.fullmatch(LOCAL_ORIGIN, origin):
+        return True
+    return origin in (f"http://{host}", f"https://{host}")
 
 
 def has_traversal_segments(raw_path: str) -> bool:
@@ -255,12 +287,14 @@ class HashedAssetFiles(StaticFiles):
         return response
 
 
-def create_app(dist_dir: Path | None = None, desktop: bool = False) -> FastAPI:
+def create_app(
+    dist_dir: Path | None = None, desktop: bool = False, host: str | None = None
+) -> FastAPI:
     """Creates and configures the FastAPI application.
 
     ``desktop`` marks the GUI's own server: only its CSP relaxes script-src
     with 'unsafe-eval', which pywebview's eval-based bridge requires. The
-    headless server refuses eval.
+    headless server refuses eval. ``host`` is the name given with ``--host``, if any.
     """
     if dist_dir is None:
         dist_dir = get_dist_dir()
@@ -325,11 +359,23 @@ def create_app(dist_dir: Path | None = None, desktop: bool = False) -> FastAPI:
     # prevent unauthorized websites from executing requests against the local server.
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+        allow_origin_regex=LOCAL_ORIGIN,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # CORS only hides answers from other sites; it does not stop their requests. Added
+    # last, so this runs before everything else.
+    @app.middleware("http")
+    async def refuse_other_sites(request, call_next):
+        asked = request.headers.get("host", "")
+        changes = request.method not in ("GET", "HEAD", "OPTIONS")
+        if not is_own_host(asked, host) or (
+            changes and not may_write(request.headers.get("origin"), asked)
+        ):
+            return JSONResponse({"detail": "Refused"}, status_code=403)
+        return await call_next(request)
 
     @app.get("/api/actions")
     def get_actions(format: str | None = None) -> dict[str, Any]:
