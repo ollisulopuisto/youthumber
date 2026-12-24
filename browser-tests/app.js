@@ -4,7 +4,8 @@ import { test as base, expect } from '@playwright/test'
 const montserrat = createRequire(import.meta.url).resolve('@fontsource/montserrat/files/montserrat-latin-700-normal.woff2')
 
 /**
- * `editor` opens the app with a new project, and fails the test on any error the page throws.
+ * `editor` opens the app with a new project, and fails the test on any error the page throws and
+ * on anything the app's content security policy refuses.
  * Set `density` or `locale` with `test.use`.
  */
 export const test = base.extend({
@@ -12,6 +13,9 @@ export const test = base.extend({
   editor: async ({ page, density }, run) => {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => {
+      if (message.text().includes('Content Security Policy')) errors.push(message.text())
+    })
     await page.addInitScript((value) => {
       localStorage.setItem('density', value)
       localStorage.setItem('whats-new-seen', '99.12.31.1')

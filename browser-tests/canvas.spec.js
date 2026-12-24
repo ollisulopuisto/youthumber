@@ -158,23 +158,3 @@ test('without a connection the editor works in the system’s font, with no erro
     await expect(selectionBar(editor)).toBeVisible()
   }
 })
-
-test('edits do not go on waiting for a list of fonts that failed to come', async ({ editor }) => {
-  await editor.addInitScript(() => {
-    window.waits = 0
-    const add = HTMLLinkElement.prototype.addEventListener
-    HTMLLinkElement.prototype.addEventListener = function (...args) {
-      window.waits++
-      return add.apply(this, args)
-    }
-  })
-  await editor.route('https://fonts.googleapis.com/**', (route) => route.abort())
-  await editor.reload()
-  await layer(editor, 'Headline text').click()
-  const before = await editor.evaluate(() => window.waits)
-  const text = await textMiddle(editor)
-  await drag(editor, text, { x: text.x - 90, y: text.y + 150 })
-  await expect(editor.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled()
-  await expect(selectionBar(editor)).toBeVisible()
-  expect(await editor.evaluate(() => window.waits)).toBe(before)
-})

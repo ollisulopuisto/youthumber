@@ -74,17 +74,17 @@ describe('LocalCoreMLRemover Adapter', () => {
     await expect(remover.remove('data:image/jpeg;base64,source')).rejects.toThrow(/Core ML inference failed/)
   })
 
-  it('autoDetectBestRemover selects coreml-local when available', async () => {
-    const { autoDetectBestRemover, defaultRemoverRegistry } = await import('../services/background-removal')
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({ status: 'ready' }),
-    } as any)
+  it('says that the engine is not there, not only that a fetch failed', async () => {
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    const remover = new LocalCoreMLRemover('http://127.0.0.1:5055')
+    await expect(remover.remove('data:image/jpeg;base64,source')).rejects.toThrow(/Mac app’s engine did not answer/)
+  })
 
-    const detected = await autoDetectBestRemover()
-    expect(detected).toBe(true)
-    expect(defaultRemoverRegistry.getActive().id).toContain('coreml-local')
+  it('stays cancelled when it is cancelled', async () => {
+    const cancelled = new DOMException('Removal aborted', 'AbortError')
+    globalThis.fetch = vi.fn().mockRejectedValue(cancelled)
+    const remover = new LocalCoreMLRemover('http://127.0.0.1:5055')
+    await expect(remover.remove('data:image/jpeg;base64,source')).rejects.toBe(cancelled)
   })
 
   // With the BiRefNet model the engine also sends the mask with objects (mic stand,

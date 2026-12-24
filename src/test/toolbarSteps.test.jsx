@@ -117,3 +117,16 @@ it('moves between tabs with the arrow keys', () => {
   act(() => tab('setup').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })))
   expect(tab('export').getAttribute('aria-selected')).toBe('true')
 })
+
+it('offers no choice of cutout engine, as there is one', () => {
+  mount()
+  expect(has('select[aria-label="Background removal engine"]')).toBe(false)
+  expect(node.textContent).not.toContain('Mock')
+})
+
+it('says so when the engine that makes cutouts does not answer', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+  mount()
+  await vi.waitFor(() => expect(node.textContent).toContain('Only in the Mac app'))
+  vi.unstubAllGlobals()
+})
