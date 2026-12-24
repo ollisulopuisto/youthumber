@@ -21,6 +21,8 @@ All notable changes to YouThumber will be documented in this file.
 
 - The studio fonts show in the Mac app. The app's own security policy had stopped them, so texts were drawn in the system's font unless the font was installed on the Mac.
 - When the engine does not answer, the message says so.
+- The menu bar no longer has a second Edit and View in English, and Cut, Copy, Paste and Select All follow the app's language.
+- What's new shows headings and links, not their Markdown marks.
 
 ## [26.12.24.1] - 2026-12-24
 

@@ -3,21 +3,30 @@ import Icon from '../Icon'
 import { buttonText } from '../../modules/commands/buttonText'
 import { t } from '../../i18n/i18n'
 
-/** Changelog bullets lead with `**Lead.**` markdown bold; render it as bold. */
+/** The Markdown the changelog uses inside a line: **bold**, `code` and [text](url). */
 function ItemText({ text }) {
-  const match = text.match(/^\*\*(.+?)\*\*\s*(.*)$/)
-  if (!match) return text
-  return (
-    <>
-      <strong className="text-ink">{match[1]}</strong> {match[2]}
-    </>
-  )
+  return text.split(/(\*\*.+?\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).map((part, index) => {
+    if (index % 2 === 0) return part
+    if (part.startsWith('**')) return <strong key={index} className="text-ink">{part.slice(2, -2)}</strong>
+    if (part.startsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>
+    const [, label, url] = part.match(/^\[(.+)\]\((.+)\)$/)
+    return (
+      <a key={index} href={url} target="_blank" rel="noreferrer" className="text-accent-text underline">
+        {label}
+      </a>
+    )
+  })
 }
+
+/** A section's heading in the user's language; a rare one stays as the changelog has it. */
+const groupTitle = (kind) =>
+  ({ Added: t('whatsNew.added'), Changed: t('whatsNew.changed'), Fixed: t('whatsNew.fixed'), Removed: t('whatsNew.removed'), Security: t('whatsNew.security') })[kind] ?? kind
 
 /** What's New: shipped changelog entries. Opens after an upgrade; always
  *  reachable from the toolbar. Esc or the Close button dismisses. */
 function WhatsNewModal({ version, entries, onClose }) {
   const closeRef = useRef(null)
+  const dialogRef = useRef(null)
 
   useEffect(() => {
     const opener = document.activeElement
@@ -27,8 +36,10 @@ function WhatsNewModal({ version, entries, onClose }) {
         e.preventDefault()
         onClose()
       } else if (e.key === 'Tab') {
+        const stops = [...(dialogRef.current?.querySelectorAll('button, a[href]') ?? [])]
+        const index = stops.indexOf(document.activeElement)
         e.preventDefault()
-        closeRef.current?.focus()
+        stops[(Math.max(index, 0) + (e.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -40,6 +51,7 @@ function WhatsNewModal({ version, entries, onClose }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -70,13 +82,18 @@ function WhatsNewModal({ version, entries, onClose }) {
                 v{entry.version}
                 {entry.date ? ` - ${entry.date}` : ''}
               </h3>
-              <ul className="list-disc pl-5 space-y-1 text-md text-ink-secondary">
-                {entry.items.map((item) => (
-                  <li key={item}>
-                    <ItemText text={item} />
-                  </li>
-                ))}
-              </ul>
+              {entry.groups.filter((group) => group.items.length).map((group, index) => (
+                <div key={index} className="mb-3 last:mb-0">
+                  {group.kind && <h4 className="text-sm font-semibold text-ink mb-1">{groupTitle(group.kind)}</h4>}
+                  <ul className="list-disc pl-5 space-y-1 text-md text-ink-secondary">
+                    {group.items.map((item) => (
+                      <li key={item}>
+                        <ItemText text={item} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           ))}
         </div>

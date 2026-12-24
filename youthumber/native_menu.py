@@ -30,8 +30,13 @@ MAX_LABEL = 120
 MENU_TAG = 0x4B4D
 
 #: Our commands that pywebview's native items replace (a text field needs them).
-NATIVE_EDIT_IDS = frozenset({"edit.cut", "edit.copy", "edit.paste", "edit.select_all"})
-_NATIVE_EDIT_ACTIONS = ("cut:", "copy:", "paste:", "selectAll:")
+_NATIVE_EDIT_ACTIONS = {
+    "cut:": "edit.cut",
+    "copy:": "edit.copy",
+    "paste:": "edit.paste",
+    "selectAll:": "edit.select_all",
+}
+NATIVE_EDIT_IDS = frozenset(_NATIVE_EDIT_ACTIONS.values())
 
 #: Right edge of the key hint in a menu, in points.
 _HINT_TAB = 300.0
@@ -202,6 +207,7 @@ def _fill(
     swap: bool = False,
 ) -> None:
     """``swap``: pywebview's clipboard items take the place of ours (if it had any)."""
+    labels = {e["id"]: e["label"] for e in entries if e["kind"] == "item"}
     for entry in entries:
         kind = entry["kind"]
         if kind == "separator":
@@ -218,6 +224,9 @@ def _fill(
             if native:
                 for kept in native:
                     _detach(kept)
+                    label = labels.get(_NATIVE_EDIT_ACTIONS[str(kept.action())])
+                    if label:
+                        kept.setTitle_(label)
                     menu.addItem_(kept)
                 native.clear()
         else:
@@ -230,6 +239,13 @@ def _detach(node: Any) -> None:
         parent.removeItem_(node)
 
 
+def bar_title(item: Any) -> str:
+    """What the bar shows for a top-level item. pywebview titles only the submenu; the item
+    itself then answers with AppKit's placeholder, "NSMenuItem"."""
+    sub = item.submenu()
+    return str(item.title() if sub is None else sub.title())
+
+
 def _take_pywebview_menus(main: Any, taken: list | None = None) -> None:
     """Moves pywebview's Edit and View contents off the bar into ``_kept``. ``taken``
     collects ``(top item, submenu, its items, position)`` so a failure can restore them."""
@@ -238,7 +254,7 @@ def _take_pywebview_menus(main: Any, taken: list | None = None) -> None:
         sub = item.submenu()
         if sub is None or item.tag() == MENU_TAG:
             continue
-        name = str(item.title())
+        name = bar_title(item)
         if taken is not None and name in ("Edit", "View"):
             taken.append((item, sub, list(sub.itemArray()), original.index(item)))
         if name == "Edit":
@@ -261,7 +277,7 @@ def prune_duplicate_menus(main: Any) -> int:
         for i in main.itemArray()
         if i.tag() != MENU_TAG
         and i.submenu() is not None
-        and str(i.title()).lower() in _drawn & {"edit", "view"}
+        and bar_title(i).lower() in _drawn & {"edit", "view"}
     ]
     for item in stray:
         main.removeItem_(item)
