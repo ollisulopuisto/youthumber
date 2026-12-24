@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.24.2] - 2026-12-24
+
 ### Added
 
 - **Check picture…** (Export step): shows the thumbnail as small as YouTube lists it, and says which texts are hard to read, outside the picture or under YouTube's own marks, and which images are soft. The idea is from [OpenTempl](https://github.com/noah-thing/opentempl).
