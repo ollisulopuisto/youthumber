@@ -94,7 +94,7 @@ import {
   listStoredProjects,
 } from './modules/thumbnail/thumbnailStorage'
 
-import { defaultRemoverRegistry } from './services/background-removal'
+import { backgroundRemover } from './services/background-removal'
 import { compositeFromDataUrls } from './services/background-removal/composite'
 import {
   autoFrameSpeaker,
@@ -345,8 +345,7 @@ function Editor({ initialProject }) {
     )
 
     try {
-      const activeRemover = defaultRemoverRegistry.getActive()
-      const result = await activeRemover.remove(speaker.sourceImageUrl, {
+      const result = await backgroundRemover.remove(speaker.sourceImageUrl, {
         onProgress: (pct, stage) => {
           setProject((prev) => setSpeakerProcessing(prev, slotId, true, pct, stage))
         },
@@ -373,7 +372,7 @@ function Editor({ initialProject }) {
           slotId,
           cutoutUrl,
           maskUrl,
-          result.metadata?.backendId || activeRemover.id,
+          result.metadata?.backendId || backgroundRemover.id,
           objectsMaskUrl
         )
       )

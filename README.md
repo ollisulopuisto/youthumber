@@ -12,7 +12,7 @@ Compose 1280×720 thumbnails (or 1080×1920 for Shorts) from speaker photos with
 - **Layouts for each count**: landscape (16:9) layouts such as Side by Side, Host & Guest Spotlight, Dramatic Clash, Panel of Three and Panel of Four, plus portrait (9:16) layouts for Shorts.
 - **Show presets**: three ready-made setups (Dual Speaker Debate, Solo Deep Dive, Interview Spotlight) that set the layout, speakers and text for a recurring format. Manage them with **Manage shows…**.
 - **Photo upload and video scan**: add a still, or scan an uploaded video for well-framed frames of a speaker and use one.
-- **Background removal**: runs in the browser with an on-device model. Choose the model in the toolbar; the sharper, larger model downloads once when you pick it.
+- **Background removal**: runs on your Mac, with Apple's Vision. For sharper edges on hands and hair, download the larger model once (445 MB). The web version cannot remove backgrounds.
 - **Auto-framing and mask reset**: frame a speaker automatically after removing the background, and reset the mask or position at any time.
 
 ### Text, graphics and logos
@@ -76,7 +76,7 @@ of this CLI yet.
 - **Frontend**: React 18 + Vite
 - **Styling**: Tailwind CSS
 - **Canvas**: Fabric.js 5
-- **Background removal**: @imgly/background-removal (in-browser AI)
+- **Background removal**: Apple Vision and [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) (MIT), in the app's own engine
 - **Storage**: IndexedDB (projects), localStorage (small preferences)
 - **Desktop app**: Python, with pywebview for the native macOS window and FastAPI with Uvicorn as the embedded server
 - **Deployment**: Vercel (web version)

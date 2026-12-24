@@ -1,24 +1,23 @@
-/// <reference types="node" />
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { requestWebFonts } from '../services/webFonts'
 import { STUDIO_FONTS, closestWeight, fontsByCategory } from '../data/studioFonts'
 
-const indexHtml = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
+requestWebFonts()
+const list = document.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com/css2"]')!.getAttribute('href')!
 
 function loadedWeights(family: string): number[] | null {
   const param = family.replace(/ /g, '\\+')
-  const match = indexHtml.match(new RegExp(`family=${param}(?::wght@([0-9;]+))?(?=&|")`))
+  const match = list.match(new RegExp(`family=${param}(?::wght@([0-9;]+))?(?=&)`))
   if (!match) return null
   return match[1] ? match[1].split(';').map(Number) : [400]
 }
 
 describe('studio fonts', () => {
-  it('only offers fonts that index.html actually loads, in the weights it loads', () => {
+  it('only offers fonts that the page actually loads, in the weights it loads', () => {
     // The old picker offered Inter, which was never loaded, so it silently fell back.
     for (const font of STUDIO_FONTS.filter((f) => !f.system)) {
       const weights = loadedWeights(font.family)
-      expect(weights, `${font.family} is not loaded in index.html`).not.toBeNull()
+      expect(weights, `${font.family} is not in the list`).not.toBeNull()
       for (const w of font.weights) {
         expect(weights, `${font.family} ${w} is not loaded`).toContain(w)
       }

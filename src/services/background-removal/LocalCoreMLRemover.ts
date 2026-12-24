@@ -87,6 +87,9 @@ export class LocalCoreMLRemover implements BackgroundRemover {
         model: options.model ?? 'birefnet',
       }),
       signal,
+    }).catch((error) => {
+      if (error?.name === 'AbortError') throw error
+      throw new Error(t('remover.noAnswer'))
     })
 
     onProgress?.(80, t('remover.decoding'))

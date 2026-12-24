@@ -102,12 +102,12 @@ describe('Thumbnail State Management', () => {
     let project = createDefaultProject()
     const id = project.speakers[0].id
     project = setSpeakerSource(project, id, 'source-url')
-    project = setSpeakerCutout(project, id, 'cutout-url', 'mask-url', 'imgly-wasm')
+    project = setSpeakerCutout(project, id, 'cutout-url', 'mask-url', 'coreml-local')
 
     expect(project.speakers[0]).toMatchObject({
       cutoutUrl: 'cutout-url',
       maskUrl: 'mask-url',
-      removerId: 'imgly-wasm',
+      removerId: 'coreml-local',
       isProcessing: false,
     })
   })

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { createDefaultProject } from '../modules/thumbnail/thumbnailState'
 import { computePersonFrame } from '../modules/thumbnail/autoFrame'
-import { defaultRemoverRegistry } from '../services/background-removal'
+import { backgroundRemover } from '../services/background-removal'
 import { listStoredProjects, loadProjectFromStorage } from '../modules/thumbnail/thumbnailStorage'
 
 const canvas = vi.hoisted(() => ({ props: null }))
@@ -62,7 +62,7 @@ beforeEach(async () => {
     const kind = url === 'data:,old' ? 'old' : 'new'
     return { image: `data:,cut-${kind}`, mask: `data:,mask-${kind}` }
   })
-  vi.spyOn(defaultRemoverRegistry, 'getActive').mockReturnValue({ id: 'fake', name: 'Fake', remove })
+  vi.spyOn(backgroundRemover, 'remove').mockImplementation(remove)
   const project = createDefaultProject('Two')
   id = project.speakers[0].id
   project.speakers[0] = { ...project.speakers[0], sourceImageUrl: 'data:,old', cutoutUrl: 'data:,cut-old', maskUrl: 'data:,mask-old' }

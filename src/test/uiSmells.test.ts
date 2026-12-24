@@ -1,9 +1,9 @@
+/// <reference types="node" />
 // Interface copy and styling stay literal: no decorative emoji in labels, no model names in
 // visible text, no pulsing on an always-on state, no gradient buttons. Icon-only glyphs
 // (delete, visibility) are functional and not covered here.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { defaultRemoverRegistry } from '../services/background-removal'
 import { describe, it, expect } from 'vitest'
 
 const dir = join(__dirname, '..', 'components')
@@ -55,6 +55,5 @@ describe('UI smells', () => {
   it('does not name a library, model or vendor in what the user picks', () => {
     const vendor = /WASM|WebAssembly|WebGPU|imgly|BiRefNet|RMBG|Core ?ML|Neural Engine/
 expect(found(new RegExp(`(?:title|label|placeholder)="[^"]*(?:${vendor.source})|>\\s*[^<>{}=;]*(?:${vendor.source})[^<>{}=;]*<`))).toEqual([])
-    expect(defaultRemoverRegistry.list().map((r) => r.name).filter((n) => vendor.test(n))).toEqual([])
   })
 })

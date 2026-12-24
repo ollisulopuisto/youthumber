@@ -16,7 +16,6 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@imgly/background-removal": "^1.7.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
     "browser-image-compression": "^2.0.2",

@@ -4,6 +4,16 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Removed
+
+- The background removal menu. Its "Built-in engine" could not work in the app, and another choice was only for tests. The Mac's own engine always makes the cutouts.
+- The library `@imgly/background-removal`, whose licence (AGPL-3.0) did not fit the app's MIT licence. The web version, which used it, no longer removes backgrounds.
+
+### Fixed
+
+- The studio fonts show in the Mac app. The app's own security policy had stopped them, so texts were drawn in the system's font unless the font was installed on the Mac.
+- When the engine does not answer, the message says so.
+
 ## [26.12.24.1] - 2026-12-24
 
 ### Fixed
