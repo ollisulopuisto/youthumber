@@ -63,6 +63,12 @@ Ctrl and ⌘ both work on every platform, so the shortcuts below are the same ev
 - **JSON export and import**: back up a project to a JSON file, or load one back in.
 - **Older projects** are migrated to the current format when they are opened.
 
+### Before you export
+
+- **Check picture…**: shows the thumbnail as small as YouTube lists it, and finds texts that run outside the picture, are too small, do not stand out or lie where YouTube puts its own marks, and images enlarged until they are soft.
+- **Fit inside**: shrinks and moves a text so that all of it is in the picture.
+- **Safe areas**: shows what YouTube covers: the video's length, or the title and buttons of Shorts. A guide only, and never in the exported file.
+
 ## Offline automation
 
 Discover the action catalog with `uv run youthumber --list-actions`, or pipe a
@@ -194,6 +200,14 @@ scripts/                          # Build, icon and launcher helpers
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Inspired by
+
+These features are our own code, but the ideas came from other open source projects. Thank you!
+
+- [OpenTempl](https://github.com/noah-thing/opentempl) (MIT): a check that warns of low contrast, tiny text and soft photos.
+- [CreatorCanvas](https://github.com/MarielCarlosFrias/creatorcanvas) (MIT): safe zones over the picture.
+- [OpenDesign](https://github.com/clawnify/OpenDesign) (MIT): shrinking a text to fit.
 
 ## License
 

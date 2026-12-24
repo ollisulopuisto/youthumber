@@ -93,6 +93,7 @@ export function buildNativeMenuSpec() {
         commandOnlyItem('autoFrame'),
         commandOnlyItem('removeBackground'),
         commandOnlyItem('fitToHeadline'),
+        commandOnlyItem('fitInside'),
         { kind: 'separator' },
         commandOnlyItem('flip'),
         commandOnlyItem('resetPosition'),
@@ -115,7 +116,7 @@ export function buildNativeMenuSpec() {
     {
       id: 'view',
       label: t('menu.view'),
-      items: [commandOnlyItem('toggleOrientation'), commandOnlyItem('matchHeadSizes'), commandItem('palette')],
+      items: [commandOnlyItem('toggleOrientation'), commandOnlyItem('matchHeadSizes'), commandOnlyItem('safeAreas'), commandOnlyItem('checkPicture'), commandItem('palette')],
     },
     {
       id: 'window',

@@ -14,6 +14,7 @@ const ProjectGalleryModal = lazy(() => import('./components/ThumbnailEditor/Proj
 const ShowPresetModal = lazy(() => import('./components/ThumbnailEditor/ShowPresetModal'))
 const ElementPickerModal = lazy(() => import('./components/ThumbnailEditor/ElementPickerModal'))
 const MaskBrushModal = lazy(() => import('./components/ThumbnailEditor/MaskBrushModal'))
+const PictureCheckModal = lazy(() => import('./components/ThumbnailEditor/PictureCheckModal'))
 const ShortcutsModal = lazy(() => import('./components/ThumbnailEditor/ShortcutsModal'))
 const WhatsNewModal = lazy(() => import('./components/ThumbnailEditor/WhatsNewModal'))
 const VideoScanModal = lazy(() => import('./components/ThumbnailEditor/VideoScanModal'))
@@ -102,6 +103,7 @@ import {
   computeFrameTransform,
   computePersonFrame,
 } from './modules/thumbnail/autoFrame'
+import { fitInside } from './modules/thumbnail/pictureCheck'
 import { matchHeadSizes, measurementsStillValid } from './modules/thumbnail/headSize'
 import { measureSpeakerFace } from './modules/thumbnail/speakerFace'
 import { t, useLanguage } from './i18n/i18n'
@@ -144,6 +146,8 @@ const loadBugImage = (file) =>
   })
 
 /** Restores the last modified project (or starts a new one) before showing the editor. */
+const SAFE_AREAS_KEY = 'safe-areas'
+
 function App() {
   const [initialProject, setInitialProject] = useState(null)
 
@@ -171,6 +175,14 @@ function Editor({ initialProject }) {
   const [showElementPicker, setShowElementPicker] = useState(false)
   const [maskBrushSlot, setMaskBrushSlot] = useState(null)
   const [showShortcuts, setShowShortcuts] = useState(false)
+  const [showCheck, setShowCheck] = useState(false)
+  const [safeAreas, setSafeAreas] = useState(() => {
+    try {
+      return localStorage.getItem(SAFE_AREAS_KEY) === 'true'
+    } catch {
+      return false
+    }
+  })
   const [whatsNew, setWhatsNew] = useState(null) // { version, entries } while the sheet is open
   const [showPalette, setShowPalette] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -676,6 +688,36 @@ function Editor({ initialProject }) {
     if (placement) handleUpdateSticker(stickerId, placement)
   }
 
+  const handleFitInside = (layerId) => {
+    const box = canvasRef.current?.getTextBounds?.(layerId)
+    const fit = box && fitInside(box, project.canvas)
+    if (!fit) return
+    const { transform } = layerId === 'text' ? project.text : project.textLayers.find((layer) => layer.id === layerId)
+    handleUpdateText(
+      {
+        transform: {
+          ...transform,
+          x: Math.round(transform.x + fit.dx),
+          y: Math.round(transform.y + fit.dy),
+          scaleX: Number((transform.scaleX * fit.scale).toFixed(3)),
+          scaleY: Number((transform.scaleY * fit.scale).toFixed(3)),
+        },
+      },
+      layerId
+    )
+  }
+
+  const measurePicture = useCallback(() => canvasRef.current?.measurePicture() ?? null, [])
+  const closeCheck = useCallback(() => setShowCheck(false), [])
+  const handleToggleSafeAreas = () => {
+    setSafeAreas(!safeAreas)
+    try {
+      localStorage.setItem(SAFE_AREAS_KEY, String(!safeAreas))
+    } catch {
+      /* storage full or blocked: off again at the next launch */
+    }
+  }
+
   const handleStickerBehindText = (stickerId, behind) => {
     setProject((prev) => setStickerBehindText(prev, stickerId, behind))
   }
@@ -756,7 +798,7 @@ function Editor({ initialProject }) {
 
   // Commands (modules/commands) are what the keys, the selection bar, the right-click menu
   // and the command palette run; the keys themselves live in modules/shortcuts.
-  const anyModalOpen = showSettings || showProjectsModal || showShowsModal || showElementPicker || maskBrushSlot !== null || showShortcuts || whatsNew !== null || exportPrompt !== null
+  const anyModalOpen = showSettings || showProjectsModal || showShowsModal || showElementPicker || maskBrushSlot !== null || showShortcuts || whatsNew !== null || exportPrompt !== null || showCheck
 
   const handleDeleteSelected = (layerId) => {
     if (isExtraTextLayer(layerId)) handleRemoveText(layerId)
@@ -890,6 +932,9 @@ function Editor({ initialProject }) {
     duplicate: handleDuplicateSelected,
     remove: handleDeleteSelected,
     fitToHeadline: handleFitSticker,
+    fitInside: handleFitInside,
+    checkPicture: () => setShowCheck(true),
+    toggleSafeAreas: handleToggleSafeAreas,
     setBehindText: handleStickerBehindText,
     flip: handleFlip,
     resetPosition: handleResetSpeakerTransform,
@@ -971,6 +1016,9 @@ function Editor({ initialProject }) {
         onExport={handleExport}
         exportSettings={exportSettings}
         onChangeExportSettings={(changes) => setExportSettings((prev) => ({ ...prev, ...changes }))}
+        onCheckPicture={() => setShowCheck(true)}
+        safeAreas={safeAreas}
+        onToggleSafeAreas={handleToggleSafeAreas}
         onOpenShortcuts={() => setShowShortcuts(true)}
         onOpenWhatsNew={openWhatsNew}
         onOpenPalette={() => setShowPalette(true)}
@@ -995,6 +1043,7 @@ function Editor({ initialProject }) {
               onUpdateBug={handleUpdateBug}
               onSelectionRectChange={setSelectionRect}
               onContextMenu={setContextMenu}
+              safeAreas={safeAreas}
             />
           </div>
           <SelectionActionBar
@@ -1122,6 +1171,18 @@ function Editor({ initialProject }) {
       )}
 
       {showShortcuts && <ShortcutsModal onClose={closeShortcuts} />}
+      {showCheck && (
+        <PictureCheckModal
+          project={project}
+          measure={measurePicture}
+          onFitInside={handleFitInside}
+          onShowLayer={(layerId) => {
+            setShowCheck(false)
+            showProperties(layerId)
+          }}
+          onClose={closeCheck}
+        />
+      )}
 
       <VideoDropFeedback opened={videoScan} describeSpeaker={(id) => speakerLabel(project, id)} />
       {videoScan !== undefined && (

@@ -91,6 +91,7 @@ describe('buildNativeMenuSpec', () => {
       'autoFrame',
       'removeBackground',
       'fitToHeadline',
+      'fitInside',
       'flip',
       'resetPosition',
       'resetMask',
@@ -102,7 +103,7 @@ describe('buildNativeMenuSpec', () => {
       ['behindText', ''],
       ['inFrontOfText', ''],
     ])
-    expect(itemsOf(menus[4]).map((i) => i.id)).toEqual(['toggleOrientation', 'matchHeadSizes', 'palette'])
+    expect(itemsOf(menus[4]).map((i) => i.id)).toEqual(['toggleOrientation', 'matchHeadSizes', 'safeAreas', 'checkPicture', 'palette'])
 
     // Window items are OS actions; AppKit shows the real keys, so no hint text.
     expect(menus[5].items).toEqual([

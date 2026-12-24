@@ -51,6 +51,9 @@ function Toolbar({
   onExport,
   exportSettings,
   onChangeExportSettings,
+  onCheckPicture,
+  safeAreas,
+  onToggleSafeAreas,
   onOpenShortcuts,
   onOpenWhatsNew,
   onOpenPalette,
@@ -364,6 +367,17 @@ function Toolbar({
                 <option value="hd">{hdDimensions}</option>
                 <option value="fullhd">{fullHdDimensions}</option>
               </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className={labelClass}>{t('toolbar.beforeExport')}</span>
+              <div className="flex items-center gap-2">
+                <button onClick={onCheckPicture} className={buttonClass} {...commandProps('checkPicture')}>
+                  {buttonText(t('cmd.checkPicture'))}
+                </button>
+                <button onClick={onToggleSafeAreas} aria-pressed={safeAreas} className={buttonClass} {...commandProps('safeAreas')}>
+                  {buttonText(t('cmd.safeAreas'))}
+                </button>
+              </div>
             </div>
           </>
         )}

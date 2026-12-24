@@ -4,6 +4,12 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Check picture…** (Export step): shows the thumbnail as small as YouTube lists it, and says which texts are hard to read, outside the picture or under YouTube's own marks, and which images are soft. The idea is from [OpenTempl](https://github.com/noah-thing/opentempl).
+- **Safe areas** (Export step): shows the parts that YouTube covers. They are never in the exported file. The idea is from [CreatorCanvas](https://github.com/MarielCarlosFrias/creatorcanvas).
+- **Fit inside**: shrinks and moves a text so that all of it is in the picture. The idea is from [OpenDesign](https://github.com/clawnify/OpenDesign).
+
 ### Removed
 
 - The background removal menu. Its "Built-in engine" could not work in the app, and another choice was only for tests. The Mac's own engine always makes the cutouts.

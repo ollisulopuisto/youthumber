@@ -352,6 +352,7 @@ function PropertiesPanel({
                 type="range"
                 min={0}
                 max={15}
+                aria-label={t('props.outlinePx', { size: textState.strokeWidth || 0 })}
                 value={textState.strokeWidth || 0}
                 onChange={(e) => onUpdateText({ strokeWidth: Number(e.target.value) })}
                 className="w-full"

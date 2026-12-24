@@ -43,6 +43,9 @@ export interface CommandContext extends CommandState {
   duplicate(layerId: LayerId): void
   remove(layerId: LayerId): void
   fitToHeadline(layerId: LayerId): void
+  fitInside(layerId: LayerId): void
+  checkPicture(): void
+  toggleSafeAreas(): void
   setBehindText(layerId: LayerId, behind: boolean): void
   flip(layerId: LayerId): void
   resetPosition(layerId: LayerId): void
@@ -216,6 +219,14 @@ export const COMMANDS: Command[] = translated('cmd', [
     appliesTo: (id, project) => !!findElement(stickerOf(id, project)?.elementId)?.fit,
     isEnabled: ({ project }) => project.text.visible,
     run: (ctx) => ctx.fitToHeadline(ctx.layerId!),
+  },
+  {
+    id: 'fitInside',
+    icon: 'shrink',
+    scope: 'selection',
+    keywords: 'shrink smaller',
+    appliesTo: is('headline', 'text'),
+    run: (ctx) => ctx.fitInside(ctx.layerId!),
   },
   {
     id: 'behindText',
@@ -409,6 +420,22 @@ export const COMMANDS: Command[] = translated('cmd', [
     keywords: 'scale heads faces same size equal',
     appliesTo: (_id, project) => project.speakers.filter((s) => s.sourceImageUrl).length >= 2,
     run: (ctx) => ctx.matchHeadSizes(),
+  },
+  {
+    id: 'checkPicture',
+    icon: 'check',
+    scope: 'app',
+    keywords: 'contrast legible readable small preview problems',
+    appliesTo: always,
+    run: (ctx) => ctx.checkPicture(),
+  },
+  {
+    id: 'safeAreas',
+    icon: 'frame',
+    scope: 'app',
+    keywords: 'zones duration length shorts covered overlay',
+    appliesTo: always,
+    run: (ctx) => ctx.toggleSafeAreas(),
   },
   {
     id: 'palette',
