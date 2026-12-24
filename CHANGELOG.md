@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.24.1] - 2026-12-24
+
 ### Fixed
 
 - Exported pictures are exactly 1920×1080 or 1080×1920. They were one pixel too narrow.
