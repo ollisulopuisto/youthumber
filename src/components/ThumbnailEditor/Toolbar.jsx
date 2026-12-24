@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { MAX_SPEAKERS, getLayoutsForCount } from '../../modules/thumbnail/layouts'
-import { defaultRemoverRegistry } from '../../services/background-removal'
+import { backgroundRemover } from '../../services/background-removal'
 import { loadShowPresetsPersistent } from '../../modules/shows/showPreferences'
 import Icon from '../Icon'
 import { buttonText } from '../../modules/commands/buttonText'
@@ -51,6 +51,9 @@ function Toolbar({
   onExport,
   exportSettings,
   onChangeExportSettings,
+  onCheckPicture,
+  safeAreas,
+  onToggleSafeAreas,
   onOpenShortcuts,
   onOpenWhatsNew,
   onOpenPalette,
@@ -58,16 +61,8 @@ function Toolbar({
   onSetSpeakerCount,
   saveStatus = 'idle',
 }) {
-  const [activeRemoverId, setActiveRemoverId] = useState(() => {
-    try {
-      return defaultRemoverRegistry.getActive().id
-    } catch {
-      return 'imgly-wasm'
-    }
-  })
-  const [availableRemovers] = useState(() => defaultRemoverRegistry.list())
   const [showPresets, setShowPresets] = useState([])
-  const [coreMLStatus, setCoreMLStatus] = useState('checking')
+  const [engineMissing, setEngineMissing] = useState(false)
   const [tab, setTab] = useState('setup')
 
   useEffect(() => {
@@ -75,48 +70,13 @@ function Toolbar({
     loadShowPresetsPersistent().then((presets) => {
       if (isMounted) setShowPresets(presets)
     }).catch((err) => console.error('Failed to load show presets', err))
-    const checkCoreML = async () => {
-      try {
-        const coreML =
-          defaultRemoverRegistry.get('cached-coreml-local') ||
-          defaultRemoverRegistry.get('coreml-local')
-        if (coreML && typeof coreML.isAvailable === 'function') {
-          const available = await coreML.isAvailable()
-          if (!isMounted) return
-          if (available) {
-            setCoreMLStatus('online')
-            // Auto-activate Core ML if active remover is currently default WASM
-            const currentActive = defaultRemoverRegistry.getActive()
-            if (currentActive?.id?.includes('imgly')) {
-              defaultRemoverRegistry.setActive(coreML.id)
-              setActiveRemoverId(coreML.id)
-            }
-          } else {
-            setCoreMLStatus('offline')
-          }
-        } else {
-          if (isMounted) setCoreMLStatus('offline')
-        }
-      } catch {
-        if (isMounted) setCoreMLStatus('offline')
-      }
-    }
-
-    checkCoreML()
+    backgroundRemover.isAvailable().then((available) => {
+      if (isMounted) setEngineMissing(!available)
+    })
     return () => {
       isMounted = false
     }
   }, [])
-
-  const handleRemoverChange = (e) => {
-    const newId = e.target.value
-    setActiveRemoverId(newId)
-    try {
-      defaultRemoverRegistry.setActive(newId)
-    } catch (err) {
-      console.error(err)
-    }
-  }
 
   const speakerCount = project.speakers.length
   const layouts = getLayoutsForCount(speakerCount, project.canvas.height > project.canvas.width)
@@ -322,35 +282,14 @@ function Toolbar({
               </div>
             </div>
 
-            {/* Backend Model / Remover Selector & Health Badge */}
-            <div className="flex flex-col gap-1">
-              <span className={labelClass}>{t('toolbar.removal')}</span>
-              <div className="flex items-center gap-1.5">
-                <select
-                  value={activeRemoverId}
-                  onChange={handleRemoverChange}
-                  aria-label={t('toolbar.engine')}
-                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-sm hover:bg-surface-hover tabular-nums"
-                  title={t('toolbar.engine')}
-                >
-                  {availableRemovers.map((remover) => {
-                    const isCoreML = remover.id.includes('coreml')
-                    const key = !isCoreML || coreMLStatus === 'online' ? null : coreMLStatus === 'checking' ? 'toolbar.checking' : 'toolbar.unavailable'
-                    return (
-                      <option key={remover.id} value={remover.id}>
-                        {key ? t(key, { name: remover.name }) : remover.name}
-                      </option>
-                    )
-                  })}
-                </select>
-                {/* Shown only when it is not the usual engine. */}
-                {coreMLStatus === 'offline' ? (
-                  <span className="hidden lg:inline text-ink-secondary" title={t('toolbar.softerHint')}>
-                    {t('toolbar.softer')}
-                  </span>
-                ) : null}
+            {engineMissing ? (
+              <div className="flex flex-col gap-1">
+                <span className={labelClass}>{t('toolbar.removal')}</span>
+                <span className="text-ink-secondary" title={t('remover.noAnswer')}>
+                  {t('toolbar.removalMissing')}
+                </span>
               </div>
-            </div>
+            ) : null}
           </>
         )}
 
@@ -428,6 +367,17 @@ function Toolbar({
                 <option value="hd">{hdDimensions}</option>
                 <option value="fullhd">{fullHdDimensions}</option>
               </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className={labelClass}>{t('toolbar.beforeExport')}</span>
+              <div className="flex items-center gap-2">
+                <button onClick={onCheckPicture} className={buttonClass} {...commandProps('checkPicture')}>
+                  {buttonText(t('cmd.checkPicture'))}
+                </button>
+                <button onClick={onToggleSafeAreas} aria-pressed={safeAreas} className={buttonClass} {...commandProps('safeAreas')}>
+                  {buttonText(t('cmd.safeAreas'))}
+                </button>
+              </div>
             </div>
           </>
         )}

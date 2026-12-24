@@ -31,6 +31,7 @@ from .actions import (
     list_actions,
 )
 from .appnap import hold as appnap_hold
+from .csp import policy
 from .faces import HAS_FACES, detect_faces
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .matting import BACKEND, MATTER, MODEL, warm_up
@@ -320,13 +321,7 @@ def create_app(
         version="26.11.5.1",
     )
 
-    # 'unsafe-eval' is required by pywebview: window.evaluate_js wraps the
-    # script in eval() by design, and its DOM element API is built on that.
-    # Without it the packaged app's bridge dies with a CSP EvalError. Only the
-    # desktop server's CSP relaxes it, and script *loading* stays same-origin.
-    script_src = "script-src 'self' 'wasm-unsafe-eval'"
-    if desktop:
-        script_src += " 'unsafe-eval'"
+    content_security_policy = policy(desktop)
 
     # Security: Attach standard defense-in-depth headers on all HTTP responses to
     # prevent clickjacking, MIME-type sniffing, referrer leakage, unauthorized browser API access,
@@ -340,19 +335,7 @@ def create_app(
         response.headers["Permissions-Policy"] = (
             "camera=(), microphone=(), geolocation=()"
         )
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; "
-            "img-src 'self' data: blob:; "
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src 'self' data: https://fonts.gstatic.com; "
-            f"{script_src}; "
-            "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://github.com https://*.githubusercontent.com; "
-            "media-src 'self' data: blob:; "
-            "worker-src 'self' blob:; "
-            "frame-ancestors 'none'; "
-            "base-uri 'self'; "
-            "form-action 'self';"
-        )
+        response.headers["Content-Security-Policy"] = content_security_policy
         return response
 
     # Security: Restrict CORS to local development / loopback origins only to

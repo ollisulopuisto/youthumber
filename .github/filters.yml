@@ -11,6 +11,7 @@ frontend:
   - 'vitest.config.ts'
   - 'playwright.config.js'
   - 'browser-tests/**'
+  - 'youthumber/csp.py'
   - '.github/workflows/**'
   - '.github/filters.yml'
 

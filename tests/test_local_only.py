@@ -67,3 +67,18 @@ def test_another_site_cannot_start_the_model_download(
 def test_our_own_page_can_write(client, host, origin) -> None:
     headers = {"Host": host} | ({"Origin": origin} if origin else {})
     assert client.post("/show-presets", json=PRESET, headers=headers).status_code == 200
+
+
+def test_page_policy_is_the_one_the_browser_tests_use():
+    from youthumber.csp import CSP
+
+    def policy(desktop):
+        client = TestClient(
+            server.create_app(None, desktop), base_url="http://127.0.0.1"
+        )
+        return client.get("/health").headers["content-security-policy"]
+
+    assert policy(False) == " ".join(CSP.split())
+    # pywebview's bridge needs eval in the app's window, and nothing else is let in there.
+    assert policy(True).replace(" 'unsafe-eval'", "") == policy(False)
+    assert "'unsafe-eval'" in policy(True)

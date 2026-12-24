@@ -32,7 +32,7 @@ describe('locale files', () => {
   it('are in sentence case, without vendor names or exclamation marks', () => {
     const label = /^[^.!?:…]*[A-Z][a-zäö]+(?: [a-zäö]+)* [A-Z][a-zäö]+/
     // Names of the app's own parts, and of keys, keep their capital inside a sentence.
-    const names = /\bMac\b|YouThumber|YouTube|Finder|\bShift\b|the (?:Layers|Save|Background) /
+    const names = /\bMac\b|YouThumber|YouTube|\bShorts\b|Finder|\bShift\b|the (?:Layers|Save|Background) /
     const bad = Object.entries(EN).filter(([k, v]) => !k.startsWith('menu.window') && label.test(v.replace(/\{\w+\}/g, '')) && !names.test(v))
     expect(bad).toEqual([])
     for (const all of [EN, FI]) expect(Object.values(all).filter((v) => /WASM|WebGPU|BiRefNet|Core ?ML|Neural|\w!/.test(v))).toEqual([])

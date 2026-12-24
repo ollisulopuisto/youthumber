@@ -27,6 +27,8 @@ import { watchPlace } from '../../modules/thumbnail/watchPlace'
 import { onPage } from '../../modules/thumbnail/floatingPosition'
 import { handleColors } from '../../modules/thumbnail/handleColors'
 import { preferActiveTarget } from '../../modules/thumbnail/selectionTarget'
+import { readable } from '../../modules/thumbnail/pictureCheck'
+import { coveredAreas, LISTED_WIDTH } from '../../modules/thumbnail/safeAreas'
 import { t } from '../../i18n/i18n'
 
 const MAX_BACKGROUND_SIDE = 4096
@@ -69,6 +71,20 @@ function anchorOf(obj) {
   return { x: Math.round((obj.left || 0) - offset.dx), y: Math.round((obj.top || 0) - offset.dy) }
 }
 
+const rgb = (color) => new fabric.Color(color).getSource().slice(0, 3)
+
+/** The colours that decide whether a text can be told from what is behind it. */
+function textColours(state) {
+  const inks = [state.fillColor]
+  if (state.fillGradient && state.fillColor2) inks.push(state.fillColor2)
+  if (state.accentLines && state.accentLines !== 'none' && state.accentStyle !== 'box' && state.accentColor) inks.push(state.accentColor)
+  let edge = null
+  if ((state.extrudeDepth || 0) >= 4) edge = state.extrudeColor || '#000000'
+  if ((state.strokeWidth || 0) >= 2) edge = state.strokeColor || '#000000'
+  const splash = state.splashStyle && state.splashStyle !== 'none' ? state.splashColor : null
+  return { inks: inks.map(rgb), edge: edge && rgb(edge), splash: splash && rgb(splash) }
+}
+
 function ThumbnailStudioCanvas(
   {
     project,
@@ -82,6 +98,7 @@ function ThumbnailStudioCanvas(
     onCanvasReady,
     onSelectionRectChange,
     onContextMenu,
+    safeAreas = false,
   }
 ) {
   const fitRef = useRef(null)
@@ -786,6 +803,41 @@ function ThumbnailStudioCanvas(
         rotation: text.angle || 0,
       }
     },
+    /** What pictureCheck.js needs to know, and the picture itself, twice as wide as it is listed. */
+    measurePicture: () => {
+      const canvas = fabricCanvasRef.current
+      if (!canvas) return null
+      const zoom = canvas.getZoom()
+      const objects = canvas.getObjects()
+      const small = (2 * LISTED_WIDTH) / canvasWidth
+      const draw = (options) =>
+        canvas.toCanvasElement(small / zoom, { width: canvasWidth * zoom, height: canvasHeight * zoom, ...options })
+      const texts = objects
+        .filter((o) => isTextLayer(o.data?.layerId || '') && o.text.trim())
+        .map((o) => {
+          const box = o.getBoundingRect()
+          const { inks, edge, splash } = textColours(o.data.lastState)
+          const below = new Set(objects.slice(0, objects.indexOf(o)))
+          const under = draw({ filter: (other) => below.has(other) })
+          const left = Math.min(Math.max(0, Math.floor(box.left * small)), under.width - 1)
+          const top = Math.min(Math.max(0, Math.floor(box.top * small)), under.height - 1)
+          const width = Math.max(1, Math.min(under.width - left, Math.ceil(box.width * small)))
+          const height = Math.max(1, Math.min(under.height - top, Math.ceil(box.height * small)))
+          const behind = splash ? [...splash, 255] : under.getContext('2d').getImageData(left, top, width, height).data
+          return { layerId: o.data.layerId, box, letterSize: o.fontSize * Math.abs(o.scaleY), readable: readable({ inks, edge, behind }) }
+        })
+      // The largest file is 1.5 times the canvas.
+      const enlarged = (o) => Math.max(Math.abs(o.scaleX), Math.abs(o.scaleY)) * 1.5
+      const images = objects
+        .filter((o) => isSpeakerLayer(o.data?.layerId || '') || isBugLayer(o.data?.layerId || ''))
+        .map((o) => ({ layerId: o.data.layerId, enlarged: enlarged(o) }))
+      // A photo blurred on purpose is not too soft.
+      const photo = canvas.backgroundImage
+      if (photo && !latestBackgroundRef.current.imageBlur) images.push({ layerId: 'background', enlarged: enlarged(photo) })
+      return { texts, images, picture: draw().toDataURL() }
+    },
+    /** A text's box in canvas px, square with the picture, or null when it is hidden. */
+    getTextBounds: (layerId) => fabricCanvasRef.current?.getObjects().find((o) => o.data?.layerId === layerId)?.getBoundingRect() ?? null,
     exportThumbnail: ({ format = 'jpeg', quality = 0.92, filename, scale = 1, askReplace }) => {
       const canvas = fabricCanvasRef.current
       if (!canvas) return null
@@ -826,6 +878,20 @@ function ThumbnailStudioCanvas(
           style={{ aspectRatio, maxHeight: '100%', maxWidth: '100%' }}
         >
           <canvas ref={canvasElRef} />
+          {/* Lies on the page, over the canvas, so it is never in the exported file. */}
+          {safeAreas && coveredAreas({ width: canvasWidth, height: canvasHeight }).map((area) => (
+            <div
+              key={area.id}
+              data-safe-area={area.id}
+              className="absolute pointer-events-none bg-surface-scrim outline-1 -outline-offset-1 outline-dashed outline-on-image"
+              style={{
+                left: `${(area.left / canvasWidth) * 100}%`,
+                top: `${(area.top / canvasHeight) * 100}%`,
+                width: `${(area.width / canvasWidth) * 100}%`,
+                height: `${(area.height / canvasHeight) * 100}%`,
+              }}
+            />
+          ))}
         </div>
       </div>
     </div>
