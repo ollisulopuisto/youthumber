@@ -5,6 +5,7 @@ setup-uv cache are saved in the job's post step, so a cancelled run saves nothin
 and the following run starts cold. Pull requests still cancel their older runs.
 """
 
+import re
 from pathlib import Path
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
@@ -95,3 +96,22 @@ def test_the_browser_tests_run_when_the_frontend_or_they_change() -> None:
     job = text[text.index("\n  frontend:\n") : text.index("\n  backend:\n")]
     assert job.index("playwright install") < job.index("npm run test:browser")
     assert "browser-tests/**" in _filter_paths("frontend")
+
+
+def _checkouts(text: str) -> list[str]:
+    return re.findall(r"uses: actions/checkout@.*(?:\n(?!\s*- ).*)*", text)
+
+
+def test_every_action_is_pinned_to_a_commit() -> None:
+    # A tag can be moved to other code; the release build holds the signing keys.
+    for path in WORKFLOW.parent.glob("*.yml"):
+        for ref in re.findall(r"uses: +(\S+)", path.read_text()):
+            assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", ref), f"{path.name}: {ref}"
+
+
+def test_no_checkout_leaves_the_token_where_packages_can_read_it() -> None:
+    # Only the appcast job pushes, and it installs nothing.
+    for path in WORKFLOW.parent.glob("*.yml"):
+        if path.name != "appcast.yml":
+            for step in _checkouts(path.read_text()):
+                assert "persist-credentials: false" in step, path.name

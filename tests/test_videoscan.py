@@ -211,7 +211,7 @@ def client(request, monkeypatch) -> TestClient:
     # CI runs on Linux, where AVFoundation is missing; there these endpoints answered
     # "needs macOS" (501) before checking the file (2026-09-23). Run both ways everywhere.
     monkeypatch.setattr("youthumber.server.HAS_AVFOUNDATION", request.param)
-    return TestClient(create_app())
+    return TestClient(create_app(), base_url="http://127.0.0.1")
 
 
 def test_health_reports_video_scan_capability(client: TestClient) -> None:
@@ -260,7 +260,7 @@ def _poll(client: TestClient, job_id: str) -> dict:
 @pytest.fixture
 def mac_client(monkeypatch) -> TestClient:
     monkeypatch.setattr("youthumber.server.HAS_AVFOUNDATION", True)
-    return TestClient(create_app())
+    return TestClient(create_app(), base_url="http://127.0.0.1")
 
 
 def test_scan_video_speakers_returns_a_job_at_once_and_polls_to_the_result(

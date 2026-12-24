@@ -16,7 +16,7 @@ def client(monkeypatch) -> TestClient:
     # Tests must not pick up a matting model downloaded on this machine.
     monkeypatch.setattr("youthumber.server.MODEL", _FakeModel("missing"))
     app = create_app()
-    return TestClient(app)
+    return TestClient(app, base_url="http://127.0.0.1")
 
 
 def test_health_check(client: TestClient) -> None:
@@ -150,7 +150,7 @@ def test_remove_uses_birefnet_once_its_model_is_ready(monkeypatch) -> None:
 
     monkeypatch.setattr("youthumber.server.HAS_VISION", True)
     monkeypatch.setattr("youthumber.server.segment_with_matting", fake_matting)
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
 
     payload = client.post("/remove", json={"image": _png_data_url()}).json()
 
@@ -160,7 +160,7 @@ def test_remove_uses_birefnet_once_its_model_is_ready(monkeypatch) -> None:
 
 def test_remove_falls_back_to_vision_without_the_model(monkeypatch) -> None:
     monkeypatch.setattr("youthumber.server.MODEL", _FakeModel("missing"))
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
 
     payload = client.post("/remove", json={"image": _png_data_url()}).json()
 
@@ -171,7 +171,7 @@ def test_remove_falls_back_to_vision_without_the_model(monkeypatch) -> None:
 def test_matting_model_status_and_download(monkeypatch) -> None:
     model = _FakeModel("missing")
     monkeypatch.setattr("youthumber.server.MODEL", model)
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
 
     status = client.get("/matting-model").json()
     started = client.post("/matting-model/download")
@@ -260,7 +260,7 @@ def test_remove_falls_back_to_vision_when_birefnet_fails(monkeypatch) -> None:
         raise RuntimeError("operator torchvision::nms does not exist")
 
     monkeypatch.setattr("youthumber.server.segment_with_matting", broken_matting)
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://127.0.0.1")
 
     res = client.post("/remove", json={"image": _png_data_url()})
 

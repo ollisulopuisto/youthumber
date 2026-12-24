@@ -1,0 +1,69 @@
+"""The engine answers its own page, not other websites.
+
+A website can send requests to 127.0.0.1 from the visitor's browser. With DNS rebinding it
+can also give its own name the address 127.0.0.1, and then it reads the answers too.
+"""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from youthumber import server
+
+
+@pytest.fixture
+def client(monkeypatch, tmp_path) -> TestClient:
+    monkeypatch.setattr(server, "show_presets_path", lambda: tmp_path / "p.json")
+    return TestClient(server.create_app(), base_url="http://127.0.0.1:8731")
+
+
+PRESET = {"preset": {"id": "x", "name": "Show"}}
+
+
+@pytest.mark.parametrize(
+    "host", ["evil.example:8731", "127.0.0.1.evil.example", "", "["]
+)
+def test_another_name_for_this_computer_is_refused(client, host) -> None:
+    assert client.get("/show-presets", headers={"Host": host}).status_code == 403
+    same = {"Host": host, "Origin": f"http://{host}"}
+    assert client.post("/show-presets", json=PRESET, headers=same).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "host", ["127.0.0.1:8731", "localhost:5055", "[::1]:8731", "192.168.1.5:8731"]
+)
+def test_an_address_or_localhost_is_answered(client, host) -> None:
+    # --host 0.0.0.0 is used by address; rebinding needs a name.
+    assert client.get("/health", headers={"Host": host}).status_code == 200
+
+
+def test_a_name_given_with_host_is_answered() -> None:
+    app = server.create_app(host="studio.local")
+    client = TestClient(app, base_url="http://studio.local:8731")
+    assert client.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "origin", ["https://evil.example", "null", "http://192.168.1.9:8731"]
+)
+def test_another_site_cannot_start_the_model_download(
+    client, monkeypatch, origin
+) -> None:
+    started = []
+    monkeypatch.setattr(server.MODEL, "start", lambda: started.append(1))
+    answer = client.post("/matting-model/download", headers={"Origin": origin})
+    assert answer.status_code == 403
+    assert started == []
+
+
+@pytest.mark.parametrize(
+    ("host", "origin"),
+    [
+        ("127.0.0.1:8731", "http://127.0.0.1:8731"),  # the desktop window
+        ("127.0.0.1:5055", "http://localhost:5173"),  # the dev server's page
+        ("192.168.1.5:8731", "http://192.168.1.5:8731"),  # --host 0.0.0.0
+        ("127.0.0.1:8731", None),  # a script, not a browser
+    ],
+)
+def test_our_own_page_can_write(client, host, origin) -> None:
+    headers = {"Host": host} | ({"Origin": origin} if origin else {})
+    assert client.post("/show-presets", json=PRESET, headers=headers).status_code == 200

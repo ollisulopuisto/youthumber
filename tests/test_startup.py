@@ -77,7 +77,11 @@ def test_the_desktop_csp_allows_pywebviews_eval_based_bridge(tmp_path: Path) -> 
     script-src without 'unsafe-eval' kills the packaged app's bridge with a CSP
     EvalError (19.3 field report, 2026-11-19). Only eval is relaxed; script
     loading stays same-origin."""
-    script_src = _script_src(TestClient(create_app(dist_dir=tmp_path, desktop=True)))
+    script_src = _script_src(
+        TestClient(
+            create_app(dist_dir=tmp_path, desktop=True), base_url="http://127.0.0.1"
+        )
+    )
     assert "'unsafe-eval'" in script_src
     assert "'self'" in script_src
 
@@ -86,7 +90,9 @@ def test_the_browser_csp_keeps_eval_refused(tmp_path: Path) -> None:
     """The headless server has no pywebview bridge, so its CSP refuses eval:
     'unsafe-eval' is relaxed only for the desktop window, not for every page
     the server serves (review on #128, 2026-11-20)."""
-    script_src = _script_src(TestClient(create_app(dist_dir=tmp_path)))
+    script_src = _script_src(
+        TestClient(create_app(dist_dir=tmp_path), base_url="http://127.0.0.1")
+    )
     assert "'unsafe-eval'" not in script_src
     assert "'self'" in script_src
 
@@ -146,7 +152,7 @@ def test_hashed_assets_are_cached_and_the_page_is_revalidated(tmp_path: Path) ->
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets" / "index-abc123.js").write_text("console.log(1)")
     (tmp_path / "index.html").write_text("<html></html>")
-    client = TestClient(create_app(dist_dir=tmp_path))
+    client = TestClient(create_app(dist_dir=tmp_path), base_url="http://127.0.0.1")
 
     asset = client.get("/assets/index-abc123.js")
     assert asset.status_code == 200

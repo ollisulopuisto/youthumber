@@ -59,7 +59,7 @@ def test_photo_pixels_are_upright_before_detection(
     monkeypatch.setattr(server, "detect_faces", fake_detect)
     monkeypatch.setattr(server, "segment_image", fake_segment)
     data_url = "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
-    with TestClient(server.create_app()) as client:
+    with TestClient(server.create_app(), base_url="http://127.0.0.1") as client:
         response = client.post(endpoint, json={"image": data_url})
     assert response.status_code == 200
     assert len(seen) == 1
