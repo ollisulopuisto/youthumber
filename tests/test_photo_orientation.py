@@ -64,7 +64,12 @@ def test_photo_pixels_are_upright_before_detection(
     assert response.status_code == 200
     assert len(seen) == 1
     actual, tag = seen[0]
-    assert (actual.size, actual.tobytes()) == (expected.size, expected.tobytes()), (
-        "detector got the stored pixels instead of the EXIF-oriented pixels"
-    )
+    assert actual.size == expected.size
+    # The middle of each quarter: packed as a JPEG once more, only its edges change visibly.
+    for x in (actual.width // 4, actual.width * 3 // 4):
+        for y in (actual.height // 4, actual.height * 3 // 4):
+            got, want = actual.getpixel((x, y)), expected.getpixel((x, y))
+            assert got == pytest.approx(want, abs=3), (
+                "detector got the stored pixels instead of the EXIF-oriented pixels"
+            )
     assert tag == 1, "a decoder could apply the orientation again"

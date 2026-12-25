@@ -689,7 +689,7 @@ def create_app(
         return dict(job)
 
     @app.post("/grab-frame")
-    async def grab_frame(req: GrabFrameRequest) -> JSONResponse:
+    def grab_frame(req: GrabFrameRequest) -> JSONResponse:
         video_path = resolve_video_path(req.path)
         if not HAS_AVFOUNDATION:
             raise HTTPException(

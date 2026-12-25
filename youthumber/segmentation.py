@@ -47,20 +47,26 @@ def upright_image_bytes(image_bytes: bytes) -> bytes:
     Phones store portrait photos sideways plus a "rotate me" tag. Browsers obey the tag,
     but PIL and CGImage hand out the raw pixels, so masks and face boxes made from them
     would not line up with what the editor shows. Upright images are returned untouched.
+    Turned ones become a JPEG, as they were: a 12 MP PNG takes seconds to pack and read.
     """
     with open_photo(image_bytes) as img:
         if img.getexif().get(ExifTags.Base.Orientation, 1) == 1:
             return image_bytes
         upright = ImageOps.exif_transpose(img)
     buf = io.BytesIO()
-    upright.convert("RGB").save(buf, format="PNG", compress_level=1)
+    upright.convert("RGB").save(buf, format="JPEG", quality=95, subsampling=0)
     return buf.getvalue()
 
 
 def image_to_data_url(image: Image.Image, format: str = "PNG") -> str:
-    """Encodes a PIL Image into a base64 data URL."""
+    """Encodes a PIL Image into a base64 data URL.
+
+    A PNG is packed lightly: it only goes to the page on the same computer, and packing it
+    well took most of the wait for a cutout.
+    """
     buf = io.BytesIO()
-    image.save(buf, format=format)
+    options = {"compress_level": 1} if format.upper() == "PNG" else {}
+    image.save(buf, format=format, **options)
     b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
     mime = "image/png" if format.upper() == "PNG" else "image/jpeg"
     return f"data:{mime};base64,{b64}"
@@ -180,12 +186,30 @@ CHOKE_PX_AT_FULL_HD = 3
 
 def choke_edge(mask: Image.Image) -> Image.Image:
     """Pulls a soft mask's edge in by a few pixels, scaled to the image width."""
+    import numpy as np
+
     radius = max(1, round(mask.width * CHOKE_PX_AT_FULL_HD / 1920))
-    return (
-        mask.convert("L")
-        .filter(ImageFilter.MinFilter(2 * radius + 1))
-        .filter(ImageFilter.GaussianBlur(0.5))
+    # The smallest value within the radius, down and then across. Pillow's MinFilter gives
+    # the same, but looks at the whole square for each pixel: seconds for a phone's photo.
+    lowest = np.asarray(mask.convert("L"))
+    for _ in range(2):
+        padded = np.pad(lowest, ((radius, radius), (0, 0)), mode="edge")
+        lowest = padded[: len(lowest)].copy()
+        for shift in range(1, 2 * radius + 1):
+            np.minimum(lowest, padded[shift : shift + len(lowest)], out=lowest)
+        lowest = lowest.T
+    return Image.fromarray(np.ascontiguousarray(lowest)).filter(
+        ImageFilter.GaussianBlur(0.5)
     )
+
+
+def cut_out(photo: Image.Image, mask: Image.Image) -> Image.Image:
+    """The photo with ``mask`` as its alpha, and black where nothing of it shows: those
+    pixels were a third of the file, and slow to pack."""
+    cutout = Image.new("RGB", photo.size)
+    cutout.paste(photo, mask=mask.point(lambda value: 255 if value else 0))
+    cutout.putalpha(mask)
+    return cutout
 
 
 MAX_HANDS = 8
@@ -292,9 +316,7 @@ def segment_with_vision(image_bytes: bytes) -> tuple[Image.Image, Image.Image]:
     """
     orig, person, hands = _vision_person(image_bytes)
     mask = choke_edge(keep_largest_region(person, keep_points=hands))
-    cutout = orig.convert("RGBA")
-    cutout.putalpha(mask)
-    return cutout, mask
+    return cut_out(orig, mask), mask
 
 
 def segment_with_matting(
@@ -308,9 +330,7 @@ def segment_with_matting(
 
     orig, person, hands = _vision_person(image_bytes)
     person_only, with_objects = combine_masks(matter.matte(orig), person, hands)
-    cutout = orig.convert("RGBA")
-    cutout.putalpha(person_only)
-    return cutout, person_only, with_objects
+    return cut_out(orig, person_only), person_only, with_objects
 
 
 def segment_fallback(image_bytes: bytes) -> tuple[Image.Image, Image.Image]:
@@ -327,9 +347,7 @@ def segment_fallback(image_bytes: bytes) -> tuple[Image.Image, Image.Image]:
         fill=255,
     )
 
-    cutout = orig.convert("RGBA")
-    cutout.putalpha(mask)
-    return cutout, mask
+    return cut_out(orig, mask), mask
 
 
 def segment_image(

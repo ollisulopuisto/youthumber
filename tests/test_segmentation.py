@@ -1,8 +1,16 @@
 """Tests for cleaning up person-segmentation masks."""
 
-from PIL import Image, ImageDraw
+import base64
 
-from youthumber.segmentation import choke_edge, keep_largest_region
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+from youthumber.segmentation import (
+    choke_edge,
+    cut_out,
+    image_to_data_url,
+    keep_largest_region,
+)
 
 
 def _mask_with_person_and_mic() -> Image.Image:
@@ -244,3 +252,35 @@ def test_equal_area_uses_raster_label_tie_break_after_union():
     assert actual.getpixel((3, 5)) == 0
     assert actual.getpixel((25, 1)) == 255
     assert actual.tobytes() == _legacy_mask(mask, [])
+
+
+def test_choke_edge_is_the_smallest_value_nearby_also_on_a_noisy_mask() -> None:
+    # Pillow's MinFilter gives the same, but took seconds on a phone's photo.
+    noise = np.random.default_rng(1).integers(0, 256, (90, 1920), dtype=np.uint8)
+    mask = Image.fromarray(noise)
+    expected = mask.filter(ImageFilter.MinFilter(7)).filter(
+        ImageFilter.GaussianBlur(0.5)
+    )
+    assert choke_edge(mask).tobytes() == expected.tobytes()
+
+
+def test_a_cutout_leaves_out_the_pixels_nobody_sees() -> None:
+    """They were a third of the file, and most of the time it took to write it."""
+    photo = Image.new("RGB", (3, 1), (200, 100, 50))
+    mask = Image.new("L", (3, 1), 0)
+    mask.putpixel((1, 0), 1)
+    mask.putpixel((2, 0), 255)
+    cutout = cut_out(photo, mask)
+    assert list(cutout.getdata()) == [
+        (0, 0, 0, 0),
+        (200, 100, 50, 1),
+        (200, 100, 50, 255),
+    ]
+
+
+def test_pictures_for_the_page_are_packed_fast() -> None:
+    # They only go to the page on the same computer: the time spent on making them smaller
+    # was most of the wait for a cutout. The byte after 0x78 says how hard zlib tried.
+    url = image_to_data_url(Image.new("RGBA", (4, 4)))
+    png = base64.b64decode(url.split(",")[1])
+    assert png[png.index(b"IDAT") + 4 :][:2] == b"\x78\x01"
