@@ -27,20 +27,12 @@ export const DECOR_POSITIONS = translated('decorPosition', [
   { id: 'right' },
 ], { label: '' })
 
-export function defaultDecor() {
-  return { visible: true, seed: 1, elements: {} }
-}
-
 /** The element's settings with its defaults filled in, or null when it's off. */
 export function decorElement(decor, id) {
   const element = decor?.elements?.[id]
   if (!element?.on) return null
   const spec = DECOR_ELEMENTS.find((e) => e.id === id)
   return { ...spec?.defaults, ...element }
-}
-
-export function hasDecor(decor) {
-  return !!decor?.visible && DECOR_ELEMENTS.some((e) => decorElement(decor, e.id))
 }
 
 /**

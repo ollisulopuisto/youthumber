@@ -84,7 +84,6 @@ class FaceInstance:
 
     timestamp_seconds: float
     capture_quality: float
-    face_height_ratio: float
     sharpness: float
     bbox: tuple[float, float, float, float]  # Vision normalized x, y (bottom), w, h
     feature_print: object | None = None
@@ -604,7 +603,6 @@ def scan_video_for_speakers(
                     FaceInstance(
                         timestamp_seconds=t,
                         capture_quality=face["quality"],
-                        face_height_ratio=face["bbox"][3],
                         sharpness=_sharpness_score(_cgimage_to_pil(identity_crop)),
                         bbox=face["bbox"],
                         feature_print=_feature_print(identity_crop),

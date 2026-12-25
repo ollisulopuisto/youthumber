@@ -12,12 +12,6 @@ describe('LocalCoreMLRemover Adapter', () => {
     globalThis.fetch = originalFetch
   })
 
-  it('identifies as coreml-local with Apple Silicon description', () => {
-    const remover = new LocalCoreMLRemover()
-    expect(remover.id).toBe('coreml-local')
-    expect(remover.name).toBe('This Mac’s own engine')
-  })
-
   it('reports unavailable when server does not respond to health check', async () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new Error('Connection refused'))
     const remover = new LocalCoreMLRemover('http://127.0.0.1:5055')
@@ -78,13 +72,6 @@ describe('LocalCoreMLRemover Adapter', () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
     const remover = new LocalCoreMLRemover('http://127.0.0.1:5055')
     await expect(remover.remove('data:image/jpeg;base64,source')).rejects.toThrow(/Mac app’s engine did not answer/)
-  })
-
-  it('stays cancelled when it is cancelled', async () => {
-    const cancelled = new DOMException('Removal aborted', 'AbortError')
-    globalThis.fetch = vi.fn().mockRejectedValue(cancelled)
-    const remover = new LocalCoreMLRemover('http://127.0.0.1:5055')
-    await expect(remover.remove('data:image/jpeg;base64,source')).rejects.toBe(cancelled)
   })
 
   // With the BiRefNet model the engine also sends the mask with objects (mic stand,

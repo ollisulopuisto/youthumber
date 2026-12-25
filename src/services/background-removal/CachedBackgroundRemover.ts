@@ -1,4 +1,4 @@
-import type { BackgroundRemover, ImageSource, RemovalOptions, RemovalResult } from './types'
+import type { BackgroundRemover, RemovalOptions, RemovalResult } from './types'
 
 // A full-HD cutout PNG plus its masks is 5–10 MB of data URL; this holds the last
 // handful of removals (a re-run on the same photo is free) without the cache itself
@@ -17,36 +17,18 @@ function fastHash(str: string): string {
   return (hash >>> 0).toString(16)
 }
 
-// Reading a Blob or an element would take longer than it saves: each object is its own photo.
-const objectIds = new WeakMap<object, number>()
-let nextObjectId = 1
-
-function serializeSource(source: ImageSource): string {
-  if (typeof source === 'string') {
-    // The whole of a long data URL is hashed: its length and ends can match another photo's.
-    return source.length > 512 ? `str_${source.length}_${fastHash(source)}` : source
-  }
-  let id = objectIds.get(source)
-  if (!id) objectIds.set(source, (id = nextObjectId++))
-  return `object_${id}`
-}
-
-function byteSize(value: unknown): number {
-  if (typeof value === 'string') return value.length
-  if (value instanceof Blob) return value.size
-  return 0
+/** The whole of a long data URL is hashed: its length and ends can match another photo's. */
+function cacheKey(source: string): string {
+  return source.length > 512 ? `str_${source.length}_${fastHash(source)}` : source
 }
 
 /** What a cached result costs to keep: its cutout and masks. */
 function resultBytes(result: RemovalResult): number {
-  return byteSize(result.image) + byteSize(result.mask) + byteSize(result.objectsMask)
+  return result.image.length + result.mask.length + (result.objectsMask?.length ?? 0)
 }
 
 export class CachedBackgroundRemover implements BackgroundRemover {
   readonly id: string
-  get name(): string {
-    return this.inner.name
-  }
   private readonly inner: BackgroundRemover
   private readonly cache: Map<string, RemovalResult> = new Map()
   private readonly maxCacheEntries: number
@@ -64,36 +46,6 @@ export class CachedBackgroundRemover implements BackgroundRemover {
     return this.inner.isAvailable()
   }
 
-  computeCacheKey(image: ImageSource, options: RemovalOptions = {}): string {
-    const srcKey = serializeSource(image)
-    const optKey = JSON.stringify({
-      feather: options.feather,
-      threshold: options.threshold,
-      device: options.device,
-      model: options.model,
-    })
-    return `${this.inner.id}::${srcKey}::${fastHash(optKey)}`
-  }
-
-  getCacheSize(): number {
-    return this.cache.size
-  }
-
-  /** Characters of data URL (or Blob bytes) the cache holds. */
-  getCacheBytes(): number {
-    return this.cacheBytes
-  }
-
-  clearCache(): void {
-    this.cache.clear()
-    this.cacheBytes = 0
-  }
-
-  hasCached(image: ImageSource, options: RemovalOptions = {}): boolean {
-    const key = this.computeCacheKey(image, options)
-    return this.cache.has(key)
-  }
-
   private evict(key: string): void {
     const entry = this.cache.get(key)
     if (!entry) return
@@ -101,14 +53,14 @@ export class CachedBackgroundRemover implements BackgroundRemover {
     this.cacheBytes -= resultBytes(entry)
   }
 
-  async remove(image: ImageSource, options: RemovalOptions = {}): Promise<RemovalResult> {
-    const cacheKey = this.computeCacheKey(image, options)
+  async remove(image: string, options: RemovalOptions = {}): Promise<RemovalResult> {
+    const key = cacheKey(image)
 
-    const cached = this.cache.get(cacheKey)
+    const cached = this.cache.get(key)
     if (cached) {
       // Re-insert so eviction is least-recently-used.
-      this.cache.delete(cacheKey)
-      this.cache.set(cacheKey, cached)
+      this.cache.delete(key)
+      this.cache.set(key, cached)
       return {
         ...cached,
         source: image,
@@ -136,7 +88,7 @@ export class CachedBackgroundRemover implements BackgroundRemover {
       this.evict(this.cache.keys().next().value!)
     }
 
-    this.cache.set(cacheKey, stored)
+    this.cache.set(key, stored)
     this.cacheBytes += bytes
     return result
   }

@@ -47,7 +47,5 @@ packaging:
   - 'pyproject.toml'
   - 'uv.lock'
   - 'assets/**'
-  - 'icons/**'
-  - 'resources/**'
   # Of the workflows only this one makes the app; the rest need no macOS build.
   - '.github/workflows/build-binaries.yml'

@@ -137,15 +137,7 @@ function readCustomPresets(): ShowPreferences[] {
   return raw ? (JSON.parse(raw) as unknown[]).map(migrateShowPreset) : []
 }
 
-export function loadShowPresets(): ShowPreferences[] {
-  try {
-    return [...readCustomPresets(), ...DEFAULT_SHOW_PRESETS]
-  } catch {
-    return [...DEFAULT_SHOW_PRESETS]
-  }
-}
-
-export function saveShowPreset(preset: ShowPreferences): void {
+function saveShowPreset(preset: ShowPreferences): void {
   try {
     const updated = readCustomPresets().filter((p) => p.id !== preset.id)
     updated.unshift({ ...preset, updatedAt: new Date().toISOString() })
@@ -155,7 +147,7 @@ export function saveShowPreset(preset: ShowPreferences): void {
   }
 }
 
-export function deleteShowPreset(id: string): void {
+function deleteShowPreset(id: string): void {
   try {
     const updated = readCustomPresets().filter((p) => p.id !== id)
     localStorage.setItem(SHOW_PRESETS_STORAGE_KEY, JSON.stringify(updated))

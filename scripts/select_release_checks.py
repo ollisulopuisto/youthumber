@@ -1,10 +1,8 @@
 """Skip only known credential changes; uncertain history or edited build logic must build."""
 
-import hashlib
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 SAFE = {
     "docs/release-credential-transport.md",
@@ -15,23 +13,10 @@ SAFE = {
     "scripts/select_release_checks.py",
     "tests/manual/test_macos_keychain_transport.py",
 }
-# Only the reviewed credential-fix workflow bytes may skip packaging. Future workflow edits build.
-REVIEWED_WORKFLOWS = {
-    ".github/workflows/build-binaries.yml": "367755b2f664faaaf228b93107e80cc91c878dd66103cd9a48d4140a4fcda7d0"
-}
 
 
 def needs_package(paths):
-    if not paths:
-        return True
-    for path in paths:
-        if path in SAFE:
-            continue
-        expected = REVIEWED_WORKFLOWS.get(path)
-        if expected and hashlib.sha256(Path(path).read_bytes()).hexdigest() == expected:
-            continue
-        return True
-    return False
+    return not paths or any(path not in SAFE for path in paths)
 
 
 def select_package():

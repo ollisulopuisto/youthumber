@@ -232,7 +232,6 @@ const GENERATORS = {
       }
     }
     sctx.putImageData(img, 0, 0)
-    if ('imageSmoothingEnabled' in ctx || ctx.imageSmoothingEnabled === undefined) ctx.imageSmoothingEnabled = true
     ctx.drawImage(small, 0, 0, w, h)
     small.width = small.height = 0
   },
@@ -426,7 +425,6 @@ const GENERATORS = {
       }
     }
     sctx.putImageData(img, 0, 0)
-    if ('imageSmoothingEnabled' in ctx || ctx.imageSmoothingEnabled === undefined) ctx.imageSmoothingEnabled = true
     ctx.drawImage(small, 0, 0, w, h)
     small.width = small.height = 0
   },

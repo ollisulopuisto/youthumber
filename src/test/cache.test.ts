@@ -1,111 +1,68 @@
 import { describe, it, expect, vi } from 'vitest'
-import { MockBackgroundRemover } from '../services/background-removal/MockBackgroundRemover'
 import { CachedBackgroundRemover } from '../services/background-removal/CachedBackgroundRemover'
 
+/** Answers with pictures of a known size, named after the photo. */
+const engine = () => ({
+  id: 'engine',
+  isAvailable: async () => true,
+  remove: vi.fn(async (image: string) => ({
+    image: `cutout-${image.slice(0, 20)}`.padEnd(1000, 'x'),
+    mask: `mask-${image.slice(0, 20)}`.padEnd(500, 'x'),
+    source: image,
+  })),
+})
+
 describe('CachedBackgroundRemover', () => {
-  it('delegates to inner remover on cache miss', async () => {
-    const inner = new MockBackgroundRemover()
-    const removeSpy = vi.spyOn(inner, 'remove')
-    const cachedRemover = new CachedBackgroundRemover(inner)
+  it('asks the engine once for the same photo', async () => {
+    const inner = engine()
+    const remover = new CachedBackgroundRemover(inner)
 
-    const img = 'data:image/png;base64,sample1'
-    const result = await cachedRemover.remove(img)
+    const first = await remover.remove('photo')
+    const second = await remover.remove('photo')
 
-    expect(removeSpy).toHaveBeenCalledTimes(1)
-    expect(result.metadata?.cached).toBeFalsy()
-    expect(cachedRemover.getCacheSize()).toBe(1)
-  })
-
-  it('serves subsequent requests from cache without calling inner remover', async () => {
-    const inner = new MockBackgroundRemover()
-    const removeSpy = vi.spyOn(inner, 'remove')
-    const cachedRemover = new CachedBackgroundRemover(inner)
-
-    const img = 'data:image/png;base64,sample2'
-    const result1 = await cachedRemover.remove(img)
-    const result2 = await cachedRemover.remove(img)
-
-    expect(removeSpy).toHaveBeenCalledTimes(1)
-    expect(result1.image).toBe(result2.image)
-    expect(result2.metadata?.cached).toBe(true)
-  })
-
-  it('computes distinct cache keys for different options', async () => {
-    const inner = new MockBackgroundRemover()
-    const removeSpy = vi.spyOn(inner, 'remove')
-    const cachedRemover = new CachedBackgroundRemover(inner)
-
-    const img = 'data:image/png;base64,sample3'
-    await cachedRemover.remove(img, { threshold: 100 })
-    await cachedRemover.remove(img, { threshold: 200 })
-
-    expect(removeSpy).toHaveBeenCalledTimes(2)
-    expect(cachedRemover.getCacheSize()).toBe(2)
+    expect(inner.remove).toHaveBeenCalledTimes(1)
+    expect(first.metadata?.cached).toBeFalsy()
+    expect(second.image).toBe(first.image)
+    expect(second.metadata).toEqual({ backendId: 'engine', cached: true })
   })
 
   it('drops the oldest results once the cutouts it holds exceed the byte budget', async () => {
     // Each removal of a new photo adds a multi-MB cutout; over a session that added up.
-    const inner = {
-      id: 'big',
-      name: 'Big',
-      isAvailable: async () => true,
-      remove: async (image: string) => ({
-        image: `cutout-${image}`.padEnd(1000, 'x'),
-        mask: `mask-${image}`.padEnd(500, 'x'),
-        source: image,
-      }),
-    }
-    const cachedRemover = new CachedBackgroundRemover(inner, 50, 3200)
+    const inner = engine()
+    const remover = new CachedBackgroundRemover(inner, 50, 3200)
+    for (const photo of ['photo1', 'photo2', 'photo3']) await remover.remove(photo)
+    inner.remove.mockClear()
 
-    await cachedRemover.remove('photo1')
-    await cachedRemover.remove('photo2')
-    await cachedRemover.remove('photo3')
-
-    expect(cachedRemover.getCacheSize()).toBe(2)
-    expect(cachedRemover.getCacheBytes()).toBe(3000)
-    expect(cachedRemover.hasCached('photo1')).toBe(false)
-    expect(cachedRemover.hasCached('photo3')).toBe(true)
+    await remover.remove('photo2')
+    await remover.remove('photo3')
+    expect(inner.remove).not.toHaveBeenCalled()
+    await remover.remove('photo1')
+    expect(inner.remove).toHaveBeenCalledTimes(1)
   })
 
-  it('does not count or keep the source photo, but still returns it on a hit', async () => {
-    const inner = new MockBackgroundRemover()
-    const cachedRemover = new CachedBackgroundRemover(inner)
+  it('does not count the source photo, but still returns it on a hit', async () => {
+    const inner = engine()
+    // Room for one result, not for a photo beside it.
+    const remover = new CachedBackgroundRemover(inner, 50, 3200)
     const photo = 'data:image/png;base64,' + 'p'.repeat(5000)
 
-    await cachedRemover.remove(photo)
-    const hit = await cachedRemover.remove(photo)
+    await remover.remove(photo)
+    await remover.remove('another')
+    const hit = await remover.remove(photo)
 
-    expect(cachedRemover.getCacheBytes()).toBeLessThan(1000)
+    expect(inner.remove).toHaveBeenCalledTimes(2)
     expect(hit.source).toBe(photo)
-    expect(hit.metadata?.cached).toBe(true)
   })
 
   it('never gives one photo the cutout of another that only looks alike from outside', async () => {
-    const remover = new CachedBackgroundRemover(new MockBackgroundRemover())
-    // Same length, start and end; same size and type.
+    const inner = engine()
+    const remover = new CachedBackgroundRemover(inner)
+    // Same length, start and end.
     const url = (middle: string) => `data:image/png;base64,${'A'.repeat(400)}${middle}${'A'.repeat(400)}`
-    const blob = (text: string) => new Blob([text], { type: 'image/png' })
-    const pairs = [[url('host'), url('gues')], [blob('host'), blob('gues')]]
-    for (const [host, guest] of pairs) {
-      await remover.remove(host)
-      expect(remover.hasCached(host)).toBe(true)
-      expect(remover.hasCached(guest)).toBe(false)
-    }
-  })
 
-  it('allows clearing the cache', async () => {
-    const inner = new MockBackgroundRemover()
-    const removeSpy = vi.spyOn(inner, 'remove')
-    const cachedRemover = new CachedBackgroundRemover(inner)
+    await remover.remove(url('host'))
+    await remover.remove(url('gues'))
 
-    const img = 'data:image/png;base64,sample4'
-    await cachedRemover.remove(img)
-    expect(cachedRemover.getCacheSize()).toBe(1)
-
-    cachedRemover.clearCache()
-    expect(cachedRemover.getCacheSize()).toBe(0)
-
-    await cachedRemover.remove(img)
-    expect(removeSpy).toHaveBeenCalledTimes(2)
+    expect(inner.remove).toHaveBeenCalledTimes(2)
   })
 })

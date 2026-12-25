@@ -163,8 +163,6 @@ def keep_largest_region(
 
     # Scale the kept area back up smoothly and fade it out, rather than cutting with the
     # blocky low-res shape — that left 4px stair steps along soft edges.
-    from PIL import ImageFilter
-
     weight = (
         Image.fromarray(grown.astype(np.uint8) * 255)
         .resize((width, height), Image.Resampling.BILINEAR)

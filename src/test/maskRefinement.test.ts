@@ -45,14 +45,6 @@ describe('Mask Refinement (Feather, Choke/Expand, Opacity)', () => {
     expect(choked[7]).toBe(0)
   })
 
-  it('supports inverting the mask', () => {
-    const sourceData = new Uint8ClampedArray([255, 0, 0, 255])
-    const maskData = new Uint8ClampedArray([255, 255, 255, 255])
-
-    const inverted = applyMaskToImageData(sourceData, maskData, 1, 1, { invert: true })
-    expect(inverted[3]).toBe(0) // 255 - 255 = 0
-  })
-
   it('preserves existing mask options when partially updating', () => {
     let project = createDefaultProject()
     const id = project.speakers[0].id

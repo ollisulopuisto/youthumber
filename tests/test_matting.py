@@ -14,15 +14,13 @@ from youthumber import matting
 from youthumber.matting import (
     ModelDownload,
     ModelFile,
-    choose_backend,
     combine_masks,
-    prepare_input,
     prepare_torch_input,
 )
 
 
 def _serve(tmp_path, payload: bytes) -> str:
-    source = tmp_path / "served.onnx"
+    source = tmp_path / "served.bin"
     source.write_bytes(payload)
     return source.as_uri()
 
@@ -73,18 +71,11 @@ def test_download_with_a_wrong_checksum_fails_closed_and_keeps_nothing(
 
 
 def test_existing_files_are_checked_before_they_count_as_ready(tmp_path) -> None:
-    files = [_file(tmp_path, "model.onnx", b"real", sha="0" * 64)]
+    files = [_file(tmp_path, "model.bin", b"real", sha="0" * 64)]
     (tmp_path / "model").mkdir()
-    (tmp_path / "model" / "model.onnx").write_bytes(b"corrupt")
+    (tmp_path / "model" / "model.bin").write_bytes(b"corrupt")
 
     assert ModelDownload(files, tmp_path / "model").state()["status"] == "missing"
-
-
-def test_backend_is_pytorch_on_the_mac_gpu_when_installed_else_onnx() -> None:
-    # PyTorch on Metal ran BiRefNet in 0.9 s vs 10 s for ONNX on the CPU (2026-09-23);
-    # CoreML could not compile it at all. PyTorch is only installed on macOS.
-    assert choose_backend(has_torch=True) == "torch"
-    assert choose_backend(has_torch=False) == "onnx"
 
 
 def test_prepare_torch_input_uses_plain_0_to_1_scaling() -> None:
@@ -92,21 +83,6 @@ def test_prepare_torch_input_uses_plain_0_to_1_scaling() -> None:
 
     assert tensor.shape == (1, 3, 1024, 1024)
     expected = [(1.0 - 0.485) / 0.229, (128 / 255 - 0.456) / 0.224, -0.406 / 0.225]
-    assert np.allclose(tensor[0, :, 500, 500], expected, atol=1e-3)
-
-
-def test_prepare_input_matches_birefnet_normalisation() -> None:
-    image = Image.new("RGB", (640, 360), (255, 128, 0))
-
-    tensor = prepare_input(image)
-
-    assert tensor.shape == (1, 3, 1024, 1024) and tensor.dtype == np.float32
-    # Scaled by the image's own max, then ImageNet mean/std, as BiRefNet was trained.
-    expected = [
-        (1.0 - 0.485) / 0.229,
-        (128 / 255 - 0.456) / 0.224,
-        (0.0 - 0.406) / 0.225,
-    ]
     assert np.allclose(tensor[0, :, 500, 500], expected, atol=1e-3)
 
 

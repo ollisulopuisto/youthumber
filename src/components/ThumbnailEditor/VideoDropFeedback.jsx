@@ -101,7 +101,7 @@ function VideoDropFeedback({ opened, timeoutMs = 4000, describeSpeaker }) {
           className="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-md bg-surface-raised px-4 py-2.5 text-sm font-medium text-ink shadow-raised"
           aria-hidden="true"
         >
-          {t('drop.useFor', { name: describeSpeaker ? describeSpeaker(overCard) : t('drop.thisPosition') })}
+          {t('drop.useFor', { name: describeSpeaker(overCard) })}
         </div>
       )}
       {hover && !overCard && (

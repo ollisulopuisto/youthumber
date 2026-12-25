@@ -43,9 +43,7 @@ def get_app_icon_path() -> Path | None:
     """Resolves the desktop window / dock icon path."""
     root = get_project_root()
     candidates = (
-        root / "public" / "favicon.ico",
         root / "public" / "favicon.png",
-        root / "dist" / "favicon.ico",
         root / "dist" / "favicon.png",
     )
     for path in candidates:

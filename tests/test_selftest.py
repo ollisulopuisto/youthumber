@@ -22,7 +22,7 @@ def test_a_missing_module_the_model_needs_is_reported(monkeypatch) -> None:
         return real_import(name, *args)
 
     monkeypatch.setattr(selftest.importlib, "import_module", without_kornia)
-    monkeypatch.setattr(selftest, "BACKEND", "torch")
+    monkeypatch.setattr(selftest.sys, "platform", "darwin")
 
     problems = selftest.run()
 
@@ -43,9 +43,8 @@ def test_a_model_with_its_own_code_is_loaded_the_way_the_real_one_is(
     left is enough. A stand-in with a few weights takes the same path as BiRefNet."""
     calls = []
     monkeypatch.setattr(selftest, "_load_tiny_model", lambda: calls.append(1))
-    monkeypatch.setattr(selftest, "BACKEND", "torch")
     monkeypatch.setattr(selftest, "_import", lambda name, problems: None)
-    monkeypatch.setattr(selftest.sys, "platform", "linux")
+    monkeypatch.setattr(selftest.sys, "platform", "darwin")
     monkeypatch.setattr(selftest.updater, "check", list)
     assert selftest.run() == []
     assert calls == [1]

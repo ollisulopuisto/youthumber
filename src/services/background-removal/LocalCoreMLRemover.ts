@@ -1,11 +1,8 @@
-import type { BackgroundRemover, ImageSource, RemovalOptions, RemovalResult } from './types'
+import type { BackgroundRemover, RemovalOptions, RemovalResult } from './types'
 import { t } from '../../i18n/i18n'
 
 export class LocalCoreMLRemover implements BackgroundRemover {
   readonly id = 'coreml-local'
-  get name() {
-    return t('remover.thisMac')
-  }
   baseUrl: string
 
   constructor(baseUrl?: string) {
@@ -53,25 +50,8 @@ export class LocalCoreMLRemover implements BackgroundRemover {
     return false
   }
 
-  async remove(image: ImageSource, options: RemovalOptions = {}): Promise<RemovalResult> {
-    const { onProgress, signal } = options
-
+  async remove(image: string, { onProgress }: RemovalOptions = {}): Promise<RemovalResult> {
     onProgress?.(10, t('remover.connecting'))
-
-    // Convert source to string data URL if Blob
-    let sourceDataUrl: string
-    if (typeof image === 'string') {
-      sourceDataUrl = image
-    } else if (image instanceof Blob) {
-      sourceDataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result as string)
-        reader.onerror = reject
-        reader.readAsDataURL(image)
-      })
-    } else {
-      throw new Error('Unsupported ImageSource format for Core ML remover')
-    }
 
     onProgress?.(30, t('remover.processing'))
 
@@ -80,15 +60,8 @@ export class LocalCoreMLRemover implements BackgroundRemover {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        image: sourceDataUrl,
-        feather: options.feather,
-        threshold: options.threshold,
-        model: options.model ?? 'birefnet',
-      }),
-      signal,
-    }).catch((error) => {
-      if (error?.name === 'AbortError') throw error
+      body: JSON.stringify({ image }),
+    }).catch(() => {
       throw new Error(t('remover.noAnswer'))
     })
 
