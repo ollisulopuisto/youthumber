@@ -5,6 +5,7 @@ import {
   grabFullResolutionFrame,
   framesSortedBy,
 } from '../../services/videoScan'
+import { fitPhoto } from '../../modules/thumbnail/fitPhoto'
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import { buttonText } from '../../modules/commands/buttonText'
 import { useDialog } from '../../hooks/useDialog'
@@ -95,14 +96,8 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
   const assign = async (speakerId, frame) => {
     setPendingSpeakerId(speakerId)
     try {
-      const fullResUrl = await grabFullResolutionFrame(scan.path, frame.timestampSeconds)
-      const image = new Image()
-      image.src = fullResUrl
-      await new Promise((resolve, reject) => {
-        image.onload = resolve
-        image.onerror = reject
-      })
-      onAssign(speakerId, fullResUrl, { fromVideo: true, width: image.naturalWidth, height: image.naturalHeight })
+      const { url, width, height } = await fitPhoto(await grabFullResolutionFrame(scan.path, frame.timestampSeconds))
+      onAssign(speakerId, url, { fromVideo: true, width, height })
       setAssigned((prev) => ({ ...prev, [speakerId]: frame.timestampSeconds }))
     } catch (err) {
       setError(err.message)

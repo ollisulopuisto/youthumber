@@ -1,6 +1,7 @@
 import { memo, useRef } from 'react'
 import { useDesktopVideoScanAvailable } from '../../services/videoScan'
 import { positionLabels } from '../../modules/thumbnail/layouts'
+import { fitPhoto } from '../../modules/thumbnail/fitPhoto'
 import Icon from '../Icon'
 import MattingModelBanner from './MattingModelBanner'
 import { buttonText } from '../../modules/commands/buttonText'
@@ -29,11 +30,16 @@ function PhotoIcon({ className }) {
   )
 }
 
-function readFileAsDataUrl(e, callback) {
+/** Hands the chosen photo over as a data URL, no larger than a project needs. */
+function readPhoto(e, callback) {
   const file = e.target.files?.[0]
   if (!file) return
   const reader = new FileReader()
-  reader.onload = (event) => callback(event.target.result)
+  reader.onload = async ({ target: { result } }) => {
+    // One the browser cannot open goes on as it is, and shows as missing on the card.
+    const photo = await fitPhoto(result).catch(() => ({ url: result }))
+    callback(photo.url)
+  }
   reader.readAsDataURL(file)
   e.target.value = ''
 }
@@ -256,7 +262,7 @@ const SpeakerCard = memo(function SpeakerCard({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         className="hidden"
-        onChange={(e) => readFileAsDataUrl(e, (dataUrl) => onUploadSpeakerSource(speaker.id, dataUrl))}
+        onChange={(e) => readPhoto(e, (dataUrl) => onUploadSpeakerSource(speaker.id, dataUrl))}
       />
     </div>
   )
@@ -372,7 +378,7 @@ function SpeakerSlotsPanel({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="hidden"
-            onChange={(e) => readFileAsDataUrl(e, onUploadBackgroundImage)}
+            onChange={(e) => readPhoto(e, onUploadBackgroundImage)}
           />
         </div>
       </div>

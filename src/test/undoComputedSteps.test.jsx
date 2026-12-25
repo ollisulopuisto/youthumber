@@ -35,6 +35,12 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let root, host, id, finishRemoval, report, waiting
 beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ presets: [] }) }))
+  // jsdom loads no pictures; a chosen photo is measured before it goes into the project.
+  vi.stubGlobal('Image', class {
+    naturalWidth = 100
+    naturalHeight = 100
+    set src(_url) { queueMicrotask(() => this.onload?.()) }
+  })
   vi.spyOn(backgroundRemover, 'remove').mockImplementation((_url, options) => {
     report = options.onProgress
     return new Promise((resolve) => { finishRemoval = () => resolve({ image: 'data:,cut', mask: 'data:,mask' }) })

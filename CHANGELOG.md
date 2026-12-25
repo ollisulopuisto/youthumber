@@ -9,6 +9,7 @@ All notable changes to YouThumber will be documented in this file.
 - Removing a background is about four to six times faster after the person has been found, most of all with photos from a phone.
 - Taking a frame from a video is faster, and the rest of the app keeps working meanwhile.
 - The mask brush follows the pointer without lagging.
+- New photos, backgrounds and video frames over 2560 pixels are made smaller when they are added. Cutouts and mask sliders take about half the time, and projects are smaller. Pictures already in a project stay as they are.
 
 ### Fixed
 
