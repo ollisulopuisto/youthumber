@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from youthumber import diagnostics
+from youthumber.server import create_app
 
 
 @pytest.fixture(autouse=True)
@@ -170,6 +171,11 @@ def test_probe_stops_when_pywebview_never_ready(caplog):
 def test_app_version_prefers_package_metadata(monkeypatch):
     monkeypatch.setattr(diagnostics, "_metadata_version", lambda: "26.11.19.3")
     assert diagnostics.app_version() == "26.11.19.3"
+
+
+def test_the_server_says_the_version_the_app_has():
+    # It had a number of its own, which nobody changed at a release.
+    assert create_app().version == diagnostics.app_version()
 
 
 def test_app_version_falls_back(monkeypatch):

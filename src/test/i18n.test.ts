@@ -63,11 +63,21 @@ describe('the code', () => {
           found.push(`${file.slice(src.length + 1)}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1} ${text.trim()}`)
       }
       const literal = (node?: ts.Node) => node && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node))
+      /** What an expression can show: also the choices in `a ? 'one' : 'many'` and `a || 'none'`. */
+      const shown = (node?: ts.Expression): ts.Expression[] => {
+        if (!node) return []
+        if (ts.isParenthesizedExpression(node)) return shown(node.expression)
+        if (ts.isConditionalExpression(node)) return [...shown(node.whenTrue), ...shown(node.whenFalse)]
+        if (ts.isBinaryExpression(node)) return /^(\|\||&&|\?\?)$/.test(node.operatorToken.getText()) ? shown(node.right) : []
+        return literal(node) ? [node] : []
+      }
       const visit = (node: ts.Node) => {
         if (ts.isJsxText(node)) report(node, node.text)
+        if (ts.isJsxExpression(node) && !ts.isJsxAttribute(node.parent))
+          for (const text of shown(node.expression)) report(node, text.getText().slice(1, -1))
         if (ts.isJsxAttribute(node) && /^(title|aria-label|placeholder|alt|label)$/.test(node.name.getText())) {
           const value = node.initializer && ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer
-          if (literal(value)) report(node, value!.getText().slice(1, -1))
+          for (const text of shown(value as ts.Expression)) report(node, text.getText().slice(1, -1))
         }
         if (ts.isCallExpression(node) && /^(buttonText|showToast|showError|setProblem|setError)$/.test(node.expression.getText()) && literal(node.arguments[0]))
           report(node, node.arguments[0].getText().slice(1, -1))

@@ -751,7 +751,7 @@ function PropertiesPanel({
           <h3 className="font-semibold text-ink text-sm">
             {t('common.background')}
           </h3>
-          <span className="text-xs text-ink-tertiary tabular-nums">1280 × 720</span>
+          <span className="text-xs text-ink-tertiary tabular-nums">{project.canvas.width} × {project.canvas.height}</span>
         </div>
 
         {/* Solid color Picker */}

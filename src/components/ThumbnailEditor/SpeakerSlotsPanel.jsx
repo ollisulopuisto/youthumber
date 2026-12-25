@@ -369,7 +369,7 @@ function SpeakerSlotsPanel({
             >
               <PhotoIcon className="w-6 h-6 text-ink-secondary" />
               <span className="text-sm font-medium text-ink-secondary">{buttonText(t('speaker.uploadBackground'))}</span>
-              <span className="text-xs text-ink-tertiary">{t('speaker.backgroundFits')}</span>
+              <span className="text-xs text-ink-tertiary">{t('speaker.backgroundFits', { size: `${project.canvas.width}×${project.canvas.height}` })}</span>
             </button>
           )}
 

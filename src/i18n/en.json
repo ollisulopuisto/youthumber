@@ -319,7 +319,7 @@
   "speaker.clearImage": "Clear image",
   "speaker.changePhoto": "Change photo",
   "speaker.uploadBackground": "Upload background photo",
-  "speaker.backgroundFits": "Auto-fits 1280×720 canvas",
+  "speaker.backgroundFits": "Auto-fits {size} canvas",
   "texture.colour": "Texture colour {n}",
   "texture.shuffleHint": "New random variation of every texture",
   "texture.rendering": "Rendering…",

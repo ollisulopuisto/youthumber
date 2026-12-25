@@ -53,6 +53,13 @@ function renderPanel(project, extra = {}) {
   return props
 }
 
+it('says the size a background has to fill, also in a portrait project', () => {
+  const project = projectWith()
+  renderPanel({ ...project, canvas: { width: 720, height: 1280 } })
+  expect(container.textContent).toContain('720×1280')
+  expect(container.textContent).not.toContain('1280×720')
+})
+
 const card = (id) => container.querySelector(`[data-speaker-id="${id}"]`)
 const click = (el) => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })))
 const buttonByText = (text) => [...container.querySelectorAll('button')].find((b) => b.textContent.trim() === text)

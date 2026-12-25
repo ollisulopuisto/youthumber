@@ -17,6 +17,7 @@ All notable changes to YouThumber will be documented in this file.
 - One Undo takes back a background removal, also where it placed the speaker. It used to go through every step of the progress bar, and could leave the speaker stuck at 100%.
 - One Undo takes back a step of a mask slider. It took two.
 - If you change the photo while its background is being removed, the new photo no longer gets the old one's cutout.
+- The list of shows gives the number of speakers in Finnish too, and a portrait project's background says 720 × 1280.
 - A project saved while a background was being removed no longer opens with the removal stuck.
 
 ## [26.12.25.1] - 2026-12-25

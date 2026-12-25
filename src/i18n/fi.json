@@ -319,7 +319,7 @@
   "speaker.clearImage": "Poista kuva",
   "speaker.changePhoto": "Vaihda valokuva",
   "speaker.uploadBackground": "Lisää taustakuva",
-  "speaker.backgroundFits": "Sovitetaan kokoon 1280×720",
+  "speaker.backgroundFits": "Sovitetaan kokoon {size}",
   "texture.colour": "Tekstuurin väri {n}",
   "texture.shuffleHint": "Uusi satunnainen muunnelma jokaisesta tekstuurista",
   "texture.rendering": "Piirretään…",
