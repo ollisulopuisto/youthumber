@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
 import { buttonText } from '../../modules/commands/buttonText'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 /** The Markdown the changelog uses inside a line: **bold**, `code` and [text](url). */
@@ -25,29 +25,7 @@ const groupTitle = (kind) =>
 /** What's New: shipped changelog entries. Opens after an upgrade; always
  *  reachable from the toolbar. Esc or the Close button dismisses. */
 function WhatsNewModal({ version, entries, onClose }) {
-  const closeRef = useRef(null)
-  const dialogRef = useRef(null)
-
-  useEffect(() => {
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      } else if (e.key === 'Tab') {
-        const stops = [...(dialogRef.current?.querySelectorAll('button, a[href]') ?? [])]
-        const index = stops.indexOf(document.activeElement)
-        e.preventDefault()
-        stops[(Math.max(index, 0) + (e.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onClose])
+  const { dialogRef, firstRef } = useDialog(onClose)
 
   return (
     <div
@@ -67,7 +45,7 @@ function WhatsNewModal({ version, entries, onClose }) {
             {t('whatsNew.title')} {version}
           </h2>
           <button
-            ref={closeRef}
+            ref={firstRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label={t('common.close')}

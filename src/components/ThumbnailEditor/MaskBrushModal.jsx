@@ -5,6 +5,7 @@ import { createStrokeHistory } from '../../modules/thumbnail/maskStrokes'
 import { applyManualEdits } from '../../services/background-removal/composite'
 import { matchShortcut, formatBinding, getShortcut } from '../../modules/shortcuts/shortcuts'
 import { buttonText } from '../../modules/commands/buttonText'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 const PREVIEW_MAX = 1100
@@ -50,7 +51,6 @@ function paintStroke(ctx, stroke, from = 0) {
  */
 function MaskBrushModal({ speaker, onApply, onClose }) {
   const displayRef = useRef(null)
-  const closeRef = useRef(null)
   const workRef = useRef(null) // canvases and pixel data, set once the images have loaded
   const historyRef = useRef(createStrokeHistory())
   const liveRef = useRef(null) // the stroke being drawn
@@ -161,30 +161,11 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
     syncSteps()
   }, [redrawEdit])
 
-  useEffect(() => {
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-        return
-      }
-      const id = matchShortcut(e)
-      if (id === 'undo') {
-        e.preventDefault()
-        undo()
-      } else if (id === 'redo') {
-        e.preventDefault()
-        redo()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onClose, undo, redo])
+  const { dialogRef, firstRef } = useDialog(onClose, (e) => {
+    const step = { undo, redo }[matchShortcut(e)]
+    step?.()
+    return !!step
+  })
 
   const toPhoto = (e) => {
     const rect = displayRef.current.getBoundingClientRect()
@@ -243,6 +224,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -256,7 +238,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
         <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
           <h2 className="text-md font-semibold text-ink">{t('mask.title')}</h2>
           <button
-            ref={closeRef}
+            ref={firstRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label={t('common.close')}

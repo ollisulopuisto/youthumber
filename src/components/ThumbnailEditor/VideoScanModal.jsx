@@ -7,6 +7,7 @@ import {
 } from '../../services/videoScan'
 import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import { buttonText } from '../../modules/commands/buttonText'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 const MAX_PEOPLE = 6
@@ -50,7 +51,6 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
   const [sortMode, setSortMode] = useState('quality')
   const [showAllPositions, setShowAllPositions] = useState(false)
   const [progress, setProgress] = useState(0)
-  const closeRef = useRef(null)
 
   const people = scan?.people ?? []
   const autoStarted = useRef(false)
@@ -115,34 +115,19 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
   const viewedFrames = viewedPerson ? framesSortedBy(viewedPerson, sortMode) : []
   const viewedFrame = viewing ? viewedFrames[viewing.frameIndex] : null
 
-  useEffect(() => {
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    return () => {
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [])
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        if (viewing) {
-          setViewing(null)
-        } else {
-          onClose()
-        }
-      } else if (viewing && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        const delta = e.key === 'ArrowRight' ? 1 : -1
-        setViewing((v) => ({
-          ...v,
-          frameIndex: (v.frameIndex + delta + viewedFrames.length) % viewedFrames.length,
-        }))
-      }
+  // While one frame is shown large, Esc goes back to all of them and the arrows step.
+  const { dialogRef, firstRef } = useDialog(onClose, (e) => {
+    if (!viewing) return false
+    if (e.key === 'Escape') {
+      setViewing(null)
+      return true
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, viewing, viewedFrames.length])
+    const delta = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!delta) return false
+    setViewing((v) => ({ ...v, frameIndex: (v.frameIndex + delta + viewedFrames.length) % viewedFrames.length }))
+    return true
+  })
 
   // Target speaker first, so "use for this slot" is the obvious button.
   const speakersInOrder = [...project.speakers].sort(
@@ -193,6 +178,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -218,7 +204,7 @@ function VideoScanModal({ project, targetSpeakerId, initialPath = null, scan, on
               </button>
             )}
             <button
-              ref={closeRef}
+              ref={firstRef}
               onClick={onClose}
               className="text-ink-secondary hover:text-ink text-sm font-medium rounded-sm px-1.5 "
               aria-label={t('common.close')}

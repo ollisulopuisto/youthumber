@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import { buttonText } from '../../modules/commands/buttonText'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 /**
@@ -8,34 +8,7 @@ import { t } from '../../i18n/i18n'
  * `onChoose('replace' | 'keep' | 'cancel')`; an error only has 'cancel' (OK).
  */
 function ExportPromptModal({ kind, path, message, onChoose }) {
-  const safeRef = useRef(null)
-  const dialogRef = useRef(null)
-
-  useEffect(() => {
-    const opener = document.activeElement
-    safeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onChoose('cancel')
-      } else if (e.key === 'Tab') {
-        // Keep focus on the dialog's buttons: Tab and Shift+Tab wrap, and focus that
-        // somehow sits outside is pulled back in.
-        const stops = [...(dialogRef.current?.querySelectorAll('button:not([disabled])') ?? [])]
-        if (stops.length === 0) return
-        const index = stops.indexOf(document.activeElement)
-        const next = index === -1 ? (e.shiftKey ? stops.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + stops.length) % stops.length
-        e.preventDefault()
-        stops[next].focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onChoose])
-
+  const { dialogRef, firstRef } = useDialog(() => onChoose('cancel'))
   const name = path ? path.split(/[\\/]/).pop() : ''
   const button =
     'px-3 rounded-sm text-md'
@@ -61,7 +34,7 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
         <div className="mt-5 flex justify-end gap-2">
           {kind === 'exists' ? (
             <>
-              <button ref={safeRef} className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('cancel')}>
+              <button ref={firstRef} className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('cancel')}>
                 {buttonText(t('common.cancel'))}
               </button>
               <button className={`${button} bg-surface-panel text-ink hover:bg-surface-hover`} onClick={() => onChoose('keep')}>
@@ -72,7 +45,7 @@ function ExportPromptModal({ kind, path, message, onChoose }) {
               </button>
             </>
           ) : (
-            <button ref={safeRef} className={`${button} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`} onClick={() => onChoose('cancel')}>
+            <button ref={firstRef} className={`${button} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`} onClick={() => onChoose('cancel')}>
               {buttonText('OK')}
             </button>
           )}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Icon from '../Icon'
 import { showError, showToast } from '../../services/toasts'
 import {
@@ -8,6 +8,7 @@ import {
   createShowPresetFromProject,
 } from '../../modules/shows/showPreferences'
 import { buttonText } from '../../modules/commands/buttonText'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
@@ -15,7 +16,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
   const [newShowName, setNewShowName] = useState('')
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const closeRef = useRef(null)
+  const { dialogRef, firstRef } = useDialog(onClose)
 
   const refreshList = async () => {
     try {
@@ -27,24 +28,13 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
   useEffect(() => {
     let active = true
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKey)
     loadShowPresetsPersistent()
       .then((items) => { if (active) setPresets(items) })
       .catch((err) => { if (active) setSaveError(t('shows.loadFailed', { error: err.message })) })
     return () => {
       active = false
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
     }
-  }, [onClose])
+  }, [])
 
   const handleApply = (preset) => {
     onApplyShow(preset)
@@ -109,6 +99,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -130,7 +121,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
             </div>
           </div>
           <button
-            ref={closeRef}
+            ref={firstRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md font-semibold icon-button flex items-center justify-center rounded-sm hover:bg-surface-hover"
             aria-label={t('common.close')}

@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
 import { elementsByCategory } from '../../data/elements'
 import ElementPreview from './ElementPreview'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 const FIT_HINTS = {
@@ -15,26 +15,11 @@ const FIT_HINTS = {
 
 /** The element library, by category. Picking one adds it, fitted to the headline where it can be. */
 function ElementPickerModal({ onPick, onClose }) {
-  const closeRef = useRef(null)
-
-  useEffect(() => {
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onClose])
+  const { dialogRef, firstRef } = useDialog(onClose)
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -48,7 +33,7 @@ function ElementPickerModal({ onPick, onClose }) {
         <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
           <h2 className="text-md font-semibold text-ink">{t('picker.title')}</h2>
           <button
-            ref={closeRef}
+            ref={firstRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label={t('common.close')}

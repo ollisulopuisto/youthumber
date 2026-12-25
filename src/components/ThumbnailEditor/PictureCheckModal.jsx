@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../Icon'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
 import { layerLabel } from '../../modules/commands/commands'
 import { checkPicture } from '../../modules/thumbnail/pictureCheck'
 import { LISTED_WIDTH } from '../../modules/thumbnail/safeAreas'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 /**
@@ -12,8 +13,7 @@ import { t } from '../../i18n/i18n'
  * (see ThumbnailStudioCanvas), again after each change to the project.
  */
 function PictureCheckModal({ project, measure, onShowLayer, onFitInside, onClose }) {
-  const dialogRef = useRef(null)
-  const closeRef = useRef(null)
+  const { dialogRef, firstRef } = useDialog(onClose)
   const [result, setResult] = useState(null)
 
   useEffect(() => {
@@ -24,27 +24,6 @@ function PictureCheckModal({ project, measure, onShowLayer, onFitInside, onClose
     })
     return () => cancelAnimationFrame(frame)
   }, [project, measure])
-
-  useEffect(() => {
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      } else if (e.key === 'Tab') {
-        const stops = [...(dialogRef.current?.querySelectorAll('button') ?? [])]
-        const index = stops.indexOf(document.activeElement)
-        e.preventDefault()
-        stops[(Math.max(index, 0) + (e.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onClose])
 
   const isTall = project.canvas.height > project.canvas.width
   const words = (kind) => (kind === 'covered' && isTall ? t('check.coveredTall') : t(`check.${kind}`))
@@ -61,7 +40,7 @@ function PictureCheckModal({ project, measure, onShowLayer, onFitInside, onClose
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle">
           <h2 id="check-title" className="text-md font-semibold text-ink">{t('check.title')}</h2>
-          <button ref={closeRef} onClick={onClose} className="text-ink-secondary hover:text-ink rounded-sm px-1" aria-label={t('common.close')}>
+          <button ref={firstRef} onClick={onClose} className="text-ink-secondary hover:text-ink rounded-sm px-1" aria-label={t('common.close')}>
             <Icon name="close" />
           </button>
         </div>

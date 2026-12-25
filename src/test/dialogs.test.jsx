@@ -1,7 +1,7 @@
 // Every dialog says aria-modal: focus must stay in it. Tab used to walk out of five of them, into
 // the editor behind, where keys then changed the picture.
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { act, createElement as h, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -117,7 +117,7 @@ describe('useDialog', () => {
 })
 
 it('is what every modal dialog uses', () => {
-  const folder = resolve(__dirname, '../components/ThumbnailEditor')
+  const folder = 'src/components/ThumbnailEditor'
   const without = readdirSync(folder).filter((name) => {
     const code = readFileSync(join(folder, name), 'utf8')
     return code.includes('aria-modal') && !code.includes('useDialog(')
