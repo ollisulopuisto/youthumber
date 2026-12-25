@@ -1,5 +1,16 @@
 # Work log
 
+## 2026-12-25: the signing keys are where no packages run
+
+The release job ran npm and PyPI packages, and the packaged app, on the machine that held the
+Developer ID certificate, the Apple password and the Sparkle key. `build-binaries.yml` now has four
+jobs. `build-macos` installs, tests and packages, without keys. `sign-macos` has the keys and runs
+only this repository's scripts (`scripts/sign_app.py`, Python's own library) and Apple's and
+Sparkle's tools. `check-signed` installs the app from the finished disk image and starts it.
+`publish`, for tags only, is the one job that can write to the repository. This protects the keys,
+not the app: a bad package can still put something in the app that is then signed. A build now
+needs three Mac machines after each other, so it waits longer for free ones.
+
 ## 2026-12-25: unused code removed
 
 Each item was checked before it went: no caller in the app, or a condition that is never true.

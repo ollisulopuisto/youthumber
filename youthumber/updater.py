@@ -5,7 +5,7 @@ own windows and replaces the app. This module only wires it up:
 
 - it runs in a packaged ``YouThumber.app`` that carries ``Sparkle.framework`` under
   ``Contents/Library/Frameworks`` and whose Info.plist names the feed (``SUFeedURL``, https) and the
-  EdDSA public key (``SUPublicEDKey``); the build adds these (``scripts/build_binaries.py``);
+  EdDSA public key (``SUPublicEDKey``); the build adds these (``scripts/sign_app.py``);
 - anywhere else (Linux, Windows, a source checkout, a build made without a key) it does
   nothing and says why;
 - it adds "Check for Updates…" to the application menu and starts Sparkle's own schedule
