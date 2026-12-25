@@ -144,12 +144,12 @@ def test_big_libraries_are_stripped_and_signed_again(tmp_path) -> None:
     link = app / "Contents" / "Resources" / "libtorch_cpu.dylib"
     link.symlink_to("../Frameworks/torch/lib/libtorch_cpu.dylib")
     calls = []
-    module.slim(app, "ID", run=lambda cmd, **kw: calls.append((cmd, kw)))
+    module.slim(app, run=lambda cmd, **kw: calls.append((cmd, kw)))
     lib = str(app / "Contents/Frameworks/torch/lib/libtorch_cpu.dylib")
     # Not the launcher: PyInstaller keeps the Python code at its end.
     assert [c[0] for c, _ in calls] == ["strip", "codesign"]
     assert calls[0][0] == ["strip", "-x", lib]
-    assert calls[1][0][-1] == lib and "ID" in calls[1][0]
+    assert calls[1][0][-1] == lib
     assert all(kw.get("check") for _, kw in calls)
 
 
@@ -168,7 +168,7 @@ def test_pytorchs_compiler_is_left_out_but_not_its_memory_manager(tmp_path) -> N
     other.mkdir(parents=True)
     for name in ("protoc", "torch_shm_manager"):
         (other / name).symlink_to(f"../../../Frameworks/torch/bin/{name}")
-    module.slim(app, None, run=lambda *a, **kw: None)
+    module.slim(app, run=lambda *a, **kw: None)
     for folder in (app / "Contents/Frameworks/torch/bin", other):
         # A link to nothing would make the app's signature invalid.
         assert [path.name for path in folder.iterdir()] == ["torch_shm_manager"]
