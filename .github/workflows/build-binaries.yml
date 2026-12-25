@@ -165,7 +165,7 @@ jobs:
           if [ -n "$SPARKLE_DIR" ]; then
             export SPARKLE_FRAMEWORK="$SPARKLE_DIR/Sparkle.framework"
           fi
-          uv run python scripts/build_binaries.py --skip-frontend
+          uv run python scripts/build_binaries.py --skip-frontend --skip-archive
 
       # The packaged app, not the source tree: catches modules PyInstaller missed.
       - name: Self-test the built app

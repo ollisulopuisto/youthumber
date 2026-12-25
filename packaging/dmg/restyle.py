@@ -169,6 +169,9 @@ def convert(writable: Path, final: Path) -> bytes:
     could still be busy; the identical tag builds passed. Nothing is forced: after the last
     attempt the error is raised and the original image stays untouched. Any partial
     output from a failed attempt is removed before the next one.
+
+    ULMO is LZMA, about a third smaller than zlib (UDZO). It needs macOS 10.15; the app
+    needs 12.
     """
     for attempt in range(1, CONVERT_ATTEMPTS + 1):
         # A failed attempt can leave a partial output, and hdiutil will not overwrite one.
@@ -179,9 +182,7 @@ def convert(writable: Path, final: Path) -> bytes:
                 "convert",
                 str(writable),
                 "-format",
-                "UDZO",
-                "-imagekey",
-                "zlib-level=9",
+                "ULMO",
                 "-o",
                 str(final),
             )

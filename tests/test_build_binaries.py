@@ -96,6 +96,10 @@ def test_transformers_comes_without_its_models(monkeypatch, tmp_path) -> None:
 
     hooks_module = types.ModuleType("PyInstaller.utils.hooks")
     hooks_module.collect_all = collect_all
+    package = tmp_path / "transformers"
+    for name in ("auto", "bert", "autoformer", "__pycache__"):
+        (package / "models" / name).mkdir(parents=True)
+    hooks_module.get_package_paths = lambda name: (str(tmp_path), str(tmp_path / name))
     contrib_module = types.ModuleType("_pyinstaller_hooks_contrib")
     contrib_module.__file__ = str(contrib / "__init__.py")
     monkeypatch.setitem(sys.modules, "PyInstaller.utils.hooks", hooks_module)
@@ -104,6 +108,10 @@ def test_transformers_comes_without_its_models(monkeypatch, tmp_path) -> None:
     result = runpy.run_path(str(hook))
     assert result["hiddenimports"] == names[:4]
     assert result["datas"] == [*files[:3], files[4], ("/x/METADATA", "tqdm.dist-info")]
+    assert result["excludedimports"] == [
+        "transformers.models.autoformer",
+        "transformers.models.bert",
+    ]
     assert result["module_collection_mode"] == "pyz+py"
 
 

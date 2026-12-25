@@ -27,6 +27,7 @@ backend:
 
 dmg:
   - 'packaging/dmg/**'
+  - 'packaging/hooks/**'
   - '.github/workflows/**'
   - '.github/filters.yml'
 
