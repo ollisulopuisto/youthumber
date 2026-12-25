@@ -8,6 +8,7 @@ import {
   isCommandEnabled,
   searchCommands,
   matchScore,
+  layerLabel,
   stepLayerOrder,
   layerKind,
   nextEnabledIndex,
@@ -276,6 +277,16 @@ describe('nudgeLayer', () => {
   it('leaves the graphics layer and the background alone', () => {
     expect(nudgeLayer(p, 'decor', 1, 1)).toBe(p)
     expect(nudgeLayer(p, 'background', 1, 1)).toBe(p)
+  })
+})
+
+describe('layerLabel', () => {
+  it('is the name the user gave the layer, else its own', () => {
+    const p = { ...fullProject(), layerNames: { text: 'Main title', stk_fit: 'Arrow' } }
+    expect(layerLabel('text', p)).toBe('Main title')
+    expect(layerLabel('stk_fit', p)).toBe('Arrow')
+    expect(layerLabel('decor', p)).toBe('Graphics')
+    expect(layerLabel('text', fullProject())).toBe('Headline text')
   })
 })
 

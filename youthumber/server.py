@@ -1,7 +1,6 @@
 """FastAPI application serving YouThumber web UI and Core ML segmentation APIs."""
 
 import binascii
-import io
 import ipaddress
 import json
 import logging
@@ -40,6 +39,7 @@ from .segmentation import (
     HAS_VISION,
     decode_base64_image,
     image_to_data_url,
+    open_photo,
     segment_image,
     segment_with_matting,
     upright_image_bytes,
@@ -61,7 +61,8 @@ MAX_ACTIVE_SCAN_JOBS = 3  # maximum concurrent background video scan worker thre
 VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", *EXTRA_VIDEO_SUFFIXES}
 
 
-LOCAL_ORIGIN = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+# The page of the Vite dev server, which asks an engine on another port.
+DEV_ORIGIN = r"^http://(localhost|127\.0\.0\.1):5173$"
 
 
 def is_own_host(host: str, own_name: str | None = None) -> bool:
@@ -80,12 +81,13 @@ def is_own_host(host: str, own_name: str | None = None) -> bool:
     return True
 
 
-def may_write(origin: str | None, host: str) -> bool:
-    """Whether a page at ``origin`` may change things here: our own or a local one.
+def may_write(origin: str | None, host: str, desktop: bool = False) -> bool:
+    """Whether a page at ``origin`` may change things here: our own, or outside the app
+    also the dev server's. Another local page may be anyone's, such as a container's.
 
     Browsers name the origin on every such request; scripts send none.
     """
-    if origin is None or re.fullmatch(LOCAL_ORIGIN, origin):
+    if origin is None or (not desktop and re.fullmatch(DEV_ORIGIN, origin)):
         return True
     return origin in (f"http://{host}", f"https://{host}")
 
@@ -338,15 +340,14 @@ def create_app(
         response.headers["Content-Security-Policy"] = content_security_policy
         return response
 
-    # Security: Restrict CORS to local development / loopback origins only to
-    # prevent unauthorized websites from executing requests against the local server.
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origin_regex=LOCAL_ORIGIN,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    # The app's page is our own, so in the app no other page may read the answers.
+    if not desktop:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origin_regex=DEV_ORIGIN,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
 
     # CORS only hides answers from other sites; it does not stop their requests. Added
     # last, so this runs before everything else.
@@ -355,7 +356,7 @@ def create_app(
         asked = request.headers.get("host", "")
         changes = request.method not in ("GET", "HEAD", "OPTIONS")
         if not is_own_host(asked, host) or (
-            changes and not may_write(request.headers.get("origin"), asked)
+            changes and not may_write(request.headers.get("origin"), asked, desktop)
         ):
             return JSONResponse({"detail": "Refused"}, status_code=403)
         return await call_next(request)
@@ -497,7 +498,7 @@ def create_app(
             )
         try:
             image_bytes = decode_base64_image(req.image)
-            with Image.open(io.BytesIO(image_bytes)) as img:
+            with open_photo(image_bytes) as img:
                 img.verify()
             image_bytes = upright_image_bytes(image_bytes)
         except (
@@ -520,7 +521,7 @@ def create_app(
         # bytes fail closed with HTTP 400 Bad Request to prevent unhandled 500 internal errors.
         try:
             image_bytes = decode_base64_image(req.image)
-            with Image.open(io.BytesIO(image_bytes)) as img:
+            with open_photo(image_bytes) as img:
                 img.verify()
             image_bytes = upright_image_bytes(image_bytes)
         except (

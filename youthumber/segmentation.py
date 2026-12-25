@@ -35,6 +35,12 @@ def decode_base64_image(image_str: str) -> bytes:
     return base64.b64decode(encoded, validate=True)
 
 
+def open_photo(image_bytes: bytes) -> Image.Image:
+    """Opens the kinds of picture the editor takes. Pillow knows many more, and runs
+    another program (Ghostscript) for some of them."""
+    return Image.open(io.BytesIO(image_bytes), formats=("PNG", "JPEG", "WEBP"))
+
+
 def upright_image_bytes(image_bytes: bytes) -> bytes:
     """The image with its EXIF rotation applied to the pixels.
 
@@ -42,7 +48,7 @@ def upright_image_bytes(image_bytes: bytes) -> bytes:
     but PIL and CGImage hand out the raw pixels, so masks and face boxes made from them
     would not line up with what the editor shows. Upright images are returned untouched.
     """
-    with Image.open(io.BytesIO(image_bytes)) as img:
+    with open_photo(image_bytes) as img:
         if img.getexif().get(ExifTags.Base.Orientation, 1) == 1:
             return image_bytes
         upright = ImageOps.exif_transpose(img)
@@ -228,7 +234,7 @@ def _vision_person(
     import Vision
     from Foundation import NSData
 
-    orig = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    orig = open_photo(image_bytes).convert("RGB")
     width, height = orig.size
 
     nsdata = NSData.dataWithBytes_length_(image_bytes, len(image_bytes))
@@ -311,7 +317,7 @@ def segment_with_matting(
 
 def segment_fallback(image_bytes: bytes) -> tuple[Image.Image, Image.Image]:
     """Fallback segmenter when Vision framework is unavailable."""
-    orig = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    orig = open_photo(image_bytes).convert("RGB")
     width, height = orig.size
 
     mask = Image.new("L", (width, height), 0)

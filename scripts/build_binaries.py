@@ -25,10 +25,16 @@ MODEL_PACKAGES = [
     "timm",
     "kornia",
     "einops",
-    "transformers",
     "safetensors",
     "kernels",
 ]
+# transformers has a hook of its own, which leaves its models out.
+HOOKS_DIR = ROOT_DIR / "packaging" / "hooks"
+# What the Mac app never loads: it cuts out with PyTorch, and downloads its model itself.
+MAC_UNUSED = ["onnxruntime", "hf_xet"]
+#: Libraries from this size on are worth stripping.
+STRIP_FROM_BYTES = 1_000_000
+_MACHO_64 = b"\xcf\xfa\xed\xfe"
 # Drawn by scripts/make_icon.py. PyInstaller converts the PNG for Windows/Linux.
 APP_ICON = (
     ROOT_DIR / "assets" / "YouThumber.icns"
@@ -71,6 +77,31 @@ def _sign(target: Path, identity: str | None, run) -> None:
     else:
         cmd += ["--sign", "-"]
     run([*cmd, str(target)], check=True)
+
+
+def slim(app: Path, identity: str | None, run=subprocess.run) -> None:
+    """Takes out what the packaged app carries but never uses. Before the app is signed.
+
+    Local symbols, which only a debugger reads, are a quarter of libtorch. Stripping
+    breaks a library's signature, so each one is signed again. The launcher is left
+    alone: PyInstaller keeps the Python code at its end.
+    """
+    contents = app / "Contents"
+    # PyTorch's protobuf compiler. What else is in the folder stays: PyTorch does not
+    # start without torch_shm_manager.
+    for folder in ("Resources", "Frameworks"):
+        for tool in (contents / folder / "torch" / "bin").glob("protoc*"):
+            tool.unlink()
+    for path in sorted((contents / "Frameworks").rglob("*")):
+        if path.is_symlink() or not path.is_file():
+            continue
+        if path.stat().st_size < STRIP_FROM_BYTES:
+            continue
+        with path.open("rb") as f:
+            if f.read(4) != _MACHO_64:
+                continue
+        run(["strip", "-x", str(path)], check=True)
+        _sign(path, identity, run)
 
 
 def bundle_sparkle(
@@ -237,6 +268,10 @@ def pyinstaller_command() -> list:
         # "No module named 'kornia'" (2026-09-23). `--self-test` checks for them.
         for package in MODEL_PACKAGES:
             cmd.extend(["--collect-all", package])
+        cmd.extend(["--additional-hooks-dir", str(HOOKS_DIR)])
+        cmd.extend(["--hidden-import", "transformers"])
+        for module in MAC_UNUSED:
+            cmd.extend(["--exclude-module", module])
         identity = os.environ.get("APPLE_SIGNING_IDENTITY")
         if identity:
             cmd.extend(["--codesign-identity", identity])
@@ -272,6 +307,7 @@ def run_pyinstaller() -> None:
 
     if sys.platform == "darwin":
         app = RELEASE_DIR / "YouThumber.app"
+        slim(app, os.environ.get("APPLE_SIGNING_IDENTITY"))
         env_fw = os.environ.get("SPARKLE_FRAMEWORK")
         bundle_sparkle(
             app,

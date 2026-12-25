@@ -6,9 +6,11 @@ and the following run starts cold. Pull requests still cancel their older runs.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
-WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
+WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+WORKFLOW = WORKFLOWS / "ci.yml"
 
 
 def _concurrency_block() -> str:
@@ -115,3 +117,26 @@ def test_no_checkout_leaves_the_token_where_packages_can_read_it() -> None:
         if path.name != "appcast.yml":
             for step in _checkouts(path.read_text()):
                 assert "persist-credentials: false" in step, path.name
+
+
+def test_what_the_build_runs_is_written_down() -> None:
+    """The next steps sign the app: a new release of a build tool must not get there
+    before anyone has seen it in a pull request."""
+    for path in WORKFLOWS.glob("*.yml"):
+        text = path.read_text()
+        assert "latest" not in re.findall(
+            r'^ +version: "?([\w.]+)', text, re.MULTILINE
+        ), path
+        for line in re.findall(r"uv sync.*", text):
+            assert "--locked" in line, f"{path.name}: {line}"
+    config = tomllib.loads((WORKFLOWS.parents[1] / "pyproject.toml").read_text())
+    pinned = config["tool"]["uv"]["build-constraint-dependencies"]
+    assert all("==" in entry for entry in pinned)
+    names = {entry.split("==")[0] for entry in pinned}
+    assert {
+        "hatchling",
+        "pathspec",
+        "pluggy",
+        "packaging",
+        "trove-classifiers",
+    } <= names

@@ -48,8 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--port",
         type=int,
-        default=8731,
-        help="Port to bind server to (default: 8731)",
+        help="Port to bind server to (default: 8731, with --dev 5055)",
     )
     parser.add_argument(
         "--host",
@@ -116,6 +115,9 @@ def main(argv: list[str] | None = None) -> int:
 
         return self_test()
 
+    if args.port is None:
+        # The dev server's page looks for the engine there (src/services/backend.js).
+        args.port = 5055 if args.dev else 8731
     use_gui = args.gui if args.gui is not None else True
     dist_dir = get_dist_dir()
 

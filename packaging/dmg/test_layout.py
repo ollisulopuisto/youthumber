@@ -196,7 +196,7 @@ class Contract(unittest.TestCase):
 
             def fake_run(*args):
                 if args[:2] == ("hdiutil", "convert"):
-                    if "UDZO" in args and state["writable"]:
+                    if "ULMO" in args and state["writable"]:
                         fail(
                             args,
                             b"hdiutil: convert failed - Resource temporarily unavailable",
@@ -294,7 +294,7 @@ class Contract(unittest.TestCase):
 
             def fake_run(*args):
                 if args[:2] == ("hdiutil", "convert"):
-                    if "UDZO" in args:
+                    if "ULMO" in args:
                         final_converts.append(args)
                         out = Path(args[-1])
                         # hdiutil refuses to overwrite an existing output file.

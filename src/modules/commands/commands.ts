@@ -6,7 +6,7 @@
  */
 import type { LayerId, ThumbnailProject } from '../../types/thumbnail'
 import { nudgeOffset, shortcutTitle, type ShortcutId } from '../shortcuts/shortcuts'
-import { getSpeaker, speakerLabel } from '../thumbnail/thumbnailState'
+import { customLayerName, getSpeaker, speakerLabel } from '../thumbnail/thumbnailState'
 import { withDecorLayer } from '../thumbnail/decor'
 import { findElement } from '../../data/elements'
 import { t, translated } from '../../i18n/i18n'
@@ -95,13 +95,15 @@ export function layerKind(layerId: LayerId | null, project: ThumbnailProject): L
   return null
 }
 
-/** The layer's name as the layers list shows it. */
+/** The layer's name: the one the user gave it in the layers list, else what it is or says. */
 export function layerLabel(layerId: LayerId, project: ThumbnailProject): string {
+  const custom = customLayerName(project, layerId)
+  if (custom) return custom
   switch (layerKind(layerId, project)) {
     case 'speaker':
       return speakerLabel(project, layerId)
     case 'headline':
-      return t('common.headline')
+      return t('layers.headline')
     case 'text':
       return project.textLayers?.find((layer) => layer.id === layerId)?.text.split('\n')[0].trim() || t('common.text')
     case 'bug':

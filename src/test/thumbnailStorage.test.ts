@@ -106,6 +106,29 @@ describe('Thumbnail Storage & Serialization', () => {
     expect(() => importProjectFromJSON('{"id": "x"}')).toThrow(/not a (YouThumber )?project file/)
   })
 
+  it('refuses a file whose parts are not what the editor expects', () => {
+    // A name that is no text was saved, and then crashed the list of projects every time.
+    const project = createDefaultProject()
+    const file = (more: object) => () => importProjectFromJSON(JSON.stringify({ ...project, ...more }))
+    expect(file({ name: { a: 1 } })).toThrow(/not a (YouThumber )?project file/)
+    expect(file({ id: 7 })).toThrow(/not a (YouThumber )?project file/)
+    expect(file({ speakers: ['x'] })).toThrow(/not a (YouThumber )?project file/)
+    expect(file({ speakers: [{ ...project.speakers[0], name: 5 }] })).toThrow(/not a (YouThumber )?project file/)
+    expect(file({ layerOrder: [{}] })).toThrow(/not a (YouThumber )?project file/)
+    expect(file({ updatedAt: { a: 1 } })().updatedAt).toEqual(expect.any(String))
+  })
+
+  it('refuses pictures that are not in the file itself', () => {
+    // Opening it would tell the picture's server who opened it, and when.
+    const project = createDefaultProject()
+    const url = 'https://tracker.example/x.png'
+    const file = (more: object) => () => importProjectFromJSON(JSON.stringify({ ...project, ...more }))
+    expect(file({ background: { ...project.background, type: 'image', imageUrl: url } })).toThrow(/pictures/)
+    expect(file({ speakers: [{ ...project.speakers[0], maskUrl: '//tracker.example/x.png' }] })).toThrow(/pictures/)
+    expect(file({ bugs: [{ id: 'bug_1', name: 'x', imageUrl: url }] })).toThrow(/pictures/)
+    expect(file({ background: { ...project.background, imageUrl: 'data:image/png;base64,AA==' } })).not.toThrow()
+  })
+
   describe('migrating v1 (speaker1/speaker2) projects', () => {
     it('turns both speakers into a two-speaker list, keeping photos and transforms', () => {
       const migrated = migrateProject(v1Project({ sourceImageUrl: 'guest-photo' }))
@@ -165,7 +188,9 @@ describe('Thumbnail Storage & Serialization', () => {
       expect((await fresh.listStoredProjects()).map((p) => p.id)).toEqual(['proj_old'])
       expect(localStorage.getItem('yt_thumb_proj_proj_old')).toBeNull()
       expect(localStorage.getItem('yt_thumb_projects_index')).toBeNull()
-      expect(importProjectFromJSON(JSON.stringify(v1Project())).speakers).toHaveLength(2)
+      // A real file has its pictures in it.
+      const file = JSON.stringify(v1Project()).replaceAll('"host-', '"data:image/png;base64,host-')
+      expect(importProjectFromJSON(file).speakers).toHaveLength(2)
     })
   })
 })

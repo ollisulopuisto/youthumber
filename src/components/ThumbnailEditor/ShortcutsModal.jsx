@@ -1,38 +1,18 @@
-import { useEffect, useRef } from 'react'
 import Icon from '../Icon'
 import { SHORTCUTS, SHORTCUT_GROUPS, bindingKeys, isMacPlatform } from '../../modules/shortcuts/shortcuts'
 import { commandForShortcut } from '../../modules/commands/commands'
 import Kbd from './Kbd'
+import { useDialog } from '../../hooks/useDialog'
 import { t } from '../../i18n/i18n'
 
 /** Every keyboard shortcut, grouped. Opens with ? or the toolbar's keyboard button; Esc closes. */
 function ShortcutsModal({ onClose }) {
-  const closeRef = useRef(null)
+  const { dialogRef, firstRef } = useDialog(onClose)
   const mac = isMacPlatform()
-
-  useEffect(() => {
-    // Hand focus back to whatever opened the sheet.
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      } else if (e.key === 'Tab') {
-        // The close button is the only stop; keep focus in the dialog.
-        e.preventDefault()
-        closeRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
-    }
-  }, [onClose])
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -48,7 +28,7 @@ function ShortcutsModal({ onClose }) {
             {t('cmd.help')}
           </h2>
           <button
-            ref={closeRef}
+            ref={firstRef}
             onClick={onClose}
             className="text-ink-secondary hover:text-ink text-md rounded-sm px-1"
             aria-label={t('common.close')}

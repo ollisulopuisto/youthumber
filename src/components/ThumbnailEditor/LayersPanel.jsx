@@ -1,49 +1,18 @@
-import { speakerLabel } from '../../modules/thumbnail/thumbnailState'
 import Icon from '../Icon'
 import { withDecorLayer } from '../../modules/thumbnail/decor'
-import { COMMANDS } from '../../modules/commands/commands'
+import { COMMANDS, layerKind, layerLabel, stepLayerOrder } from '../../modules/commands/commands'
 import { useRef, useState } from 'react'
-import { findElement } from '../../data/elements'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
 import { quietUnless } from './quiet'
 import { t } from '../../i18n/i18n'
 
+const LAYER_ICONS = { speaker: 'user', headline: 'type', text: 'type', bug: 'badge', background: 'image' }
+
 function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer }) {
   const bugInput = useRef(null)
   const [editing, setEditing] = useState(null) // { id, draft } while a name is being edited
   const editDone = useRef(false)
-  const layerLabels = {
-    text: { name: t('layers.headline'), icon: 'type' },
-    decor: { name: t('common.graphics'), icon: 'shapes' },
-    background: { name: t('common.background'), icon: 'image' },
-  }
-  ;(project.stickers ?? []).forEach((sticker) => {
-    layerLabels[sticker.id] = {
-      name: findElement(sticker.elementId)?.name ?? t('common.element'),
-      icon: 'shapes',
-    }
-  })
-  ;(project.textLayers ?? []).forEach((layer) => {
-    layerLabels[layer.id] = {
-      name: layer.text.split('\n')[0].trim() || t('common.text'),
-      icon: 'type',
-    }
-  })
-  ;(project.bugs ?? []).forEach((bug) => {
-    layerLabels[bug.id] = { name: bug.name || t('common.logo'), icon: 'badge' }
-  })
-  project.speakers.forEach((speaker) => {
-    layerLabels[speaker.id] = {
-      name: speakerLabel(project, speaker.id),
-      icon: 'user',
-    }
-  })
-
-  // A name the user gave replaces the default one everywhere in the panel.
-  Object.entries(project.layerNames ?? {}).forEach(([id, name]) => {
-    if (layerLabels[id] && name) layerLabels[id] = { ...layerLabels[id], name }
-  })
 
   // A speaker's layer is named by the speaker's own name (the field on its card), shown
   // as "Left · Name"; every other layer carries a name of its own.
@@ -70,24 +39,8 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
   }
 
   // Older projects don't list the Graphics layer; show it where the canvas draws it.
-  const layerOrder = withDecorLayer(project.layerOrder)
-  // Visual order: top of stack first
-  const displayOrder = [...layerOrder].reverse()
-
-  const moveLayer = (layerId, direction) => {
-    const currentIndex = layerOrder.indexOf(layerId)
-    if (currentIndex === -1) return
-
-    const targetIndex = direction === 'up' ? currentIndex + 1 : currentIndex - 1
-    if (targetIndex < 0 || targetIndex >= layerOrder.length) return
-
-    const newOrder = [...layerOrder]
-    const temp = newOrder[currentIndex]
-    newOrder[currentIndex] = newOrder[targetIndex]
-    newOrder[targetIndex] = temp
-
-    onReorderLayers(newOrder)
-  }
+  // Top of the stack first.
+  const displayOrder = [...withDecorLayer(project.layerOrder)].reverse()
 
   const isVisible = (layerId) => {
     if (layerId === 'text') return project.text.visible
@@ -146,13 +99,13 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
 
       <div role="listbox" aria-label={t('layers.title')} className="flex flex-col gap-(--list-gap)">
         {displayOrder.map((layerId) => {
-          const info = layerLabels[layerId] || { name: layerId, icon: 'shapes' }
+          const name = layerLabel(layerId, project) || layerId
+          const icon = LAYER_ICONS[layerKind(layerId, project)] ?? 'shapes'
           const isSelected = selectedLayer === layerId
           const visible = isVisible(layerId)
           const quiet = quietUnless(isSelected)
-          const actualIndex = layerOrder.indexOf(layerId)
-          const canMoveUp = actualIndex < layerOrder.length - 1
-          const canMoveDown = actualIndex > 0
+          const orderUp = stepLayerOrder(project.layerOrder, layerId, 1)
+          const orderDown = stepLayerOrder(project.layerOrder, layerId, -1)
 
           return (
             <div
@@ -169,7 +122,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   onSelectLayer(layerId)
                 } else if (e.key === 'F2') {
                   e.preventDefault()
-                  startRename(layerId, info.name)
+                  startRename(layerId, name)
                 }
               }}
               className={`flex items-center justify-between px-2.5 py-(--list-pad-y) rounded-md text-sm cursor-pointer border transition-colors select-none group ${
@@ -179,22 +132,22 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <Icon name={info.icon} />
+                <Icon name={icon} />
                 {editing?.id === layerId ? (
                   <input
                     type="text"
                     autoFocus
-                    aria-label={t('layers.nameOf', { name: info.name })}
+                    aria-label={t('layers.nameOf', { name })}
                     value={editing.draft}
                     onChange={(e) => setEditing({ id: layerId, draft: e.target.value })}
                     onClick={(e) => e.stopPropagation()}
                     onDoubleClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => {
                       e.stopPropagation()
-                      if (e.key === 'Enter') finishRename(layerId, info.name, true)
-                      else if (e.key === 'Escape') finishRename(layerId, info.name, false)
+                      if (e.key === 'Enter') finishRename(layerId, name, true)
+                      else if (e.key === 'Escape') finishRename(layerId, name, false)
                     }}
-                    onBlur={() => finishRename(layerId, info.name, true)}
+                    onBlur={() => finishRename(layerId, name, true)}
                     onFocus={(e) => e.target.select()}
                     className="w-[130px] rounded-sm bg-surface-sunken border border-accent px-1 text-sm text-ink"
                   />
@@ -204,10 +157,10 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                     title={onRenameLayer ? t('layers.renameHint') : undefined}
                     onDoubleClick={(e) => {
                       e.stopPropagation()
-                      startRename(layerId, info.name)
+                      startRename(layerId, name)
                     }}
                   >
-                    {info.name}
+                    {name}
                   </span>
                 )}
               </div>
@@ -217,7 +170,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 {onDeleteLayer && COMMANDS.find((c) => c.id === 'delete')?.appliesTo(layerId, project) && (
                   <button
                     onClick={() => onDeleteLayer(layerId)}
-                    aria-label={t('common.deleteNamed', { name: info.name })}
+                    aria-label={t('common.deleteNamed', { name })}
                     className={`icon-button rounded-sm flex items-center justify-center text-ink-secondary hover:text-danger-text hover:bg-danger-subtle ${quiet}`}
                     {...commandProps('delete')}
                   >
@@ -229,7 +182,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                 {layerId !== 'background' && (
                   <button
                     onClick={() => onToggleVisibility(layerId)}
-                    aria-label={visible ? t('layers.hideNamed', { name: info.name }) : t('layers.showNamed', { name: info.name })}
+                    aria-label={visible ? t('layers.hideNamed', { name }) : t('layers.showNamed', { name })}
                     className={`icon-button rounded-sm flex items-center justify-center text-ink-secondary hover:bg-surface-active ${visible ? quiet : ''}`}
                     title={visible ? t('layers.hide') : t('layers.show')}
                   >
@@ -239,9 +192,9 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
 
                 {/* Move up */}
                 <button
-                  onClick={() => moveLayer(layerId, 'up')}
-                  disabled={!canMoveUp}
-                  aria-label={t('layers.upNamed', { name: info.name })}
+                  onClick={() => onReorderLayers(orderUp)}
+                  disabled={!orderUp}
+                  aria-label={t('layers.upNamed', { name })}
                   className={`icon-button rounded-sm flex items-center justify-center text-xs text-ink-secondary hover:bg-surface-active disabled:text-ink-disabled disabled:hover:bg-transparent ${quiet}`}
                   title={t('layers.up')}
                 >
@@ -250,9 +203,9 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
 
                 {/* Move down */}
                 <button
-                  onClick={() => moveLayer(layerId, 'down')}
-                  disabled={!canMoveDown}
-                  aria-label={t('layers.downNamed', { name: info.name })}
+                  onClick={() => onReorderLayers(orderDown)}
+                  disabled={!orderDown}
+                  aria-label={t('layers.downNamed', { name })}
                   className={`icon-button rounded-sm flex items-center justify-center text-xs text-ink-secondary hover:bg-surface-active disabled:text-ink-disabled disabled:hover:bg-transparent ${quiet}`}
                   title={t('layers.down')}
                 >

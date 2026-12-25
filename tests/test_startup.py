@@ -3,6 +3,7 @@
 import http.client
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -142,9 +143,8 @@ def test_the_desktop_server_marks_its_app_desktop(monkeypatch) -> None:
 
     monkeypatch.setattr(uvicorn, "Config", _Config)
     monkeypatch.setattr(uvicorn, "Server", _Server)
-    server = gui.DesktopServer.__new__(gui.DesktopServer)
-    server.name = None
-    server.dist_dir = Path("/nonexistent")
+    sock = types.SimpleNamespace(getsockname=lambda: ("127.0.0.1", 1))
+    server = gui.DesktopServer(Path("x"), sock)
     server._run()
     assert seen.get("desktop") is True
 

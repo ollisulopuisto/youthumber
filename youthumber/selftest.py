@@ -9,10 +9,13 @@ which PyInstaller never saw (2026-09-23). No model download is needed.
 from __future__ import annotations
 
 import importlib
+import json
 import sys
+import tempfile
+from pathlib import Path
 
 from . import updater
-from .matting import BACKEND
+from .matting import BACKEND, use_private_code_cache
 
 # What BiRefNet's model code (birefnet.py, pinned in matting.TORCH_FILES) imports.
 TORCH_MODULES = [
@@ -37,6 +40,63 @@ def _import(name: str, problems: list[str]) -> object | None:
         return None
 
 
+# A model that brings its own code, like BiRefNet, with two weights.
+_TINY_MODEL = {
+    "tiny_config.py": """from transformers import PretrainedConfig
+
+class TinyConfig(PretrainedConfig):
+    model_type = "youthumber_self_test"
+""",
+    "tiny.py": """from torch import nn
+from transformers import PreTrainedModel
+from .tiny_config import TinyConfig
+
+class Tiny(PreTrainedModel):
+    config_class = TinyConfig
+
+    def __init__(self, config):
+        super().__init__(config)
+        self.layer = nn.Linear(1, 1)
+        self.post_init()
+
+    def forward(self, x):
+        return self.layer(x)
+""",
+    "config.json": json.dumps(
+        {
+            "architectures": ["Tiny"],
+            "auto_map": {
+                "AutoConfig": "tiny_config.TinyConfig",
+                "AutoModelForImageSegmentation": "tiny.Tiny",
+            },
+        }
+    ),
+}
+
+
+def _load_tiny_model() -> None:
+    """Loads a stand-in the way matting.TorchMatter loads BiRefNet. The packaged app has
+    only the part of transformers this needs (packaging/hooks/hook-transformers.py)."""
+    import torch
+    from safetensors.torch import save_file
+    from transformers import AutoModelForImageSegmentation
+
+    with tempfile.TemporaryDirectory() as parent:
+        # transformers keeps a copy of the code under this name; always the same one.
+        folder = Path(parent) / "youthumber_self_test"
+        folder.mkdir()
+        for name, text in _TINY_MODEL.items():
+            (folder / name).write_text(text)
+        weights = {"layer.weight": torch.tensor([[2.0]]), "layer.bias": torch.ones(1)}
+        save_file(weights, folder / "model.safetensors", {"format": "pt"})
+        model = AutoModelForImageSegmentation.from_pretrained(
+            str(folder), trust_remote_code=True, local_files_only=True
+        )
+        result = model(torch.tensor([[3.0]])).item()
+    if result != 7.0:
+        raise ValueError(f"the weights were not loaded (got {result})")
+
+
 def run() -> list[str]:
     problems: list[str] = []
     if sys.platform == "darwin":
@@ -44,6 +104,7 @@ def run() -> list[str]:
             _import(name, problems)
 
     if BACKEND == "torch":
+        use_private_code_cache()
         modules = {name: _import(name, problems) for name in TORCH_MODULES}
         ops = modules.get("torchvision.ops")
         torch = modules.get("torch")
@@ -60,13 +121,10 @@ def run() -> list[str]:
                 )
             except Exception as err:  # noqa: BLE001 - report any failure, don't crash
                 problems.append(f"torchvision compiled ops: {err}")
-        transformers = modules.get("transformers")
-        if transformers is not None:
-            try:
-                transformers.AutoModelForImageSegmentation  # noqa: B018
-                transformers.PreTrainedModel  # noqa: B018
-            except Exception as err:  # noqa: BLE001 - report any failure, don't crash
-                problems.append(f"transformers model classes: {err}")
+        try:
+            _load_tiny_model()
+        except Exception as err:  # noqa: BLE001 - report any failure, don't crash
+            problems.append(f"loading a model: {err}")
     else:
         for name in ONNX_MODULES:
             _import(name, problems)

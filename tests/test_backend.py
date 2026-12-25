@@ -2,6 +2,7 @@
 
 import base64
 import io
+import os
 from pathlib import Path
 
 import pytest
@@ -45,8 +46,8 @@ def test_security_headers_present(client: TestClient) -> None:
 
 
 def test_cors_allows_local_origins(client: TestClient) -> None:
-    # Requests from local dev server or loopback should be allowed CORS access
-    for origin in ("http://localhost:5173", "http://127.0.0.1:8731"):
+    # The page of the Vite dev server, which asks an engine on another port.
+    for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
         res = client.get("/health", headers={"Origin": origin})
         assert res.status_code == 200
         assert res.headers.get("access-control-allow-origin") == origin
@@ -58,6 +59,25 @@ def test_cors_rejects_untrusted_origins(client: TestClient) -> None:
         res = client.get("/health", headers={"Origin": evil})
         assert res.status_code == 200
         assert res.headers.get("access-control-allow-origin") is None
+
+
+@pytest.mark.parametrize("path", ["/remove", "/detect-faces"])
+def test_only_photos_are_decoded(client, monkeypatch, tmp_path, path) -> None:
+    """Pillow runs Ghostscript on an EPS image, whatever the file claims to be."""
+    from PIL import EpsImagePlugin
+
+    monkeypatch.setattr("youthumber.server.HAS_FACES", True)
+    monkeypatch.setattr("youthumber.server.detect_faces", lambda image: [])
+    ran = tmp_path / "ran"
+    ghostscript = tmp_path / "gs"
+    ghostscript.write_text(f"#!/bin/sh\necho 10.0\necho x >> {ran}\n")
+    ghostscript.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    monkeypatch.setattr(EpsImagePlugin, "gs_binary", None)
+    eps = b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 9 9\n%%EndComments\n%%EOF\n"
+    image = "data:image/png;base64," + base64.b64encode(eps).decode()
+    assert client.post(path, json={"image": image}).status_code == 400
+    assert not ran.exists()
 
 
 def test_remove_background_endpoint(client: TestClient) -> None:

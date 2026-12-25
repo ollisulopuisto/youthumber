@@ -11,12 +11,13 @@ import {
 } from '../../modules/thumbnail/thumbnailStorage'
 import { describeSaveError } from '../../modules/thumbnail/newProject'
 import { buttonText } from '../../modules/commands/buttonText'
+import { useDialog } from '../../hooks/useDialog'
 import { language, t } from '../../i18n/i18n'
 
 function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
   const [projects, setProjects] = useState([])
   const fileInputRef = useRef(null)
-  const closeRef = useRef(null)
+  const { dialogRef, firstRef } = useDialog(onClose)
 
   const refreshList = async () => {
     setProjects(await listStoredProjects())
@@ -24,22 +25,11 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
 
   useEffect(() => {
     let active = true
-    const opener = document.activeElement
-    closeRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKey)
     listStoredProjects().then((items) => { if (active) setProjects(items) })
     return () => {
       active = false
-      window.removeEventListener('keydown', onKey)
-      if (opener instanceof HTMLElement) opener.focus()
     }
-  }, [onClose])
+  }, [])
 
   const handleSelect = async (id) => {
     const proj = await loadProjectFromStorage(id)
@@ -107,6 +97,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-surface-scrim flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
@@ -130,7 +121,7 @@ function ProjectGalleryModal({ currentProjectId, onLoadProject, onClose }) {
               {buttonText(t('projects.import'))}
             </button>
             <button
-              ref={closeRef}
+              ref={firstRef}
               onClick={onClose}
               className="text-ink-secondary hover:text-ink text-md font-semibold icon-button flex items-center justify-center rounded-sm hover:bg-surface-hover"
               aria-label={t('common.close')}
