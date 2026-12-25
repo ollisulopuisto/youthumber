@@ -41,7 +41,6 @@ import {
   slotFrameFor,
   isSpeakerLayer,
   setSpeakerSource,
-  setSpeakerProcessing,
   setSpeakerCutout,
   activeMaskUrl,
   autoPlaceSpeaker,
@@ -153,8 +152,24 @@ function App() {
   return initialProject ? <Editor initialProject={initialProject} /> : null
 }
 
+/** After an upgrade, once: what's new since the version last shown. No stored version means
+ * this feature's first run: the current version's notes, not the whole history. The seen
+ * marker moves only once the sheet is shown. */
+function newsSinceLastTime() {
+  try {
+    const entries = shippedEntries()
+    const version = currentVersion(entries)
+    if (!version) return null
+    const seen = localStorage.getItem(SEEN_KEY) || ''
+    const toShow = seen ? unseenEntries(entries, seen) : entries.slice(0, 1)
+    return toShow.length ? { version, entries: toShow } : null
+  } catch {
+    return null // no changelog shipped: nothing to tell
+  }
+}
+
 function Editor({ initialProject }) {
-  const { value: project, getValue: getProject, setValue: setProject, undo, redo, canUndo, canRedo, historyHead, historyTips, gotoHistory } = useUndoableState(initialProject)
+  const { value: project, getValue: getProject, setValue: setProject, beginWork, undo, redo, canUndo, canRedo, historyHead, historyTips, gotoHistory } = useUndoableState(initialProject)
 
   const [selectedLayer, setSelectedLayer] = useState('text')
   const [showProjectsModal, setShowProjectsModal] = useState(false)
@@ -170,7 +185,7 @@ function Editor({ initialProject }) {
       return false
     }
   })
-  const [whatsNew, setWhatsNew] = useState(null) // { version, entries } while the sheet is open
+  const [whatsNew, setWhatsNew] = useState(newsSinceLastTime) // { version, entries } while the sheet is open
   const [showPalette, setShowPalette] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   useLanguage() // every word below follows it
@@ -208,6 +223,7 @@ function Editor({ initialProject }) {
 
   /** Re-runs auto-frame for every speaker with a cutout, aiming at their slot in `next`. */
   const reframeSpeakers = async (next, onlyIds) => {
+    const amend = beginWork()
     for (const speaker of next.speakers) {
       if (!speaker.cutoutUrl) continue
       if (onlyIds && !onlyIds.includes(speaker.id)) continue
@@ -216,8 +232,8 @@ function Editor({ initialProject }) {
       try {
         const transform = await autoFrameSpeaker(speaker.cutoutUrl, frame)
         if (transform) {
-          setProject((prev) =>
-            placementStillWanted(next, prev, speaker.id) ? autoPlaceSpeaker(prev, speaker.id, transform) : prev
+          amend((value) =>
+            placementStillWanted(next, value, speaker.id) ? autoPlaceSpeaker(value, speaker.id, transform) : value
           )
         }
       } catch (err) {
@@ -335,19 +351,27 @@ function Editor({ initialProject }) {
     setSelectedLayer(slotId)
   }
 
+  // Backgrounds being removed: speaker id -> { sourceUrl, progress, status }. Kept out of the
+  // project, where each step of the progress would be saved and be something to undo.
+  const [removals, setRemovals] = useState({})
+  const removalOf = (speaker) => {
+    const removal = speaker && removals[speaker.id]
+    return removal?.sourceUrl === speaker?.sourceImageUrl ? removal : undefined
+  }
+  const isRemoving = (id) => !!removalOf(getSpeaker(project, id))
+
   const handleTriggerRemoveBackground = async (slotId) => {
     const speaker = getSpeaker(project, slotId)
     if (!speaker?.sourceImageUrl) return
-
-    setProject((prev) =>
-      setSpeakerProcessing(prev, slotId, true, 5, t('app.removerStarting'))
-    )
+    const sourceUrl = speaker.sourceImageUrl
+    /** Changes this run's entry, unless a newer photo's run has taken its place. */
+    const setRemoval = (entry) =>
+      setRemovals((prev) => (prev[slotId]?.sourceUrl === sourceUrl ? { ...prev, [slotId]: entry } : prev))
+    setRemovals((prev) => ({ ...prev, [slotId]: { sourceUrl, progress: 5, status: t('app.removerStarting') } }))
 
     try {
-      const result = await backgroundRemover.remove(speaker.sourceImageUrl, {
-        onProgress: (pct, stage) => {
-          setProject((prev) => setSpeakerProcessing(prev, slotId, true, pct, stage))
-        },
+      const result = await backgroundRemover.remove(sourceUrl, {
+        onProgress: (progress, status) => setRemoval({ sourceUrl, progress, status }),
       })
 
       let cutoutUrl = result.image
@@ -358,13 +382,15 @@ function Editor({ initialProject }) {
       if (useObjects || manualMaskUrl) {
         // Hand-painted corrections survive a new run, so the fresh mask gets them laid over it.
         cutoutUrl = await compositeFromDataUrls(
-          speaker.sourceImageUrl,
+          sourceUrl,
           useObjects ? objectsMaskUrl : maskUrl,
           { feather: 0, threshold: 0, opacity: 1, ...speaker.maskOptions },
           manualMaskUrl
         )
       }
 
+      // Another photo was chosen meanwhile: this cutout is not of the person in it.
+      if (getSpeaker(getProject(), slotId)?.sourceImageUrl !== sourceUrl) return
       setProject((prev) =>
         setSpeakerCutout(
           prev,
@@ -376,17 +402,20 @@ function Editor({ initialProject }) {
         )
       )
 
+      setRemoval(undefined)
       await placeAfterRemoval(slotId, cutoutUrl)
     } catch (err) {
       console.error('Background removal failed:', err)
       showError(t('app.removalFailed', { error: err.message }))
-      setProject((prev) => setSpeakerProcessing(prev, slotId, false, 0, undefined, err.message))
+    } finally {
+      setRemoval(undefined)
     }
   }
 
   /** Finds a fresh cutout its spot: the user's own if they chose one, else auto-frame. */
   const placeAfterRemoval = async (slotId, cutoutUrl) => {
     const snapshot = getProject()
+    const amend = beginWork()
     const speaker = getSpeaker(snapshot, slotId)
     const held = heldPlacesRef.current.get(slotId)
     const letGo = () => {
@@ -401,27 +430,28 @@ function Editor({ initialProject }) {
       letGo()
       const transform = frame && bbox && computeFrameTransform(bbox, frame, speaker.transform)
       if (transform) {
-        setProject((prev) =>
-          placementStillWanted(snapshot, prev, slotId) ? placeSpeakerByHand(prev, slotId, transform) : prev
+        amend((value) =>
+          placementStillWanted(snapshot, value, slotId) ? placeSpeakerByHand(value, slotId, transform) : value
         )
         return
       }
     }
     letGo()
     // The wait above may have let the user move the speaker.
-    if (placementStillWanted(snapshot, getProject(), slotId)) await handleAutoFrameSpeaker(slotId, cutoutUrl)
+    if (placementStillWanted(snapshot, getProject(), slotId)) await handleAutoFrameSpeaker(slotId, amend)
   }
 
-  const handleAutoFrameSpeaker = async (slotId, cutoutUrlOverride) => {
+  /** `apply` puts the new place in the project: as a step of its own unless told otherwise. */
+  const handleAutoFrameSpeaker = async (slotId, apply = setProject) => {
     const snapshot = getProject()
-    const cutoutUrl = cutoutUrlOverride || getSpeaker(snapshot, slotId)?.cutoutUrl
+    const cutoutUrl = getSpeaker(snapshot, slotId)?.cutoutUrl
     const frame = slotFrameFor(snapshot, slotId)
     if (!cutoutUrl || !frame) return
     try {
       const transform = await autoFrameSpeaker(cutoutUrl, frame)
       if (transform) {
-        setProject((prev) =>
-          placementStillWanted(snapshot, prev, slotId) ? autoPlaceSpeaker(prev, slotId, transform) : prev
+        apply((value) =>
+          placementStillWanted(snapshot, value, slotId) ? autoPlaceSpeaker(value, slotId, transform) : value
         )
       }
     } catch (err) {
@@ -484,7 +514,8 @@ function Editor({ initialProject }) {
   // Mask sliders fire on every pixel of a drag, and each recomposite decodes, masks and
   // re-encodes the full-size photo on the main thread. Run at most one per speaker; if the
   // options change meanwhile, run once more with the latest ones when it finishes. Results
-  // land in order, so a slow early composite can't overwrite the final slider position.
+  // land in order, so a slow early composite can't overwrite the final slider position. Each
+  // goes into the undo steps whose sliders it was made for.
   const maskJobs = useRef(new Map()) // slotId -> { dirty }
 
   const recompositeSpeakerCutout = useCallback(
@@ -496,6 +527,7 @@ function Editor({ initialProject }) {
       }
       const job = { dirty: true }
       maskJobs.current.set(slotId, job)
+      const amend = beginWork()
       try {
         while (job.dirty) {
           job.dirty = false
@@ -509,11 +541,16 @@ function Editor({ initialProject }) {
               options,
               activeManualMaskUrl(speaker)
             )
-            // Skip it if the photo or mask was replaced while compositing.
-            const latest = getSpeaker(getProject(), slotId)
-            if (latest?.sourceImageUrl !== speaker.sourceImageUrl || latest?.maskUrl !== speaker.maskUrl) continue
-            if (activeManualMaskUrl(latest) !== activeManualMaskUrl(speaker)) continue
-            setProject((prev) => setSpeakerCutout(prev, slotId, newCutoutUrl, speaker.maskUrl, speaker.removerId))
+            amend((value, isShown) => {
+              const now = getSpeaker(value, slotId)
+              const samePicture =
+                now?.sourceImageUrl === speaker.sourceImageUrl &&
+                now.maskUrl === speaker.maskUrl &&
+                activeManualMaskUrl(now) === activeManualMaskUrl(speaker)
+              // While the slider moves on, the picture follows a step behind.
+              const wanted = samePicture && (isShown || now.maskOptions === speaker.maskOptions)
+              return wanted ? setSpeakerCutout(value, slotId, newCutoutUrl, speaker.maskUrl, speaker.removerId) : value
+            })
           } catch (err) {
             console.warn('Live mask recompositing error:', err)
           }
@@ -522,7 +559,7 @@ function Editor({ initialProject }) {
         maskJobs.current.delete(slotId)
       }
     },
-    [getProject, setProject]
+    [getProject, beginWork]
   )
 
   const handleUpdateSpeakerMaskOptions = useCallback(
@@ -801,22 +838,6 @@ function Editor({ initialProject }) {
     else if (isStickerLayer(layerId)) handleDuplicateSticker(layerId)
   }
 
-  // After an upgrade, once: what's new since the version last shown. No stored
-  // version means this feature's first run - show the current version's notes,
-  // not the whole history. The seen marker moves only once the sheet is shown.
-  useEffect(() => {
-    try {
-      const entries = shippedEntries()
-      const current = currentVersion(entries)
-      if (!current) return
-      const seen = localStorage.getItem(SEEN_KEY) || ''
-      const toShow = seen ? unseenEntries(entries, seen) : entries.slice(0, 1)
-      if (toShow.length) setWhatsNew({ version: current, entries: toShow })
-    } catch {
-      /* no changelog shipped: nothing to tell */
-    }
-  }, [])
-
   const openWhatsNew = useCallback(() => {
     const entries = shippedEntries()
     const current = currentVersion(entries)
@@ -885,6 +906,7 @@ function Editor({ initialProject }) {
     project,
     canUndo,
     canRedo,
+    isRemoving,
     key,
     undo,
     redo,
@@ -1038,7 +1060,7 @@ function Editor({ initialProject }) {
             viewportRef={canvasAreaRef}
             label={selectedLayer ? layerLabel(selectedLayer, project) : ''}
             commands={selectedLayer ? barCommands(selectedLayer, project) : []}
-            isEnabled={(command) => isCommandEnabled(command, { layerId: selectedLayer, project, canUndo, canRedo })}
+            isEnabled={(command) => isCommandEnabled(command, { layerId: selectedLayer, project, canUndo, canRedo, isRemoving })}
             onRun={(command, buttonRect) => {
               // "More…" lists everything this object can do, right under the button. The
               // properties panel it used to scroll to is usually on screen already, so
@@ -1054,7 +1076,7 @@ function Editor({ initialProject }) {
             menu={contextMenu}
             label={contextMenu ? layerLabel(contextMenu.layerId, project) : ''}
             project={project}
-            isEnabled={(command) => isCommandEnabled(command, { layerId: contextMenu?.layerId, project, canUndo, canRedo })}
+            isEnabled={(command) => isCommandEnabled(command, { layerId: contextMenu?.layerId, project, canUndo, canRedo, isRemoving })}
             onRun={(command) => {
               closeContextMenu()
               runCommand(command, contextMenu.layerId)
@@ -1065,7 +1087,7 @@ function Editor({ initialProject }) {
             <CommandPalette
               layerId={selectedLayer}
               project={project}
-              isEnabled={(command) => isCommandEnabled(command, { layerId: selectedLayer, project, canUndo, canRedo })}
+              isEnabled={(command) => isCommandEnabled(command, { layerId: selectedLayer, project, canUndo, canRedo, isRemoving })}
               onRun={(command) => {
                 closePalette()
                 runCommand(command)
@@ -1121,6 +1143,7 @@ function Editor({ initialProject }) {
         <div className="controls-sm xl:col-start-1 xl:row-start-2 xl:min-h-0 xl:max-h-[40vh] xl:overflow-y-auto">
           <SpeakerSlotsPanel
             project={project}
+            removalOf={removalOf}
             {...speakerCardHandlers}
             selectedLayer={selectedLayer}
             onSelectSpeaker={setSelectedLayer}

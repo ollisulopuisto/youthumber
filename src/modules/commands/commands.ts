@@ -17,6 +17,8 @@ export interface CommandState {
   project: ThumbnailProject
   canUndo?: boolean
   canRedo?: boolean
+  /** Whether this speaker's background is being removed right now. */
+  isRemoving?: (id: LayerId) => boolean
 }
 
 /** The editor's handlers a command runs, plus the state it runs in. */
@@ -179,7 +181,7 @@ export const COMMANDS: Command[] = translated('cmd', [
       const speaker = speakerOf(id, project)
       return !!speaker?.sourceImageUrl && !speaker.cutoutUrl
     },
-    isEnabled: ({ layerId, project }) => !speakerOf(layerId, project)?.isProcessing,
+    isEnabled: ({ layerId, isRemoving }) => !isRemoving?.(layerId!),
     run: (ctx) => ctx.removeBackground(ctx.layerId!),
   },
   {

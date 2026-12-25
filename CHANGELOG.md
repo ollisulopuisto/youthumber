@@ -4,6 +4,20 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Removing a background is about four to six times faster after the person has been found, most of all with photos from a phone.
+- Taking a frame from a video is faster, and the rest of the app keeps working meanwhile.
+- The mask brush follows the pointer without lagging.
+
+### Fixed
+
+- Feather softens the edge of the cutout. In the Mac app it did nothing.
+- One Undo takes back a background removal, also where it placed the speaker. It used to go through every step of the progress bar, and could leave the speaker stuck at 100%.
+- One Undo takes back a step of a mask slider. It took two.
+- If you change the photo while its background is being removed, the new photo no longer gets the old one's cutout.
+- A project saved while a background was being removed no longer opens with the removal stuck.
+
 ## [26.12.25.1] - 2026-12-25
 
 ### Changed

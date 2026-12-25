@@ -82,10 +82,6 @@ export function createDefaultSpeaker(name: string, id = newSpeakerId()): Speaker
     manualMaskUrl: null,
     manualMaskEnabled: undefined,
     cutoutUrl: null,
-    isProcessing: false,
-    processingProgress: 0,
-    processingStatus: undefined,
-    error: null,
     visible: true,
     transform: { x: CANVAS_WIDTH / 2, y: 420, scaleX: 1, scaleY: 1, rotation: 0, flipX: false },
     removerId: undefined,
@@ -233,12 +229,11 @@ export function panelFor(project: ThumbnailProject, speakerId: string): PanelRec
 function updateSpeaker(
   project: ThumbnailProject,
   speakerId: string,
-  update: (speaker: SpeakerState) => SpeakerState,
-  touch = true
+  update: (speaker: SpeakerState) => SpeakerState
 ): ThumbnailProject {
   return {
     ...project,
-    ...(touch ? { updatedAt: new Date().toISOString() } : {}),
+    updatedAt: new Date().toISOString(),
     speakers: project.speakers.map((s) => (s.id === speakerId ? update(s) : s)),
   }
 }
@@ -257,32 +252,7 @@ export function setSpeakerSource(
     manualMaskUrl: null,
     manualMaskEnabled: undefined,
     placedByHand: undefined,
-    isProcessing: false,
-    processingProgress: 0,
-    error: null,
   }))
-}
-
-export function setSpeakerProcessing(
-  project: ThumbnailProject,
-  speakerId: string,
-  isProcessing: boolean,
-  progress = 0,
-  status?: string,
-  error?: string | null
-): ThumbnailProject {
-  return updateSpeaker(
-    project,
-    speakerId,
-    (s) => ({
-      ...s,
-      isProcessing,
-      processingProgress: progress,
-      processingStatus: status,
-      error: error ?? null,
-    }),
-    false
-  )
 }
 
 export function setSpeakerCutout(
@@ -300,9 +270,6 @@ export function setSpeakerCutout(
     // Kept when only the cutout is recomposited (mask sliders), replaced on a new removal.
     objectsMaskUrl: objectsMaskUrl === undefined ? (s.objectsMaskUrl ?? null) : objectsMaskUrl,
     removerId,
-    isProcessing: false,
-    processingProgress: 100,
-    error: null,
   }))
 }
 
@@ -400,9 +367,6 @@ export function clearSpeakerImage(project: ThumbnailProject, speakerId: string):
     manualMaskUrl: null,
     manualMaskEnabled: undefined,
     cutoutUrl: null,
-    isProcessing: false,
-    processingProgress: 0,
-    error: null,
   }))
 }
 

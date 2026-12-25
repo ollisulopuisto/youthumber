@@ -6,6 +6,10 @@ branch. Choose its tip in the "Undo branches" menu, then Undo to earlier
 states. Redo follows the last visited branch. Projects have separate trees
 within the same window, so Undo never changes a different project.
 
+What the app works out for an edit goes into that edit's node, not into a new one: the
+cutout for a mask slider, and the place of a speaker after a background removal or a new
+layout. One Undo takes back both. How far a removal has come is not part of the project.
+
 This history is in memory, only for this window's lifetime. Closing, refreshing
 or crashing loses it. Existing project autosave is separate, still delayed and
 not a promise that the latest on-screen edit survived a crash. Exported JSON

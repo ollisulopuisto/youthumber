@@ -133,10 +133,9 @@ describe('commandsFor', () => {
   })
 
   it('greys out remove background while it runs, and fit while the headline is hidden', () => {
-    const busy = updateSpeaker(p, host.id, (s) => ({ ...s, isProcessing: true }))
     const remove = COMMANDS.find((c) => c.id === 'removeBackground')!
     expect(isCommandEnabled(remove, { layerId: host.id, project: p })).toBe(true)
-    expect(isCommandEnabled(remove, { layerId: host.id, project: busy })).toBe(false)
+    expect(isCommandEnabled(remove, { layerId: host.id, project: p, isRemoving: (id) => id === host.id })).toBe(false)
     const fit = COMMANDS.find((c) => c.id === 'fitToHeadline')!
     const hidden = { ...p, text: { ...p.text, visible: false } }
     expect(isCommandEnabled(fit, { layerId: 'stk_fit', project: hidden })).toBe(false)

@@ -24,9 +24,16 @@ export function useUndoableState(initialValue) {
   const undo = useCallback(() => { sessionRef.current.undo(); publish() }, [publish])
   const redo = useCallback(() => { sessionRef.current.redo(); publish() }, [publish])
   const goto = useCallback((id) => { sessionRef.current.goto(Number(id)); publish() }, [publish])
+  /** Call when starting slow work on the current state. The function it returns puts the
+   * result into the states made since then, in this project, without adding an undo step. */
+  const beginWork = useCallback(() => {
+    const tree = sessionRef.current
+    const since = tree.head
+    return (update) => { tree.amend(since, update); publish() }
+  }, [publish])
   const getValue = useCallback(() => sessionRef.current.value, [])
   return {
-    value: session.value, getValue, setValue: update, undo, redo,
+    value: session.value, getValue, setValue: update, beginWork, undo, redo,
     canUndo: session.canUndo, canRedo: session.canRedo,
     revision, historyHead: session.head, historyTips: session.tips(), gotoHistory: goto,
   }

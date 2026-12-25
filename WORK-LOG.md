@@ -1,5 +1,17 @@
 # Work log
 
+## 2026-12-25: faster cutouts, and Undo in whole steps
+
+Measured on Linux, so the seconds differ on a Mac: a whole `/remove` request went from 1.6 to
+0.3 s for 1080p, from 6.1 to 1.0 s for 12 MP, and from 7.8 to 1.3 s for a 12 MP photo with a
+rotation tag (without Vision's and BiRefNet's own time). Most of it was packing PNGs that only go to
+the page on the same computer. `choke_edge` gives the same mask as before without Pillow's
+MinFilter (12-18 s for a noisy 12 MP mask, now under 1 s). `/grab-frame` no longer runs on the
+server's event loop. The page's own fault list: `ctx.filter` does not exist in WebKit, so Feather
+is computed in `composite.ts`; progress is out of the project, and a computed result goes into
+its edit's undo step (`UndoTree.amend`). Not done, because it changes what a project keeps:
+shrinking photos on upload. Not measured on a real Mac.
+
 ## 2026-12-25: the signing keys are where no packages run
 
 The release job ran npm and PyPI packages, and the packaged app, on the machine that held the

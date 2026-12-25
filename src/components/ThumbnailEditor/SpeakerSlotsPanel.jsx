@@ -42,6 +42,7 @@ function readFileAsDataUrl(e, callback) {
 // so edits elsewhere in the project skip it.
 const SpeakerCard = memo(function SpeakerCard({
   speaker,
+  removal, // { progress, status } while the background is being removed
   index,
   count,
   videoScanAvailable,
@@ -176,16 +177,16 @@ const SpeakerCard = memo(function SpeakerCard({
             </div>
           </div>
 
-          {speaker.isProcessing ? (
+          {removal ? (
             <div className="flex flex-col gap-1 mt-1">
               <div className="flex justify-between text-xs text-accent-text font-medium">
-                <span>{speaker.processingStatus || t('speaker.removing')}</span>
-                <span>{speaker.processingProgress}%</span>
+                <span>{removal.status || t('speaker.removing')}</span>
+                <span>{removal.progress}%</span>
               </div>
               <div className="w-full bg-surface-active h-1.5 rounded-pill overflow-hidden">
                 <div
                   className="bg-accent h-full"
-                  style={{ width: `${speaker.processingProgress}%` }}
+                  style={{ width: `${removal.progress}%` }}
                 />
               </div>
             </div>
@@ -226,7 +227,7 @@ const SpeakerCard = memo(function SpeakerCard({
             </div>
           )}
 
-          {speaker.maskUrl && !speaker.isProcessing && (
+          {speaker.maskUrl && !removal && (
             <div className="flex flex-col gap-1.5">
               <button
                 onClick={() => onEditMask?.(speaker.id)}
@@ -263,6 +264,7 @@ const SpeakerCard = memo(function SpeakerCard({
 
 function SpeakerSlotsPanel({
   project,
+  removalOf = () => undefined,
   onUploadSpeakerSource,
   onTriggerRemoveBackground,
   onAutoFrameSpeaker,
@@ -310,6 +312,7 @@ function SpeakerSlotsPanel({
           <SpeakerCard
             key={speaker.id}
             speaker={speaker}
+            removal={removalOf(speaker)}
             index={index}
             count={project.speakers.length}
             videoScanAvailable={videoScanAvailable}
