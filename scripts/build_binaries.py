@@ -87,12 +87,11 @@ def slim(app: Path, identity: str | None, run=subprocess.run) -> None:
     alone: PyInstaller keeps the Python code at its end.
     """
     contents = app / "Contents"
-    # PyTorch's protobuf compiler. One of the two is a link to the other.
-    for tools in (contents / "Resources/torch/bin", contents / "Frameworks/torch/bin"):
-        if tools.is_symlink():
-            tools.unlink()
-        elif tools.exists():
-            shutil.rmtree(tools)
+    # PyTorch's protobuf compiler. What else is in the folder stays: PyTorch does not
+    # start without torch_shm_manager.
+    for folder in ("Resources", "Frameworks"):
+        for tool in (contents / folder / "torch" / "bin").glob("protoc*"):
+            tool.unlink()
     for path in sorted((contents / "Frameworks").rglob("*")):
         if path.is_symlink() or not path.is_file():
             continue
