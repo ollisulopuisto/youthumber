@@ -240,7 +240,11 @@ def test_the_model_code_runs_from_a_folder_of_its_own(tmp_path) -> None:
     for _ in range(2):
         result = subprocess.run(
             [sys.executable, "-c", script],
-            env={**os.environ, "PYTHONPATH": f"{tmp_path}:.", "HF_MODULES_CACHE": str(shared)},
+            env={
+                **os.environ,
+                "PYTHONPATH": f"{tmp_path}:.",
+                "HF_MODULES_CACHE": str(shared),
+            },
             capture_output=True,
             text=True,
             check=True,

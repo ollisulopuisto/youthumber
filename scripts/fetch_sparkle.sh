@@ -10,8 +10,8 @@
 set -euo pipefail
 
 dest="${1:?usage: fetch_sparkle.sh <folder>}"
-version="2.6.4"
-sha256="50612a06038abc931f16011d7903b8326a362c1074dabccb718404ce8e585f0b"
+version="2.11.1"
+sha256="d1ab0b72bb04127d1bc3c530a65521a69399149c772d18937e4b5a18a73ade98"
 url="https://github.com/sparkle-project/Sparkle/releases/download/$version/Sparkle-$version.tar.xz"
 
 mkdir -p "$dest"

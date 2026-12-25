@@ -258,8 +258,15 @@ class DesktopServer:
     numpy, PyObjC) take seconds, and the window doesn't need to wait for them.
     """
 
-    def __init__(self, dist_dir: Path, sock: socket.socket, name: str | None = None):
+    def __init__(
+        self,
+        dist_dir: Path,
+        sock: socket.socket,
+        name: str | None = None,
+        desktop: bool = True,
+    ):
         self.dist_dir = dist_dir
+        self.desktop = desktop  # False when the page comes from the Vite dev server
         self.name = name  # as given with --host
         self.sock = sock
         self.host, self.port = sock.getsockname()[:2]
@@ -279,7 +286,9 @@ class DesktopServer:
             from .server import create_app
 
             config = uvicorn.Config(
-                app=create_app(dist_dir=self.dist_dir, desktop=True, host=self.name),
+                app=create_app(
+                    dist_dir=self.dist_dir, desktop=self.desktop, host=self.name
+                ),
                 log_level="warning",
                 access_log=False,
             )
@@ -350,7 +359,9 @@ def launch_gui(
     if dist_dir is None:
         dist_dir = get_dist_dir()
 
-    server = DesktopServer(dist_dir, bind_free_socket(host, port), host)
+    server = DesktopServer(
+        dist_dir, bind_free_socket(host, port), host, desktop=target_url is None
+    )
     server.start()
 
     import webview
@@ -364,13 +375,25 @@ def launch_gui(
         height=880,
         min_size=(1024, 700),
         background_color=appearance.window_background(),
-        js_api=DesktopApi(),
+    )
+    # Not js_api=: with an object there the page can call everything in it, also what
+    # starts with an underscore, and so write any file. These names are all it gets.
+    api = DesktopApi()
+    window.expose(
+        api.system_accent,
+        api.save_image,
+        api.save_image_to,
+        api.pick_video_file,
+        api.set_native_menu,
     )
 
     def on_closed() -> None:
         server.stop()
 
     window.events.closed += on_closed
+
+    # On every load: pywebview forgets the page's handlers when it reloads.
+    window.events.loaded += lambda: register_video_drop(window)
 
     # Packaged builds have no console; the probe records whether the pywebview
     # bridge ever reaches the page (see diagnostics module).
@@ -397,7 +420,6 @@ def launch_gui(
             )
             return
         window.events.loaded.wait(timeout=30.0)
-        register_video_drop(window)
         updater.install()
         preload_frameworks()
 

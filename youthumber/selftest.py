@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from . import updater
-from .matting import BACKEND
+from .matting import BACKEND, use_private_code_cache
 
 # What BiRefNet's model code (birefnet.py, pinned in matting.TORCH_FILES) imports.
 TORCH_MODULES = [
@@ -104,6 +104,7 @@ def run() -> list[str]:
             _import(name, problems)
 
     if BACKEND == "torch":
+        use_private_code_cache()
         modules = {name: _import(name, problems) for name in TORCH_MODULES}
         ops = modules.get("torchvision.ops")
         torch = modules.get("torch")

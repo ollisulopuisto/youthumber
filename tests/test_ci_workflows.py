@@ -124,11 +124,19 @@ def test_what_the_build_runs_is_written_down() -> None:
     before anyone has seen it in a pull request."""
     for path in WORKFLOWS.glob("*.yml"):
         text = path.read_text()
-        assert "latest" not in re.findall(r'^ +version: "?([\w.]+)', text, re.M), path
+        assert "latest" not in re.findall(
+            r'^ +version: "?([\w.]+)', text, re.MULTILINE
+        ), path
         for line in re.findall(r"uv sync.*", text):
             assert "--locked" in line, f"{path.name}: {line}"
     config = tomllib.loads((WORKFLOWS.parents[1] / "pyproject.toml").read_text())
     pinned = config["tool"]["uv"]["build-constraint-dependencies"]
     assert all("==" in entry for entry in pinned)
     names = {entry.split("==")[0] for entry in pinned}
-    assert {"hatchling", "pathspec", "pluggy", "packaging", "trove-classifiers"} <= names
+    assert {
+        "hatchling",
+        "pathspec",
+        "pluggy",
+        "packaging",
+        "trove-classifiers",
+    } <= names

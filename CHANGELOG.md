@@ -4,6 +4,26 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The Mac app and its disk image are smaller: parts of PyTorch and transformers that the app never uses are left out, and the image is packed more tightly.
+
+### Fixed
+
+- Tab stays inside an open window (elements, mask brush, projects, shows, video frames). It used to go on to the editor behind it.
+- A layer you have renamed has its new name in the menus and in Check picture too, not only in the layers list.
+- The arrows in the layers list no longer put a layer below the background, where it could not be seen.
+- After the page reloads, dropping a video on the window still opens the scan.
+
+### Security
+
+- Code in the app's page can write a file only where the Save panel said. It could have written anywhere the user can.
+- The app's own server answers only the app's own page, not pages of other programs on the same computer.
+- An imported project is checked: a broken file can no longer make the list of projects unusable, and pictures on the web are refused.
+- The background model's code runs from a folder of its own on every start, not from a cache shared with other programs.
+- Only JPG, PNG and WebP photos are decoded. Other kinds could start another program.
+- The updater, Sparkle, is version 2.11.1. The old one had known holes, one of them a way to administrator rights during an update.
+
 ## [26.12.24.2] - 2026-12-24
 
 ### Added

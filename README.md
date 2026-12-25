@@ -79,9 +79,9 @@ of this CLI yet.
 
 ## Tech Stack
 
-- **Frontend**: React 18 + Vite
+- **Frontend**: React 19 + Vite
 - **Styling**: Tailwind CSS
-- **Canvas**: Fabric.js 5
+- **Canvas**: Fabric.js 7
 - **Background removal**: Apple Vision and [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) (MIT), in the app's own engine
 - **Storage**: IndexedDB (projects), localStorage (small preferences)
 - **Desktop app**: Python, with pywebview for the native macOS window and FastAPI with Uvicorn as the embedded server

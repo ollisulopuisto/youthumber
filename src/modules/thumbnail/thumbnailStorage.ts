@@ -178,5 +178,23 @@ export function importProjectFromJSON(jsonStr: string): ThumbnailProject {
     throw new Error(t('service.badProject'))
   }
 
-  return migrateProject(parsed)
+  const isText = (value: unknown) => typeof value === 'string'
+  const isPart = (value: any) =>
+    !!value && typeof value === 'object' && (value.name === undefined || isText(value.name))
+  const speakers = parsed.speakers ?? [parsed.speaker1, parsed.speaker2].filter(Boolean)
+  const parts = [...speakers, ...(parsed.bugs ?? []), ...(parsed.stickers ?? []), ...(parsed.textLayers ?? [])]
+  if (!isText(parsed.id) || !isText(parsed.name) || !parts.every(isPart) || !parsed.layerOrder.every(isText)) {
+    throw new Error(t('service.badProject'))
+  }
+  if (!hasOnlyOwnPictures(parsed)) throw new Error(t('service.remotePicture'))
+
+  return migrateProject(isText(parsed.updatedAt) ? parsed : { ...parsed, updatedAt: new Date().toISOString() })
+}
+
+/** Whether every picture is in the file. An address would tell its server who opened it. */
+function hasOnlyOwnPictures(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return true
+  return Object.entries(value).every(([key, inner]) =>
+    /url$/i.test(key) && inner ? typeof inner === 'string' && inner.startsWith('data:') : hasOnlyOwnPictures(inner)
+  )
 }

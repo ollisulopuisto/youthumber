@@ -52,3 +52,17 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.uv]
+# What builds this package and framescore. uv.lock does not cover it, so without these
+# the newest releases would run in the release job, unseen.
+build-constraint-dependencies = [
+    "hatchling==1.33.0",
+    "packaging==26.4",
+    "pathspec==1.1.1",
+    "pluggy==1.7.0",
+    "tomlkit==0.15.3",
+    "trove-classifiers==2026.9.21.13",
+    "editables==0.6",
+    "setuptools==84.2.1",
+]

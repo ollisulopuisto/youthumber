@@ -188,7 +188,9 @@ describe('Thumbnail Storage & Serialization', () => {
       expect((await fresh.listStoredProjects()).map((p) => p.id)).toEqual(['proj_old'])
       expect(localStorage.getItem('yt_thumb_proj_proj_old')).toBeNull()
       expect(localStorage.getItem('yt_thumb_projects_index')).toBeNull()
-      expect(importProjectFromJSON(JSON.stringify(v1Project())).speakers).toHaveLength(2)
+      // A real file has its pictures in it.
+      const file = JSON.stringify(v1Project()).replaceAll('"host-', '"data:image/png;base64,host-')
+      expect(importProjectFromJSON(file).speakers).toHaveLength(2)
     })
   })
 })

@@ -454,6 +454,7 @@
   "service.frameFailed": "Kuvaa ei voitu ottaa videosta: {error}",
   "service.badJson": "Tämä ei ole projektitiedosto: {error}",
   "service.badProject": "Tämä ei ole YouThumberin projektitiedosto",
+  "service.remotePicture": "Projekti viittaa verkossa oleviin kuviin. Vain tiedostossa itsessään olevat kuvat voi avata",
   "menu.app": "YouThumber",
   "menu.file": "Arkisto",
   "menu.edit": "Muokkaa",

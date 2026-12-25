@@ -17,11 +17,15 @@ The PyTorch model ships its own Python code, which is why it too is pinned by ha
 
 from __future__ import annotations
 
+import atexit
+import functools
 import hashlib
 import importlib.util
 import logging
 import os
+import shutil
 import sys
+import tempfile
 import threading
 import urllib.request
 from dataclasses import dataclass
@@ -261,6 +265,19 @@ class OnnxMatter:
         return _to_mask((prediction - low) / max(high - low, 1e-6), image.size)
 
 
+@functools.cache
+def use_private_code_cache() -> None:
+    """Call before the first import of transformers, which reads the setting then.
+
+    transformers copies a model's checked code to a cache and runs the copy, and Python
+    prefers a compiled file left beside it. The usual cache is shared with other programs
+    and containers, so a file planted there would run here; ours is new on every start.
+    """
+    folder = tempfile.mkdtemp(prefix="youthumber-")
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    os.environ["HF_MODULES_CACHE"] = folder
+
+
 class TorchMatter:
     """BiRefNet through PyTorch on the Mac's GPU (MPS), CPU if Metal is unavailable.
 
@@ -276,6 +293,7 @@ class TorchMatter:
         with self._lock:
             if self._model is not None:
                 return
+            use_private_code_cache()
             import torch
             from transformers import AutoModelForImageSegmentation
 

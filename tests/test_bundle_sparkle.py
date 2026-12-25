@@ -148,5 +148,5 @@ def test_the_pinned_sparkle_has_the_known_holes_closed() -> None:
     # CVE-2025-10016 (a way to root), CVE-2026-47121, -47122 and -115568. Dependabot does
     # not see this version: a shell script fetches it.
     script = (ROOT / "scripts" / "fetch_sparkle.sh").read_text()
-    version = re.search(r'^version="([\d.]+)"$', script, re.M)[1]
+    version = re.search(r'^version="([\d.]+)"$', script, re.MULTILINE)[1]
     assert tuple(map(int, version.split("."))) >= (2, 9, 5)

@@ -454,6 +454,7 @@
   "service.frameFailed": "Could not take the frame from the video: {error}",
   "service.badJson": "This is not a project file: {error}",
   "service.badProject": "This is not a YouThumber project file",
+  "service.remotePicture": "This project refers to pictures on the web. Only pictures inside the file can be opened",
   "menu.app": "YouThumber",
   "menu.file": "File",
   "menu.edit": "Edit",
