@@ -153,13 +153,22 @@ def test_big_libraries_are_stripped_and_signed_again(tmp_path) -> None:
     assert all(kw.get("check") for _, kw in calls)
 
 
-def test_pytorchs_compiler_tools_are_left_out(tmp_path) -> None:
+def test_pytorchs_compiler_is_left_out_but_not_its_memory_manager(tmp_path) -> None:
+    """Without torch_shm_manager, in the same folder, `import torch` fails."""
     module = _load_module()
-    app = _app_with(tmp_path, {"Frameworks/torch/bin/protoc": MACHO})
-    other = app / "Contents" / "Resources" / "torch"
+    app = _app_with(
+        tmp_path,
+        {
+            "Frameworks/torch/bin/protoc": MACHO,
+            "Frameworks/torch/bin/protoc-3.13.0.0": MACHO,
+            "Frameworks/torch/bin/torch_shm_manager": MACHO,
+        },
+    )
+    other = app / "Contents" / "Resources" / "torch" / "bin"
     other.mkdir(parents=True)
-    (other / "bin").symlink_to("../../Frameworks/torch/bin", target_is_directory=True)
+    for name in ("protoc", "torch_shm_manager"):
+        (other / name).symlink_to(f"../../../Frameworks/torch/bin/{name}")
     module.slim(app, None, run=lambda *a, **kw: None)
-    assert not (app / "Contents/Frameworks/torch/bin").exists()
-    # A link to nothing would make the app's signature invalid.
-    assert not (other / "bin").is_symlink()
+    for folder in (app / "Contents/Frameworks/torch/bin", other):
+        # A link to nothing would make the app's signature invalid.
+        assert [path.name for path in folder.iterdir()] == ["torch_shm_manager"]

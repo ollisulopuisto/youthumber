@@ -2,6 +2,10 @@
 its edges with Vision's idea of where the person is."""
 
 import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -211,3 +215,38 @@ def test_box_blur_alone_loses_a_lone_pixel_from_reach_11() -> None:
 def test_production_reach_never_exceeds_the_box_blur_cap() -> None:
     widest = round(matting.REACH_WORK_WIDTH * matting.PERSON_REACH_FRACTION)
     assert widest <= matting._BOX_DILATION_MAX_REACH
+
+
+def test_the_model_code_runs_from_a_folder_of_its_own(tmp_path) -> None:
+    """transformers copies the checked code to a cache and runs the copy, and Python
+    prefers a compiled file left beside it. The usual cache is shared with other programs
+    (and often with containers), so ours is new on every start."""
+    (tmp_path / "torch.py").write_text(
+        "import types\nfloat32 = None\n"
+        "backends = types.SimpleNamespace("
+        "mps=types.SimpleNamespace(is_available=lambda: False))\n"
+    )
+    (tmp_path / "transformers.py").write_text(
+        "import os, types\ncache = os.environ.get('HF_MODULES_CACHE')\n"
+        "class AutoModelForImageSegmentation:\n"
+        "    def from_pretrained(*args, **options):\n"
+        "        print(cache, os.path.isdir(cache or ''), len(os.listdir(cache)))\n"
+        "        model = types.SimpleNamespace(eval=lambda: None)\n"
+        "        return types.SimpleNamespace(to=lambda *args: model)\n"
+    )
+    script = "from youthumber.matting import *; TorchMatter(Path('x')).load()"
+    shared = tmp_path / "shared"
+    folders = []
+    for _ in range(2):
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            env={**os.environ, "PYTHONPATH": f"{tmp_path}:.", "HF_MODULES_CACHE": str(shared)},
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        folder, exists, files = result.stdout.split()
+        assert (exists, files) == ("True", "0")
+        assert not Path(folder).exists(), "left behind"
+        folders.append(folder)
+    assert len({*folders, str(shared)}) == 3

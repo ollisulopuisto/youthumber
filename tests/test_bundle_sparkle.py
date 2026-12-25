@@ -5,8 +5,11 @@ Inert without a public key, so the pipeline stays unchanged until one exists.
 
 import importlib.util
 import plistlib
+import re
 import shutil
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load():
@@ -139,3 +142,11 @@ def test_ad_hoc_when_no_identity(tmp_path) -> None:
         if c[0] == "codesign" and "--force" in c:
             assert c[c.index("--sign") + 1] == "-"
             assert "--timestamp" not in c
+
+
+def test_the_pinned_sparkle_has_the_known_holes_closed() -> None:
+    # CVE-2025-10016 (a way to root), CVE-2026-47121, -47122 and -115568. Dependabot does
+    # not see this version: a shell script fetches it.
+    script = (ROOT / "scripts" / "fetch_sparkle.sh").read_text()
+    version = re.search(r'^version="([\d.]+)"$', script, re.M)[1]
+    assert tuple(map(int, version.split("."))) >= (2, 9, 5)
