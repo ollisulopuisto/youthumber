@@ -12,7 +12,6 @@ export interface MaskRefinementOptions {
   feather: number // 0 to 20 px
   threshold: number // 0 to 255 (0 = off)
   opacity: number // 0 to 1
-  invert?: boolean
   /** Use the mask that also keeps objects (mic stand, chair), when the engine made one. */
   keepObjects?: boolean
 }
@@ -23,7 +22,6 @@ export interface SpeakerState {
   /** User-editable name shown next to the position label, e.g. "Left · Olli". */
   name: string
   sourceImageUrl: string | null
-  sourceImageHash?: string
   maskUrl: string | null
   /** BiRefNet mask including objects around the person; null without the matting model. */
   objectsMaskUrl?: string | null
@@ -246,5 +244,5 @@ export interface LayoutPreset {
   speakerCount: number
   /** One per speaker, left to right. */
   slots: SlotLayout[]
-  textStyleAndPosition: Omit<TextLayerState, 'text'> & { defaultText?: string }
+  textStyleAndPosition: Omit<TextLayerState, 'text'>
 }

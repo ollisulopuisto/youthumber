@@ -91,5 +91,3 @@ export class DecorLayer extends fabric.FabricObject {
   }
 }
 
-// Register with Fabric's class registry for serialization.
-fabric.classRegistry.setClass(DecorLayer, 'decor-layer')

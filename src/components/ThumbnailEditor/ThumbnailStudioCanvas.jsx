@@ -95,7 +95,6 @@ function ThumbnailStudioCanvas(
     onUpdateTextLayer,
     onUpdateSticker,
     onUpdateBug,
-    onCanvasReady,
     onSelectionRectChange,
     onContextMenu,
     safeAreas = false,
@@ -133,11 +132,6 @@ function ThumbnailStudioCanvas(
   // 1. Initialize Fabric.js Canvas in the project's selected aspect ratio.
   useEffect(() => {
     if (!canvasElRef.current) return
-
-    if (fabricCanvasRef.current) {
-      fabricCanvasRef.current.dispose()
-      fabricCanvasRef.current = null
-    }
 
     const canvas = new fabric.Canvas(canvasElRef.current, {
       width: canvasWidth,
@@ -324,7 +318,6 @@ function ThumbnailStudioCanvas(
     }
 
     updateCanvasScale()
-    onCanvasReady?.()
 
     // The editor scrolls, and the toolbar can grow; the bar follows the object.
     const stopWatching = fitRef.current ? watchPlace(fitRef.current, reportSelection) : () => {}
@@ -483,7 +476,6 @@ function ThumbnailStudioCanvas(
           cornerSize: 12,
           transparentCorners: false,
           borderScaleFactor: 2,
-          hasRotatingPoint: true,
         })
         placeImage(img, latest.crop, transform.x, transform.y, transform.scaleX, transform.scaleY, transform.rotation, !!transform.flipX)
         img.setCoords()
@@ -672,7 +664,6 @@ function ThumbnailStudioCanvas(
           ...handleColors(),
           cornerSize: 12,
           transparentCorners: false,
-          lockUniScaling: false,
         })
         place(img)
         live.add(img)
@@ -790,7 +781,6 @@ function ThumbnailStudioCanvas(
 
   // Expose imperative API for exact project-sized export.
   useImperativeHandle(ref, () => ({
-    getCanvas: () => fabricCanvasRef.current,
     /** The headline's box in canvas px (centre, size, rotation), or null when it's hidden. */
     getHeadlineBox: () => {
       const text = fabricCanvasRef.current?.getObjects().find((o) => o.data?.layerId === 'text')
@@ -860,12 +850,7 @@ function ThumbnailStudioCanvas(
         height: (canvasHeight * scale + 0.5) / multiplier,
       })
 
-      const name =
-        filename ||
-        `youtube-thumbnail-${Math.round(canvasWidth * scale)}x${Math.round(canvasHeight * scale)}-${new Date().toISOString().slice(0, 10)}.${
-          format === 'png' ? 'png' : 'jpg'
-        }`
-      return saveExportedImage(dataUrl, name, { askReplace })
+      return saveExportedImage(dataUrl, filename, { askReplace })
     },
   }))
 

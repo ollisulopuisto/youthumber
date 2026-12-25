@@ -1,7 +1,6 @@
 export interface CompositeOptions {
   opacity?: number // 0 to 1, default 1
   threshold?: number // 0 to 255, if specified clips mask values below threshold to 0
-  invert?: boolean // invert mask
   feather?: number // feather radius in pixels (optional)
   /** Hand-painted corrections laid over the automatic mask (see applyManualEdits). */
   manualMask?: HTMLImageElement | HTMLCanvasElement | ImageBitmap | null
@@ -18,7 +17,7 @@ export function applyMaskToImageData(
   height: number,
   options: CompositeOptions = {}
 ): Uint8ClampedArray<ArrayBuffer> {
-  const { opacity = 1, threshold, invert = false } = options
+  const { opacity = 1, threshold } = options
   const totalPixels = width * height
 
   // Optimization: Clone source pixel data in a single native bulk memory copy
@@ -36,10 +35,6 @@ export function applyMaskToImageData(
 
     // Determine mask value: mask can be grayscale (1 byte/pixel) or RGBA (R=G=B)
     let maskVal = isGrayscale ? maskData[i] : maskData[idx]
-
-    if (invert) {
-      maskVal = 255 - maskVal
-    }
 
     if (hasThreshold && maskVal < threshVal) {
       maskVal = 0

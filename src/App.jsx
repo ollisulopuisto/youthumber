@@ -109,19 +109,6 @@ import { measureSpeakerFace } from './modules/thumbnail/speakerFace'
 import { t, useLanguage } from './i18n/i18n'
 import SettingsView from './components/SettingsView'
 
-const blobToDataUrl = async (source) => {
-  if (typeof source === 'string') return source
-  if (source instanceof Blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result)
-      reader.onerror = reject
-      reader.readAsDataURL(source)
-    })
-  }
-  return source
-}
-
 const MAX_BUG_SIDE = 600
 
 /** Reads a logo file into a PNG data URL no larger than MAX_BUG_SIDE, so projects stay small. */
@@ -363,8 +350,8 @@ function Editor({ initialProject }) {
         },
       })
 
-      let cutoutUrl = await blobToDataUrl(result.image)
-      const maskUrl = await blobToDataUrl(result.mask)
+      let cutoutUrl = result.image
+      const maskUrl = result.mask
       const objectsMaskUrl = result.objectsMask ?? null
       const manualMaskUrl = activeManualMaskUrl(speaker)
       const useObjects = speaker.maskOptions?.keepObjects && objectsMaskUrl
@@ -373,7 +360,7 @@ function Editor({ initialProject }) {
         cutoutUrl = await compositeFromDataUrls(
           speaker.sourceImageUrl,
           useObjects ? objectsMaskUrl : maskUrl,
-          { feather: 0, threshold: 0, opacity: 1, invert: false, ...speaker.maskOptions },
+          { feather: 0, threshold: 0, opacity: 1, ...speaker.maskOptions },
           manualMaskUrl
         )
       }
@@ -514,7 +501,7 @@ function Editor({ initialProject }) {
           job.dirty = false
           const speaker = getSpeaker(getProject(), slotId)
           if (!speaker?.sourceImageUrl || !speaker?.maskUrl) break
-          const options = { feather: 0, threshold: 0, opacity: 1, invert: false, ...speaker.maskOptions }
+          const options = { feather: 0, threshold: 0, opacity: 1, ...speaker.maskOptions }
           try {
             const newCutoutUrl = await compositeFromDataUrls(
               speaker.sourceImageUrl,
@@ -779,7 +766,7 @@ function Editor({ initialProject }) {
   }
 
   const handleResetMask = (slotId) => {
-    handleUpdateSpeakerMaskOptions(slotId, { feather: 0, threshold: 0, opacity: 1, invert: false })
+    handleUpdateSpeakerMaskOptions(slotId, { feather: 0, threshold: 0, opacity: 1 })
   }
 
   // "More…" and "Edit text" bring the properties panel into view.

@@ -1,21 +1,5 @@
-export type ImageSource =
-  | string // data URL or image URL
-  | Blob
-  | File
-  | ImageData
-  | ImageBitmap
-  | HTMLImageElement
-  | HTMLCanvasElement
-
-export type RemovalProgressCallback = (progress: number, stage?: string) => void
-
 export interface RemovalOptions {
-  onProgress?: RemovalProgressCallback
-  signal?: AbortSignal
-  device?: 'auto' | 'cpu' | 'webgpu' | 'coreml'
-  model?: string
-  feather?: number
-  threshold?: number
+  onProgress?: (progress: number, stage?: string) => void
 }
 
 export interface RemovalMetadata {
@@ -23,23 +7,20 @@ export interface RemovalMetadata {
   modelId?: string
   executionTimeMs?: number
   cached?: boolean
-  confidence?: number
 }
 
+/** Every picture is a data URL. */
 export interface RemovalResult {
-  image: string | Blob | HTMLCanvasElement | ImageBitmap
-  mask: string | Blob | HTMLCanvasElement | ImageBitmap
+  image: string
+  mask: string
   /** Mask that also keeps objects near the person (mic stand, chair), if the engine made one. */
   objectsMask?: string | null
-  source?: ImageSource
-  width?: number
-  height?: number
+  source?: string
   metadata?: RemovalMetadata
 }
 
 export interface BackgroundRemover {
   readonly id: string
-  readonly name: string
   isAvailable(): Promise<boolean>
-  remove(image: ImageSource, options?: RemovalOptions): Promise<RemovalResult>
+  remove(image: string, options?: RemovalOptions): Promise<RemovalResult>
 }

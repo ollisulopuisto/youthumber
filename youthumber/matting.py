@@ -5,10 +5,9 @@ edges matched Pixelcut on the same frames (2026-09-23). BiRefNet also keeps ever
 in the foreground (mic stand, chair), so Vision still decides *what* is the person and
 BiRefNet only decides *where its edge is*.
 
-Two ways to run it, measured on a full-HD frame (2026-09-23):
-- PyTorch on the Mac's GPU (Metal/MPS): 0.9 s. PyTorch is installed on macOS only.
-- ONNX Runtime on the CPU: 10-14 s. Everywhere else. (CoreML couldn't compile the
-  model's deformable convolutions at all.)
+It runs in PyTorch on the Mac's GPU (Metal/MPS): 0.9 s for a full-HD frame, where the
+CPU took 10-14 s and CoreML couldn't compile the model's deformable convolutions at all
+(2026-09-23). PyTorch and Vision are on macOS only, so nothing here runs elsewhere.
 
 Model files are downloaded once, each checked against a pinned SHA-256 and only then
 used; any mismatch deletes the file and removal falls back to Vision (fail closed).
@@ -20,7 +19,6 @@ from __future__ import annotations
 import atexit
 import functools
 import hashlib
-import importlib.util
 import logging
 import os
 import shutil
@@ -85,15 +83,6 @@ TORCH_FILES = [
         444473596,
     ),
 ]
-ONNX_FILES = [
-    ModelFile(
-        "birefnet-general.onnx",
-        "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
-        "BiRefNet-general-epoch_244.onnx",
-        "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c",
-        972666916,
-    ),
-]
 
 
 def models_dir() -> Path:
@@ -103,10 +92,6 @@ def models_dir() -> Path:
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / "YouThumber" / "models"
     return Path.home() / ".cache" / "youthumber" / "models"
-
-
-def choose_backend(has_torch: bool) -> str:
-    return "torch" if has_torch else "onnx"
 
 
 def _sha256(path: Path) -> str:
@@ -219,14 +204,6 @@ def _normalise(pixels: np.ndarray) -> np.ndarray:
     return pixels.transpose(2, 0, 1)[np.newaxis].astype(np.float32)
 
 
-def prepare_input(image: Image.Image) -> np.ndarray:
-    """RGB image → the ONNX export's (1, 3, 1024, 1024) input (scaled by its own max,
-    as rembg feeds it)."""
-    resized = image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.LANCZOS)
-    pixels = np.asarray(resized, dtype=np.float32)
-    return _normalise(pixels / max(float(pixels.max()), 1e-6))
-
-
 def prepare_torch_input(image: Image.Image) -> np.ndarray:
     """RGB image → the PyTorch model's input, scaled 0-1 as in BiRefNet's own inference."""
     resized = image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.BILINEAR)
@@ -236,33 +213,6 @@ def prepare_torch_input(image: Image.Image) -> np.ndarray:
 def _to_mask(prediction: np.ndarray, size: tuple[int, int]) -> Image.Image:
     mask = Image.fromarray((np.clip(prediction, 0, 1) * 255).astype(np.uint8), "L")
     return mask.resize(size, Image.Resampling.LANCZOS)
-
-
-class OnnxMatter:
-    """BiRefNet through ONNX Runtime on the CPU; the session loads on first use."""
-
-    def __init__(self, directory: Path) -> None:
-        self.path = directory / ONNX_FILES[0].name
-        self._session = None
-        self._lock = threading.Lock()
-
-    def load(self) -> None:
-        with self._lock:
-            if self._session is None:
-                import onnxruntime as ort
-
-                self._session = ort.InferenceSession(
-                    str(self.path), providers=["CPUExecutionProvider"]
-                )
-
-    def matte(self, image: Image.Image) -> Image.Image:
-        self.load()
-        with self._lock:
-            name = self._session.get_inputs()[0].name
-            logits = self._session.run(None, {name: prepare_input(image)})[0][0, 0]
-        prediction = 1 / (1 + np.exp(-logits))
-        low, high = float(prediction.min()), float(prediction.max())
-        return _to_mask((prediction - low) / max(high - low, 1e-6), image.size)
 
 
 @functools.cache
@@ -377,11 +327,6 @@ def combine_masks(
     return person_only, matte
 
 
-BACKEND = choose_backend(has_torch=importlib.util.find_spec("torch") is not None)
-if BACKEND == "torch":
-    MODEL = ModelDownload(TORCH_FILES, models_dir() / f"birefnet-{TORCH_REVISION[:8]}")
-    MATTER: OnnxMatter | TorchMatter = TorchMatter(MODEL.directory)
-else:
-    MODEL = ModelDownload(ONNX_FILES, models_dir())
-    MATTER = OnnxMatter(MODEL.directory)
+MODEL = ModelDownload(TORCH_FILES, models_dir() / f"birefnet-{TORCH_REVISION[:8]}")
+MATTER = TorchMatter(MODEL.directory)
 MODEL.on_ready(lambda: warm_up(MATTER))

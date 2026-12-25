@@ -36,8 +36,8 @@ function TexturePicker({ initialColors, onPick }) {
     remembered = { available, presets, colors, seed, previews, freshFor: freshFor.current }
   })
 
-  const checkEngine = (quiet = false) => {
-    if (!quiet) setAvailable(null)
+  const checkEngine = () => {
+    setAvailable(null)
     listTextures().then(({ textures, available: ok }) => {
       setPresets(textures)
       setAvailable(ok && textures.length > 0)

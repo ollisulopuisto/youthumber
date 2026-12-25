@@ -30,8 +30,8 @@ MODEL_PACKAGES = [
 ]
 # transformers has a hook of its own, which leaves its models out.
 HOOKS_DIR = ROOT_DIR / "packaging" / "hooks"
-# What the Mac app never loads: it cuts out with PyTorch, and downloads its model itself.
-MAC_UNUSED = ["onnxruntime", "hf_xet"]
+# What the Mac app never loads: it downloads its model itself.
+MAC_UNUSED = ["hf_xet"]
 #: Libraries from this size on are worth stripping.
 STRIP_FROM_BYTES = 1_000_000
 _MACHO_64 = b"\xcf\xfa\xed\xfe"

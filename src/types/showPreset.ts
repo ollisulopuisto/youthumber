@@ -27,7 +27,6 @@ export interface ShowTextPreference extends Partial<TextLayerState> {
   shadowBlur?: number
   shadowOffsetX?: number
   shadowOffsetY?: number
-  positionY?: number
 }
 
 export interface ShowSpeakerTransform {
@@ -55,7 +54,6 @@ export interface ShowPreferences {
   textLayers?: ExtraTextState[]
   /** Logos with their image, size, place and opacity. Missing means: leave the project's as they are. */
   bugs?: BugState[]
-  defaultTitleTemplate?: string
   createdAt?: string
   updatedAt?: string
 }

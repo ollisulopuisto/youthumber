@@ -34,10 +34,7 @@ export async function saveExportedImage(dataUrl, filename, { askReplace } = {}) 
   return { downloaded: true }
 }
 
-/** An older desktop build answered with the saved path or null; a missing answer is a failure. */
+/** A missing answer is a failure. */
 function readResult(raw) {
-  if (raw && typeof raw === 'object') return raw
-  if (typeof raw === 'string') return { status: 'saved', path: raw }
-  if (raw === null) return { status: 'cancelled' }
-  return { status: 'error', message: t('service.noAnswer') }
+  return raw ?? { status: 'error', message: t('service.noAnswer') }
 }

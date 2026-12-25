@@ -18,45 +18,15 @@ CANVAS_WIDTH = 1280
 CANVAS_HEIGHT = 720
 PROJECT_VERSION = 2
 
-# Standard layout definitions matching src/modules/thumbnail/layouts.ts
-LAYOUT_DEFINITIONS: dict[str, dict[str, Any]] = {
-    "solo-centre": {
-        "id": "solo-centre",
-        "name": "Solo Centre",
-        "speakerCount": 1,
-        "description": "One speaker centred and large, headline across the top",
-    },
-    "side-by-side": {
-        "id": "side-by-side",
-        "name": "Dual Speaker Debate",
-        "speakerCount": 2,
-        "description": "Balanced side-by-side layout with bold centered headline",
-    },
-    "host-guest-spotlight": {
-        "id": "host-guest-spotlight",
-        "name": "Host & Guest Spotlight",
-        "speakerCount": 2,
-        "description": "Prominent guest on right, host on left with angled headline",
-    },
-    "dramatic-clash": {
-        "id": "dramatic-clash",
-        "name": "Dramatic Clash",
-        "speakerCount": 2,
-        "description": "Overlapping centered speakers with high-impact uppercase headline",
-    },
-    "panel-of-three": {
-        "id": "panel-of-three",
-        "name": "Panel of Three",
-        "speakerCount": 3,
-        "description": "Three speakers in equal thirds",
-    },
-    "panel-of-four": {
-        "id": "panel-of-four",
-        "name": "Panel of Four",
-        "speakerCount": 4,
-        "description": "Four speakers in equal quarters; neighbours overlap slightly",
-    },
-}
+# The landscape layouts in src/modules/thumbnail/layouts.ts
+LAYOUT_IDS = (
+    "solo-centre",
+    "side-by-side",
+    "host-guest-spotlight",
+    "dramatic-clash",
+    "panel-of-three",
+    "panel-of-four",
+)
 
 DEFAULT_LAYOUT_FOR_COUNT = {
     1: "solo-centre",
@@ -72,7 +42,6 @@ def create_default_speaker(name: str, speaker_id: str | None = None) -> dict[str
         "id": sid,
         "name": name,
         "sourceImageUrl": None,
-        "sourceImageHash": None,
         "maskUrl": None,
         "objectsMaskUrl": None,
         "cutoutUrl": None,
@@ -400,7 +369,7 @@ def handle_set_speaker_count(
     parameters={
         "layout_id": {
             "type": "string",
-            "enum": list(LAYOUT_DEFINITIONS.keys()),
+            "enum": list(LAYOUT_IDS),
             "description": "Identifier of the layout preset",
         }
     },
@@ -411,7 +380,7 @@ def handle_set_layout(
 ) -> dict[str, Any]:
     proj = project or create_default_project()
     lid = params["layout_id"]
-    if lid in LAYOUT_DEFINITIONS:
+    if lid in LAYOUT_IDS:
         proj["layoutId"] = lid
         proj["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
     return proj

@@ -2,7 +2,7 @@
 
 The page sends its finished menu (``nativeMenu.ts``); this module draws it after
 pywebview's application menu. A native item does nothing by itself: when chosen it hands
-``{"id", "arg"?}`` to ``run``, which sends it back to the page to be run by the same
+``{"id"}`` to ``run``, which sends it back to the page to be run by the same
 command the toolbar buttons and keyboard shortcuts use. Key hints are drawn in the title
 but not bound, so ``SHORTCUTS`` stays the single owner of the keys.
 
@@ -23,7 +23,6 @@ from typing import Any
 log = logging.getLogger("youthumber.native_menu")
 
 MAX_ITEMS = 800
-MAX_DEPTH = 3
 MAX_LABEL = 120
 
 #: Marks this module's top-level items, so the next install removes them.
@@ -64,9 +63,9 @@ def normalize_spec(raw: Any) -> list[dict]:
     """The page's menu, sanitized: a list of ``{id, label, items}``, else ``[]``."""
     budget = [MAX_ITEMS]
 
-    def items(entries: Any, depth: int) -> list[dict]:
+    def items(entries: Any) -> list[dict]:
         out: list[dict] = []
-        if not isinstance(entries, list) or depth > MAX_DEPTH:
+        if not isinstance(entries, list):
             return out
         for entry in entries:
             if budget[0] <= 0:
@@ -76,41 +75,27 @@ def normalize_spec(raw: Any) -> list[dict]:
             kind = entry.get("kind")
             if kind == "separator":
                 out.append({"kind": "separator"})
-            elif kind == "submenu":
-                budget[0] -= 1
-                inner = items(entry.get("items"), depth + 1)
-                if inner:
-                    out.append(
-                        {
-                            "kind": "submenu",
-                            "label": _text(entry.get("label")),
-                            "items": inner,
-                        }
-                    )
             elif kind == "item":
                 ident = entry.get("id")
                 if not isinstance(ident, str) or not ident:
                     continue
                 budget[0] -= 1
-                clean = {
-                    "kind": "item",
-                    "id": ident[:MAX_LABEL],
-                    "label": _text(entry.get("label")),
-                    "keys": _text(entry.get("keys")),
-                    "enabled": bool(entry.get("enabled")),
-                }
-                if isinstance(entry.get("arg"), str):
-                    clean["arg"] = entry["arg"]
-                if isinstance(entry.get("checked"), bool):
-                    clean["checked"] = entry["checked"]
-                out.append(clean)
+                out.append(
+                    {
+                        "kind": "item",
+                        "id": ident[:MAX_LABEL],
+                        "label": _text(entry.get("label")),
+                        "keys": _text(entry.get("keys")),
+                        "enabled": bool(entry.get("enabled")),
+                    }
+                )
         return out
 
     menus: list[dict] = []
     for menu in raw if isinstance(raw, list) else []:
         if not isinstance(menu, dict):
             continue
-        inner = items(menu.get("items"), 1)
+        inner = items(menu.get("items"))
         if inner:
             menus.append(
                 {
@@ -187,13 +172,8 @@ def _leaf(appkit: Any, entry: dict, target: Any) -> Any:
     if attributed is not None:
         node.setAttributedTitle_(attributed)
     node.setTarget_(target)
-    payload = {"id": entry["id"]}
-    if "arg" in entry:
-        payload["arg"] = entry["arg"]
-    node.setRepresentedObject_(json.dumps(payload))
+    node.setRepresentedObject_(json.dumps({"id": entry["id"]}))
     node.setEnabled_(entry["enabled"])
-    if entry.get("checked"):
-        node.setState_(1)
     return node
 
 
@@ -209,17 +189,8 @@ def _fill(
     """``swap``: pywebview's clipboard items take the place of ours (if it had any)."""
     labels = {e["id"]: e["label"] for e in entries if e["kind"] == "item"}
     for entry in entries:
-        kind = entry["kind"]
-        if kind == "separator":
+        if entry["kind"] == "separator":
             menu.addItem_(appkit.NSMenuItem.separatorItem())
-        elif kind == "submenu":
-            node = appkit.NSMenuItem.alloc().init()
-            node.setTitle_(entry["label"])
-            sub = appkit.NSMenu.alloc().initWithTitle_(entry["label"])
-            sub.setAutoenablesItems_(False)
-            _fill(appkit, sub, entry["items"], target, [])
-            node.setSubmenu_(sub)
-            menu.addItem_(node)
         elif swap and entry["id"] in NATIVE_EDIT_IDS:
             if native:
                 for kept in native:

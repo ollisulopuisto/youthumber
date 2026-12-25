@@ -1,5 +1,17 @@
 # Work log
 
+## 2026-12-25: unused code removed
+
+Each item was checked before it went: no caller in the app, or a condition that is never true.
+The largest is BiRefNet through ONNX Runtime. The server uses BiRefNet only where Vision is, on a
+Mac, and there it always runs in PyTorch, so `onnxruntime` is no longer a dependency. The self-test
+now tests PyTorch on every Mac, also when it is missing altogether. Others: the mask's `invert`
+(it never had a control), submenus and check marks in the native menu, photos as Blobs, the mock
+remover and the helpers that only tests called. The tests for shows now go through the functions
+the app uses. `autoprefixer` added only `-moz-column-gap` and `-o-object-fit`, which no browser that
+runs Tailwind 4 needs. Kept, though little used: the actions API, `uvicorn[standard]`,
+`scripts/apple_silicon_remover.py`, the benchmark, and the archive step of `build_binaries.py`.
+
 ## 2026-12-25: version 26.12.25.1, a smaller app and a second security audit
 
 Releases #226 and #227. The disk image went from 274.7 to 148.5 MB: unused parts of transformers,

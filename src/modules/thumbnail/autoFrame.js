@@ -90,8 +90,6 @@ export async function computeCutoutBBox(cutoutUrl) {
     }
   }
 
-  if (maxX < minX || maxY < minY) return null
-
   return {
     width,
     height,

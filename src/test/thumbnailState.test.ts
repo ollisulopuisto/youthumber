@@ -28,8 +28,6 @@ import {
   removeBug,
   addSticker,
   removeSticker,
-  setBackgroundGradient,
-  setBackgroundColor,
   updateBackground,
   updateSpeakerMaskOptions,
   activeMaskUrl,
@@ -275,7 +273,7 @@ describe('Thumbnail State Management', () => {
   })
 
   it('updates background settings, keeping the ones not mentioned', () => {
-    const project = setBackgroundGradient(createDefaultProject(), { colors: ['#000', '#fff'], angle: 90 })
+    const project = updateBackground(createDefaultProject(), { type: 'gradient', gradient: { colors: ['#000', '#fff'], angle: 90 } })
 
     const withPhoto = updateBackground(project, {
       type: 'image',
@@ -293,16 +291,6 @@ describe('Thumbnail State Management', () => {
       vignette: 0.5,
       gradient: { colors: ['#000', '#fff'], angle: 90 },
     })
-  })
-
-  it('sets a gradient background and switching back to a solid color clears the gradient type', () => {
-    const project = createDefaultProject()
-    const withGradient = setBackgroundGradient(project, { colors: ['#FF0080', '#7928CA'], angle: 135 })
-    expect(withGradient.background.type).toBe('gradient')
-
-    const backToSolid = setBackgroundColor(withGradient, '#111827')
-    expect(backToSolid.background.type).toBe('solid')
-    expect(backToSolid.background.color).toBe('#111827')
   })
 })
 

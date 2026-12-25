@@ -635,7 +635,6 @@ function PropertiesPanel({
                     feather: 0,
                     threshold: 0,
                     opacity: 1,
-                    invert: false,
                   })
                 }
                 {...commandProps('resetMask')}

@@ -139,9 +139,6 @@ export class EffectText extends fabric.IText {
   }
 }
 
-// Register with Fabric's class registry for serialization.
-fabric.classRegistry.setClass(EffectText, 'effect-text')
-
 /** `hex` at zero opacity, so a gradient fades out in its own colour instead of through black. */
 function transparent(hex) {
   const value = String(hex).replace('#', '')

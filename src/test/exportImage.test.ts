@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe('saveExportedImage', () => {
   it('uses the native save dialog in the desktop app, where <a download> does nothing', async () => {
-    const saveImage = vi.fn().mockResolvedValue('/Users/me/Downloads/thumb.jpg')
+    const saveImage = vi.fn().mockResolvedValue({ status: 'saved', path: '/Users/me/Downloads/thumb.jpg' })
     ;(window as unknown as { pywebview: unknown }).pywebview = { api: { save_image: saveImage } }
     const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click')
 
@@ -23,7 +23,7 @@ describe('saveExportedImage', () => {
 
   it('reports a cancelled native save dialog as not saved', async () => {
     ;(window as unknown as { pywebview: unknown }).pywebview = {
-      api: { save_image: vi.fn().mockResolvedValue(null) },
+      api: { save_image: vi.fn().mockResolvedValue({ status: 'cancelled' }) },
     }
 
     expect(await saveExportedImage(DATA_URL, 'thumb.jpg')).toEqual({ savedPath: null })

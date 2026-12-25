@@ -33,7 +33,7 @@ from .appnap import hold as appnap_hold
 from .csp import policy
 from .faces import HAS_FACES, detect_faces
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
-from .matting import BACKEND, MATTER, MODEL, warm_up
+from .matting import MATTER, MODEL, warm_up
 from .paths import get_dist_dir
 from .segmentation import (
     HAS_VISION,
@@ -182,8 +182,6 @@ def resolve_dist_file(root: Path, request_path: str) -> Path | None:
 class RemovalRequest(BaseModel):
     image: str = Field(..., description="Base64 encoded source image or data URL")
     model: str = Field("apple-vision-ane", description="Segmentation model identifier")
-    feather: float | None = None
-    threshold: float | None = None
 
 
 class FaceDetectRequest(BaseModel):
@@ -571,7 +569,7 @@ def create_app(
 
     @app.get("/matting-model")
     def matting_model() -> dict[str, Any]:
-        return {**MODEL.state(), "sizeMb": MODEL.size_mb, "backend": BACKEND}
+        return {**MODEL.state(), "sizeMb": MODEL.size_mb}
 
     @app.post("/matting-model/download", status_code=202)
     def download_matting_model() -> dict[str, Any]:

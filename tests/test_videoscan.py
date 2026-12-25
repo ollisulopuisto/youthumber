@@ -35,7 +35,6 @@ def _face(
     return FaceInstance(
         timestamp_seconds=t,
         capture_quality=quality,
-        face_height_ratio=0.3,
         sharpness=sharpness,
         bbox=(0.4, 0.4, 0.2, 0.3),
         feature_print=identity_label,
@@ -116,7 +115,6 @@ def test_group_faces_drops_faces_without_feature_print() -> None:
         FaceInstance(
             timestamp_seconds=9.0,
             capture_quality=0.9,
-            face_height_ratio=0.3,
             sharpness=100.0,
             bbox=(0.4, 0.4, 0.2, 0.3),
             feature_print=None,

@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from . import updater
-from .matting import BACKEND, use_private_code_cache
+from .matting import use_private_code_cache
 
 # What BiRefNet's model code (birefnet.py, pinned in matting.TORCH_FILES) imports.
 TORCH_MODULES = [
@@ -28,7 +28,6 @@ TORCH_MODULES = [
     "transformers",
     "safetensors.torch",
 ]
-ONNX_MODULES = ["onnxruntime"]
 MAC_MODULES = ["Vision", "Quartz", "AVFoundation", "CoreMedia", "AppKit", "webview"]
 
 
@@ -102,8 +101,6 @@ def run() -> list[str]:
     if sys.platform == "darwin":
         for name in MAC_MODULES:
             _import(name, problems)
-
-    if BACKEND == "torch":
         use_private_code_cache()
         modules = {name: _import(name, problems) for name in TORCH_MODULES}
         ops = modules.get("torchvision.ops")
@@ -125,9 +122,6 @@ def run() -> list[str]:
             _load_tiny_model()
         except Exception as err:  # noqa: BLE001 - report any failure, don't crash
             problems.append(f"loading a model: {err}")
-    else:
-        for name in ONNX_MODULES:
-            _import(name, problems)
     problems.extend(updater.check())
     return problems
 
@@ -139,5 +133,5 @@ def main() -> int:
         for problem in problems:
             print(f"  - {problem}")
         return 1
-    print(f"Self-test OK (matting backend: {BACKEND})")
+    print("Self-test OK")
     return 0

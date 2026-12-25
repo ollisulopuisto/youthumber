@@ -281,15 +281,10 @@ def test_normalize_spec_rejects_garbage_and_keeps_good_items():
     assert [i["id"] for i in spec[0]["items"]] == ["x"]
 
 
-def test_normalize_spec_caps_size_depth_and_text():
+def test_normalize_spec_caps_size_and_text():
     many = [item(f"c{n}") for n in range(native_menu.MAX_ITEMS + 10)]
     spec = native_menu.normalize_spec([{"id": "a", "label": "A", "items": many}])
     assert len(spec[0]["items"]) == native_menu.MAX_ITEMS
-    deep = {"kind": "submenu", "label": "1", "items": [item("leaf")]}
-    for level in range(native_menu.MAX_DEPTH + 2):
-        deep = {"kind": "submenu", "label": str(level), "items": [deep]}
-    spec = native_menu.normalize_spec([{"id": "a", "label": "A", "items": [deep]}])
-    assert "leaf" not in json.dumps(spec)
     long = native_menu.normalize_spec(
         [{"id": "a", "label": "L" * 500, "items": [item("x", "Y" * 500)]}]
     )

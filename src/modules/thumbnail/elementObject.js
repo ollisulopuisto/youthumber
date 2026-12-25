@@ -142,9 +142,6 @@ export class ElementObject extends fabric.FabricObject {
   }
 }
 
-// Register with Fabric's class registry for serialization.
-fabric.classRegistry.setClass(ElementObject, 'element-sticker')
-
 /** Fabric properties for a sticker's state. */
 export function elementObjectProps(sticker) {
   return {

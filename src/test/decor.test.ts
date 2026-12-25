@@ -4,8 +4,6 @@ import {
   arrowHead,
   decorElement,
   decorShapes,
-  defaultDecor,
-  hasDecor,
   randomDecor,
   withDecorLayer,
 } from '../modules/thumbnail/decor'
@@ -17,6 +15,8 @@ const allOn = (seed = 1) => ({
   seed,
   elements: Object.fromEntries(DECOR_ELEMENTS.map((e) => [e.id, { on: true }])),
 })
+
+const empty = { visible: true, seed: 1, elements: {} }
 
 describe('decor layer order', () => {
   it('puts the Graphics layer above the background in old projects', () => {
@@ -35,17 +35,15 @@ describe('decor layer order', () => {
 
 describe('decorElement', () => {
   it('is null when off and fills in defaults when on', () => {
-    expect(decorElement(defaultDecor(), 'chart')).toBeNull()
-    const decor = { ...defaultDecor(), elements: { chart: { on: true, color: '#FF0000' } } }
+    expect(decorElement(empty, 'chart')).toBeNull()
+    const decor = { ...empty, elements: { chart: { on: true, color: '#FF0000' } } }
     expect(decorElement(decor, 'chart')).toMatchObject({ on: true, color: '#FF0000', position: 'right' })
-    expect(hasDecor(decor)).toBe(true)
-    expect(hasDecor({ ...decor, visible: false })).toBe(false)
   })
 })
 
 describe('decorShapes', () => {
   it('draws nothing when hidden or empty', () => {
-    expect(decorShapes(defaultDecor())).toEqual([])
+    expect(decorShapes(empty)).toEqual([])
     expect(decorShapes({ ...allOn(), visible: false })).toEqual([])
   })
 

@@ -52,11 +52,11 @@ def _mac_command(monkeypatch) -> list:
 
 
 def test_the_mac_app_leaves_out_what_only_other_systems_use(monkeypatch) -> None:
-    """The Mac cuts out with PyTorch; ONNX Runtime is 79 MB it never loads. hf_xet only
-    speeds up downloads from Hugging Face's own client, which the app does not use."""
+    """hf_xet only speeds up downloads from Hugging Face's own client, which the app does
+    not use."""
     cmd = _mac_command(monkeypatch)
     excluded = [cmd[i + 1] for i, flag in enumerate(cmd) if flag == "--exclude-module"]
-    assert excluded == ["onnxruntime", "hf_xet"]
+    assert excluded == ["hf_xet"]
     monkeypatch.setattr(sys, "platform", "linux")
     assert "--exclude-module" not in _load_module().pyinstaller_command()
 

@@ -77,7 +77,6 @@ export function createDefaultSpeaker(name: string, id = newSpeakerId()): Speaker
     id,
     name,
     sourceImageUrl: null,
-    sourceImageHash: undefined,
     maskUrl: null,
     objectsMaskUrl: null,
     manualMaskUrl: null,
@@ -247,13 +246,11 @@ function updateSpeaker(
 export function setSpeakerSource(
   project: ThumbnailProject,
   speakerId: string,
-  sourceUrl: string,
-  hash?: string
+  sourceUrl: string
 ): ThumbnailProject {
   return updateSpeaker(project, speakerId, (s) => ({
     ...s,
     sourceImageUrl: sourceUrl,
-    sourceImageHash: hash,
     cutoutUrl: null,
     maskUrl: null,
     objectsMaskUrl: null,
@@ -379,7 +376,6 @@ export function updateSpeakerMaskOptions(
       feather: 0,
       threshold: 0,
       opacity: 1,
-      invert: false,
       ...(s.maskOptions || {}),
       ...maskOptions,
     },
@@ -399,7 +395,6 @@ export function clearSpeakerImage(project: ThumbnailProject, speakerId: string):
   return updateSpeaker(project, speakerId, (s) => ({
     ...s,
     sourceImageUrl: null,
-    sourceImageHash: undefined,
     maskUrl: null,
     objectsMaskUrl: null,
     manualMaskUrl: null,
@@ -515,25 +510,6 @@ export function setBackgroundImage(project: ThumbnailProject, imageUrl: string):
     ...project,
     updatedAt: new Date().toISOString(),
     background: { ...project.background, type: 'image', imageUrl },
-  }
-}
-
-export function setBackgroundColor(project: ThumbnailProject, color: string): ThumbnailProject {
-  return {
-    ...project,
-    updatedAt: new Date().toISOString(),
-    background: { ...project.background, type: 'solid', color },
-  }
-}
-
-export function setBackgroundGradient(
-  project: ThumbnailProject,
-  gradient: { colors: string[]; angle: number }
-): ThumbnailProject {
-  return {
-    ...project,
-    updatedAt: new Date().toISOString(),
-    background: { ...project.background, type: 'gradient', gradient },
   }
 }
 

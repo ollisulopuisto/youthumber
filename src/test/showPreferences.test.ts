@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
-  loadShowPresets,
-  saveShowPreset,
-  deleteShowPreset,
+  loadShowPresetsPersistent,
+  saveShowPresetPersistent,
+  deleteShowPresetPersistent,
   applyShowPresetToProject,
   createShowPresetFromProject,
 } from '../modules/shows/showPreferences'
@@ -23,18 +23,30 @@ const TEXT: ShowPreferences['text'] = {
   strokeWidth: 6,
 }
 
+/** The app's own store of shows, as the engine answers for it. */
+function engineStore() {
+  let shows: ShowPreferences[] = []
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') shows = [JSON.parse(init.body as string).preset, ...shows]
+    if (init?.method === 'DELETE') shows = shows.filter((show) => !url.endsWith(`/${show.id}`))
+    return new Response(JSON.stringify({ presets: shows }))
+  }))
+}
+
 describe('Per-Show Saved Preferences', () => {
   beforeEach(() => {
     localStorage.clear()
+    engineStore()
   })
+  afterEach(() => vi.unstubAllGlobals())
 
-  it('provides default show presets for one and two speakers', () => {
-    const presets = loadShowPresets()
+  it('provides default show presets for one and two speakers', async () => {
+    const presets = await loadShowPresetsPersistent()
     expect(presets.some((p) => p.speakerCount === 1)).toBe(true)
     expect(presets.some((p) => p.speakerCount === 2)).toBe(true)
   })
 
-  it('saves, reloads and deletes custom show presets', () => {
+  it('saves, reloads and deletes custom show presets', async () => {
     const show: ShowPreferences = {
       id: 'show_tech_talk',
       name: 'Tech Talk Live',
@@ -44,15 +56,15 @@ describe('Per-Show Saved Preferences', () => {
       speakerNames: ['Olli', 'Anna', 'Pekka'],
     }
 
-    saveShowPreset(show)
-    const found = loadShowPresets().find((p) => p.id === 'show_tech_talk')
+    await saveShowPresetPersistent(show)
+    const found = (await loadShowPresetsPersistent()).find((p) => p.id === 'show_tech_talk')
     expect(found?.speakerNames).toEqual(['Olli', 'Anna', 'Pekka'])
 
-    deleteShowPreset('show_tech_talk')
-    expect(loadShowPresets().some((p) => p.id === 'show_tech_talk')).toBe(false)
+    await deleteShowPresetPersistent('show_tech_talk')
+    expect((await loadShowPresetsPersistent()).some((p) => p.id === 'show_tech_talk')).toBe(false)
   })
 
-  it('migrates stored v1 presets with speaker1/speaker2 transforms', () => {
+  it('moves v1 presets left in the browser to the engine, with speaker1/speaker2 transforms', async () => {
     localStorage.setItem(
       'yt_thumb_show_presets',
       JSON.stringify([
@@ -70,7 +82,7 @@ describe('Per-Show Saved Preferences', () => {
       ])
     )
 
-    const old = loadShowPresets().find((p) => p.id === 'old_show')
+    const old = (await loadShowPresetsPersistent()).find((p) => p.id === 'old_show')
 
     expect(old?.speakerTransforms).toEqual([
       { x: 300, y: 440, scale: 0.9, rotation: 0 },
