@@ -1,5 +1,17 @@
 # Work log
 
+## 2026-12-25: version 26.12.25.1, a smaller app and a second security audit
+
+Releases #226 and #227. The disk image went from 274.7 to 148.5 MB: unused parts of transformers,
+ONNX Runtime and PyTorch's compiler are left out, libraries are stripped, and the image is LZMA.
+`torch_shm_manager` has to stay, or PyTorch does not import; `--self-test` found that. The audit's
+fixes: the page gets five named functions (pywebview also called `_write`), the app's server takes
+only its own page, the model's code has a cache of its own, imported projects are checked, Sparkle
+is 2.11.1, and the build tools have fixed versions. Still open: the release job installs packages
+on the machine that then gets the signing keys. Not yet tried on a real Mac, nor has Sparkle 2.11.1
+updated a real installation. 26.12.24.2 was not released; its changes are in this version.
+Tag `v26.12.25.1` is created by hand.
+
 ## 2026-12-24: version 26.12.24.2, the studio fonts and a check before export
 
 Releases #224. The studio fonts had never loaded in the app since the content security policy came

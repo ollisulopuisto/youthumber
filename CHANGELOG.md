@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.25.1] - 2026-12-25
+
 ### Changed
 
 - The Mac app and its disk image are smaller: parts of PyTorch and transformers that the app never uses are left out, and the image is packed more tightly.
