@@ -4,6 +4,10 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- In the Mac menus every keyboard shortcut is in the same column at the right edge. Settings and the other commands of the app had theirs further left.
+
 ## [26.12.26.1] - 2026-12-26
 
 ### Changed

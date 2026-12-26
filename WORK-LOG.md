@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-26: menu shortcuts in one column
+
+Our key hints were text at a tab stop, 300 points in; macOS puts real keys in a column of their own
+after the widest title, so the two never lined up. Items now have real keys, but only from
+NSMenuDidBeginTracking to NSMenuDidEndTracking: bound for good, ⌘Z would undo the project from a
+text field and ⌦ would be taken from typing. Not yet seen on a real Mac.
+
 ## 2026-12-26: version 26.12.26.1, faster cutouts and Undo in whole steps
 
 Releases #229 and #230. The build with separate signing was tried by hand on the branch: 154
