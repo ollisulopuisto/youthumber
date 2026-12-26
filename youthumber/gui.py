@@ -159,6 +159,14 @@ class DesktopApi:
         Off macOS this returns False and the page keeps its own controls."""
         return native_menu.install(spec, self._run_menu_command)
 
+    def test_versions(self) -> bool | None:
+        """Whether the app takes test versions too; None if it does not update itself."""
+        return updater.test_versions()
+
+    def set_test_versions(self, on: bool) -> bool | None:
+        """Turns test versions on or off. Returns what is now chosen."""
+        return updater.set_test_versions(on)
+
     def _run_menu_command(self, payload: dict) -> None:
         ident = payload.get("id")
         if not isinstance(ident, str):
@@ -385,6 +393,8 @@ def launch_gui(
         api.save_image_to,
         api.pick_video_file,
         api.set_native_menu,
+        api.test_versions,
+        api.set_test_versions,
     )
 
     def on_closed() -> None:

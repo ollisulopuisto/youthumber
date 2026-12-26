@@ -1,6 +1,7 @@
 """Sparkle updates: configured only in a packaged app that carries the framework, a feed
 and a public key; never raises, never stalls the window. No Mac needed: Cocoa is injected."""
 
+import sys
 from pathlib import Path
 from typing import ClassVar
 
@@ -43,10 +44,44 @@ class FakeMenu:
         return len(self.items)
 
 
+class FakeObject:
+    @classmethod
+    def alloc(cls):
+        return cls()
+
+    def init(self):
+        return self
+
+
+class FakeSet:
+    @staticmethod
+    def setWithArray_(items):
+        return set(items)
+
+
+class FakeDefaults:
+    values: ClassVar[dict] = {}
+
+    @classmethod
+    def standardUserDefaults(cls):
+        return cls
+
+    @classmethod
+    def boolForKey_(cls, key):
+        return cls.values.get(key, False)
+
+    @classmethod
+    def setBool_forKey_(cls, value, key):
+        cls.values[key] = value
+
+
 class FakeAppKit:
     def __init__(self, menu=None):
         self.app_menu = menu if menu is not None else FakeMenu()
         self.NSMenuItem = FakeMenuItem
+        self.NSObject = FakeObject
+        self.NSSet = FakeSet
+        self.NSUserDefaults = FakeDefaults
         outer = self
 
         class _MainMenu:
@@ -76,7 +111,14 @@ class FakeController:
         self, start, ud, dd
     ):
         FakeController.created.append((start, ud, dd))
+        self.resets = 0
         return self
+
+    def updater(self):
+        return self
+
+    def resetUpdateCycle(self):
+        self.resets += 1
 
 
 class FakeObjc:
@@ -101,9 +143,10 @@ def run_now(fn):
 @pytest.fixture(autouse=True)
 def _reset():
     FakeController.created.clear()
-    updater._controller = None
+    FakeDefaults.values.clear()
+    updater._controller = updater._delegate = None
     yield
-    updater._controller = None
+    updater._controller = updater._delegate = None
 
 
 def packaged_app(tmp_path: Path, with_framework=True) -> Path:
@@ -174,12 +217,45 @@ def test_a_configured_app_starts_the_updater_and_adds_the_menu_item(tmp_path):
             str(app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"),
         )
     ]
-    assert FakeController.created == [(True, None, None)]
+    assert FakeController.created == [(True, updater._delegate, None)]
     titles = [m.title for m in appkit.app_menu.items]
     assert titles == ["About YouThumber", "Check for Updates…", "Quit YouThumber"]
     item = appkit.app_menu.items[1]
     assert item.action == "checkForUpdates:"
     assert item.target is updater._controller
+
+
+def test_test_versions_come_only_to_those_who_asked(tmp_path):
+    install(packaged_app(tmp_path))
+    channels = updater._delegate.allowedChannelsForUpdater_
+    assert updater.test_versions() is False
+    assert channels(None) == set()
+    assert updater.set_test_versions(True) is True
+    assert channels(None) == {"beta"}
+    assert updater._controller.resets == 1  # the next check asks with the new choice
+    assert updater.set_test_versions(False) is False
+    assert channels(None) == set()
+
+
+def test_without_an_updater_there_is_no_choice_to_offer():
+    assert updater.test_versions() is None
+    assert updater.set_test_versions(True) is None
+    assert FakeDefaults.values == {}
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="AppKit is macOS-only")
+def test_appkit_gives_sparkle_the_channels_as_a_set(monkeypatch):
+    import AppKit
+
+    delegate = updater._make_delegate(AppKit)
+    assert delegate.respondsToSelector_("allowedChannelsForUpdater:")
+    for on, expected in ((True, ["beta"]), (False, [])):
+        monkeypatch.setattr(updater, "_chosen", lambda _appkit, on=on: on)
+        channels = delegate.performSelector_withObject_(
+            "allowedChannelsForUpdater:", None
+        )
+        assert channels.isKindOfClass_(AppKit.NSSet)
+        assert sorted(channels.allObjects()) == expected
 
 
 def test_a_second_install_adds_no_second_item(tmp_path):
@@ -216,6 +292,7 @@ def test_a_menu_failure_still_keeps_the_updater_running(tmp_path):
                 raise RuntimeError("no app")
 
     assert install(packaged_app(tmp_path), appkit=BrokenAppKit()) == "started"
+    assert updater.test_versions() is None
     assert len(FakeController.created) == 1
 
 

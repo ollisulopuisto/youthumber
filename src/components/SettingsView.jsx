@@ -3,6 +3,7 @@ import { LANGUAGES, setLanguagePreference, t, useLanguage, useLanguagePreference
 import { buttonText } from '../modules/commands/buttonText'
 import { setDensity, useDensity } from '../services/density'
 import { isMacPlatform } from '../modules/shortcuts/shortcuts'
+import { setTestVersions, testVersions } from '../services/updates'
 import Icon from './Icon'
 
 /** One setting: the label in the right-aligned column, its control and a line of help beside it. */
@@ -22,22 +23,37 @@ function Row({ label, id, help, children }) {
 
 function GeneralPane() {
   const preference = useLanguagePreference()
+  const [testing, setTesting] = useState(null)
+  useEffect(() => void testVersions().then(setTesting), [])
   return (
-    <Row label={t('settings.language')} id="settings-language" help={t('settings.languageHelp')}>
-      <select
-        id="settings-language"
-        value={preference}
-        onChange={(e) => setLanguagePreference(e.target.value)}
-        className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-md"
-      >
-        <option value="system">{t('settings.languageSystem')}</option>
-        {LANGUAGES.map(({ id, name }) => (
-          <option key={id} value={id} lang={id}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </Row>
+    <>
+      <Row label={t('settings.language')} id="settings-language" help={t('settings.languageHelp')}>
+        <select
+          id="settings-language"
+          value={preference}
+          onChange={(e) => setLanguagePreference(e.target.value)}
+          className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-md"
+        >
+          <option value="system">{t('settings.languageSystem')}</option>
+          {LANGUAGES.map(({ id, name }) => (
+            <option key={id} value={id} lang={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </Row>
+      {testing !== null && (
+        <Row label={t('settings.testVersions')} id="settings-test-versions" help={t('settings.testVersionsHelp')}>
+          <input
+            id="settings-test-versions"
+            type="checkbox"
+            checked={testing}
+            onChange={async (e) => setTesting(await setTestVersions(e.target.checked))}
+            className="accent-accent mt-2.5"
+          />
+        </Row>
+      )}
+    </>
   )
 }
 

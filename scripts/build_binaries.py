@@ -7,6 +7,7 @@ executables / application bundles using PyInstaller.
 from __future__ import annotations
 
 import argparse
+import os
 import platform
 import plistlib
 import shutil
@@ -91,8 +92,10 @@ def stamp_version(app: Path) -> None:
     keys and runs no packages (scripts/sign_app.py)."""
     plist_path = app / "Contents" / "Info.plist"
     info = plistlib.loads(plist_path.read_bytes())
-    info["CFBundleShortVersionString"] = project_version()
-    info["CFBundleVersion"] = project_version()
+    # A test version has a fifth number: later than its release, earlier than the next.
+    build = os.environ.get("YOUTHUMBER_BUILD") or project_version()
+    info["CFBundleShortVersionString"] = build
+    info["CFBundleVersion"] = build
     # macOS runs the app, and tells the page its language, in one of these.
     info["CFBundleDevelopmentRegion"] = "en"
     info["CFBundleLocalizations"] = ["en", "fi"]

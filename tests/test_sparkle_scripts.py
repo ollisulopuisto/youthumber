@@ -85,6 +85,77 @@ def test_appcast_lists_published_newest_first_and_skips_drafts() -> None:
     assert "YouThumber" in xml
 
 
+def test_a_test_version_has_a_fifth_number_and_the_beta_channel(tmp_path) -> None:
+    module = _load("sparkle_item")
+    dmg = tmp_path / "a.dmg"
+    dmg.write_bytes(b"x" * 10)
+    line = f'sparkle:edSignature="{"A" * 86}==" length="10"'
+    item = module.record(dmg, "26.12.26.1.57", "26.12.26.1.57", line)
+    assert item["channel"] == "beta"
+    assert "channel" not in module.record(dmg, "26.12.26.1", "26.12.26.1", line)
+
+
+def _releases(builds: dict[str, bool]) -> tuple[list[dict], dict]:
+    """(releases, their records) for {build: prerelease}."""
+    records = {
+        f"r{build}": {
+            "file": "a.dmg",
+            "version": build,
+            "build": build,
+            "edSignature": "S",
+            "length": 5,
+            "minimumSystemVersion": "13.0",
+        }
+        for build in builds
+    }
+    return [
+        {
+            "draft": False,
+            "prerelease": pre,
+            "published_at": "2026-12-26T10:00:00Z",
+            "assets": [
+                {"name": "sparkle.json", "browser_download_url": f"r{build}"},
+                {"name": "a.dmg", "browser_download_url": "d"},
+            ],
+        }
+        for build, pre in builds.items()
+    ], records
+
+
+def test_a_prerelease_is_offered_only_on_the_beta_channel() -> None:
+    """An item without a channel goes to everyone, so the release's own mark is enough."""
+    releases, records = _releases({"26.12.26.1": False, "26.12.26.1.57": True})
+    beta, stable = (
+        _load("make_appcast").appcast(releases, records.get).split("<item>")[1:]
+    )
+    assert "26.12.26.1.57" in beta
+    assert "<sparkle:channel>beta</sparkle:channel>" in beta
+    assert "sparkle:channel" not in stable
+
+
+def test_test_versions_do_not_push_releases_out_of_the_feed() -> None:
+    builds = {f"26.12.26.1.{n}": True for n in range(20)} | {"26.12.26.1": False}
+    releases, records = _releases(builds)
+    xml = _load("make_appcast").appcast(releases, records.get)
+    assert xml.count("<sparkle:channel>") == 3
+    assert "<sparkle:version>26.12.26.1</sparkle:version>" in xml
+
+
+def test_release_notes_are_the_versions_own_section() -> None:
+    notes = _load("release_notes").notes
+    text = "# Log\n\n## [Unreleased]\n\n- new\n\n## [1.2] - d\n\n- old\n\n## [1.1]\n\n- x\n"
+    assert notes(text, "1.2") == "- old"
+    assert notes(text, "1.2.57", test=True) == "- new"
+    # Just after a version was bumped, nothing is unreleased: say what the version has.
+    assert notes(text.replace("- new\n", ""), "1.2.57", test=True) == "- old"
+    try:
+        notes(text, "9.9")
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("a release without a section must stop")
+
+
 def test_appcast_notes_render_headings_without_hashes() -> None:
     module = _load("make_appcast")
     html = module.notes_html("## What's new\n\n- one\n- two")

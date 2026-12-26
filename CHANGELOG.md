@@ -4,8 +4,13 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Settings has Install test versions: with it the Mac app gets each change as an update before it is in a release. It is off until you turn it on.
+
 ### Fixed
 
+- The buttons beside the selected layer no longer show on top of Settings.
 - In the Mac menus every keyboard shortcut is in the same column at the right edge. Settings and the other commands of the app had theirs further left.
 
 ## [26.12.26.1] - 2026-12-26

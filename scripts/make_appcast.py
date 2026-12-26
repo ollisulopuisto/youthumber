@@ -26,6 +26,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 KEEP = 10
+KEEP_TEST = 3  # test versions, counted apart so they push no release out
 SPARKLE_NS = "http://www.andymatuschak.org/xml-namespaces/sparkle"
 RECORD = "sparkle.json"
 
@@ -93,9 +94,15 @@ def items(releases: list[dict], fetch: Callable[[str], dict]) -> list[dict]:
         record = fetch(assets[RECORD])
         if record.get("file") not in assets:
             continue
-        found.append({**record, "url": assets[record["file"]], "release": rel})
+        # Without a channel an item goes to everyone, so either mark is enough.
+        test = rel.get("prerelease") or "channel" in record
+        found.append(
+            {**record, "url": assets[record["file"]], "release": rel, "test": test}
+        )
     found.sort(key=lambda r: tuple(int(p) for p in r["build"].split(".")), reverse=True)
-    return found[:KEEP]
+    kept = [r for r in found if not r["test"]][:KEEP]
+    kept += [r for r in found if r["test"]][:KEEP_TEST]
+    return [r for r in found if r in kept]
 
 
 def appcast(releases: list[dict], fetch: Callable[[str], dict]) -> str:
@@ -121,6 +128,7 @@ def appcast(releases: list[dict], fetch: Callable[[str], dict]) -> str:
                 f"<sparkle:minimumSystemVersion>{escape(item['minimumSystemVersion'])}"
                 "</sparkle:minimumSystemVersion>"
             ),
+            *(["<sparkle:channel>beta</sparkle:channel>"] if item["test"] else []),
             f"<link>{escape(rel.get('html_url', ''))}</link>",
             f"<description>{escape(notes)}</description>",
             (

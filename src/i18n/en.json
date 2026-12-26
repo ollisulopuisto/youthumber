@@ -433,6 +433,8 @@
   "settings.language": "Language",
   "settings.languageSystem": "Same as the system",
   "settings.languageHelp": "The words change at once. The app menu follows the system’s language.",
+  "settings.testVersions": "Install test versions",
+  "settings.testVersionsHelp": "You get each change before it is released, and it may not work. To see one now, choose Check for updates in the app menu. If you turn this off, the app stays as it is until the next release.",
   "settings.density": "Density",
   "settings.comfortable": "Comfortable",
   "settings.compact": "Compact",

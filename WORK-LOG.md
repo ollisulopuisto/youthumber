@@ -1,5 +1,15 @@
 # Work log
 
+## 2026-12-26: test versions as in-app updates
+
+Every green Mac build of main is published as a prerelease (`beta-26.12.26.1.<run number>`), and the
+last three are kept. Its item in the appcast has `sparkle:channel` beta, which Sparkle 2 skips
+unless the updater's delegate allows it; the choice is in Settings, off by default, in
+NSUserDefaults. The fifth number is above the release and below the next, so a tester moves on to
+releases by themself. What is merged to main therefore reaches testers, signed, without a tag.
+Sparkle does not go back: out of a broken one only by the next one or the release's disk image.
+Not yet run: publishing from main, and an update over the beta channel.
+
 ## 2026-12-26: menu shortcuts in one column
 
 Our key hints were text at a tab stop, 300 points in; macOS puts real keys in a column of their own

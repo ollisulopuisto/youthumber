@@ -31,9 +31,12 @@ def record(dmg: Path, version: str, build: str, signature_line: str) -> dict:
         raise SystemExit(
             f"the signature is for {length} bytes, {dmg.name} has {dmg.stat().st_size}"
         )
-    if not re.fullmatch(r"\d+(\.\d+){3}", build):
+    if not re.fullmatch(r"\d+(\.\d+){3,4}", build):
         raise SystemExit(f"bad build number {build!r} (want CalVer, e.g. 26.12.18.1)")
+    # Five numbers: a test version, which only those who asked for them get.
+    channel = {"channel": "beta"} if build.count(".") == 4 else {}
     return {
+        **channel,
         "file": dmg.name,
         "version": version,
         "build": build,
