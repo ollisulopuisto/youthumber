@@ -43,7 +43,7 @@ beforeEach(async () => {
   })
   vi.spyOn(backgroundRemover, 'remove').mockImplementation((_url, options) => {
     report = options.onProgress
-    return new Promise((resolve) => { finishRemoval = () => resolve({ image: 'data:,cut', mask: 'data:,mask' }) })
+    return new Promise((resolve) => { finishRemoval = (image = 'data:,cut') => resolve({ image, mask: 'data:,mask' }) })
   })
   waiting = []
   compositeFromDataUrls.mockImplementation(
@@ -133,6 +133,39 @@ describe('Undo after the app has worked something out', () => {
     await act(async () => finishRemoval())
     await settle()
     expect(speaker().cutoutUrl).toBeNull()
+  })
+
+  it.each(['old first', 'new first'])('keeps overlapping removals with their photos (%s)', async (order) => {
+    await click('Remove background')
+    const finishOld = finishRemoval
+    const input = host.querySelector('input[type="file"][accept="image/jpeg,image/png,image/webp"]')
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['new'], 'new.png', { type: 'image/png' })] })
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+    await settle()
+    const newSource = speaker().sourceImageUrl
+    expect(newSource).not.toBe('data:,photo')
+    await click('Remove background')
+    const finishNew = finishRemoval
+    expect(finishNew).not.toBe(finishOld)
+    expect(backgroundRemover.remove.mock.calls.map(([url]) => url)).toEqual(['data:,photo', newSource])
+    await act(async () => report(40, 'Cutting new photo'))
+
+    const finish = async (resolve, image) => {
+      await act(async () => resolve(image))
+      await settle()
+    }
+    if (order === 'old first') {
+      await finish(finishOld, 'data:,old-cut')
+      expect(speaker().cutoutUrl).toBeNull()
+      expect(host.textContent).toContain('40%')
+      await finish(finishNew, 'data:,new-cut')
+    } else {
+      await finish(finishNew, 'data:,new-cut')
+      expect(speaker().cutoutUrl).toBe('data:,new-cut')
+      await finish(finishOld, 'data:,old-cut')
+    }
+    expect(speaker()).toMatchObject({ sourceImageUrl: newSource, cutoutUrl: 'data:,new-cut' })
+    expect(host.textContent).not.toContain('40%')
   })
 
   it('takes back a mask slider and the cutout made for it in one step', async () => {
