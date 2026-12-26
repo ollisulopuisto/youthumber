@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import threading
 
 import pytest
@@ -18,6 +19,9 @@ def _fresh_module_state():
     native_menu._drawn.clear()
 
 
+COMMAND, OPTION, SHIFT = 1 << 20, 1 << 19, 1 << 17
+
+
 class FakeItem:
     def __init__(self, title="", action=None, key="", separator=False):
         self._title, self._action, self._key = title, action, key
@@ -29,6 +33,13 @@ class FakeItem:
         self.enabled = True
         self.state = 0
         self.tag_value = 0
+        self.mask = COMMAND
+
+    def setKeyEquivalent_(self, key):
+        self._key = key
+
+    def setKeyEquivalentModifierMask_(self, mask):
+        self.mask = mask
 
     @classmethod
     def alloc(cls):
@@ -311,8 +322,8 @@ def test_the_native_clipboard_items_stay_pywebviews_and_ours_for_them_are_droppe
     run_install(main)
     edit = main.items[2].submenu()
     assert [i.title() for i in edit.items if not i.isSeparatorItem()] == [
-        "Undo" + native_menu.hint_suffix("⌘Z"),
-        "Redo" + native_menu.hint_suffix("⇧⌘Z"),
+        "Undo",
+        "Redo",
         "Cut",
         "Copy",
         "Paste",
@@ -603,6 +614,57 @@ def test_the_bar_is_watched_so_late_duplicates_go_without_another_install():
     readd_pywebview_menus(main)
     seen["watcher"].menuChanged_(None)
     assert titles(main) == ["YouThumber", "Edit", "View"]
+
+
+def test_key_hints_are_in_the_macs_own_column_only_while_a_menu_is_open():
+    """Drawn as text they stood left of the Mac's own ⌘H and ⌘Q. Bound for good they would
+    take keys from text fields, so they are there only while the user looks at the menu."""
+    main = pywebview_menu()
+    spec = [{"id": "edit", "label": "Edit", "items": []}]
+    keys = {"undo": "⌘Z", "redo": "⇧⌘Z", "delete": "⌦", "deselect": "Esc", "help": "?"}
+    spec[0]["items"] = [item(id_, keys=text) for id_, text in keys.items()]
+    run_install(main, spec=spec)
+    drawn = main.items[1].submenu().items[: len(keys)]
+    assert [i.title() for i in drawn] == list(keys)
+    assert [i.keyEquivalent() for i in drawn] == [""] * 5
+    native_menu.show_keys(True)
+    assert [(i.keyEquivalent(), i.mask) for i in drawn] == [
+        ("z", COMMAND),
+        ("z", COMMAND | SHIFT),
+        ("\uf728", 0),
+        ("\x1b", 0),
+        ("?", 0),
+    ]
+    native_menu.show_keys(False)
+    assert [i.keyEquivalent() for i in drawn] == [""] * 5
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="AppKit is macOS-only")
+def test_appkit_shows_and_hides_the_keys_as_a_menu_opens_and_closes():
+    import AppKit
+
+    app = AppKit.NSApplication.sharedApplication()
+    before = app.mainMenu()
+    main = AppKit.NSMenu.alloc().init()
+    top = AppKit.NSMenuItem.alloc().init()
+    top.setSubmenu_(AppKit.NSMenu.alloc().initWithTitle_("YouThumber"))
+    main.addItem_(top)
+    app.setMainMenu_(main)
+    try:
+        spec = [{"id": "app", "label": "", "items": [item("settings", keys="⌘,")]}]
+        assert native_menu.install(
+            spec, lambda payload: None, platform="darwin", main_thread=lambda fn: fn()
+        )
+        settings = next(i for i in top.submenu().itemArray() if i.title() == "settings")
+        post = AppKit.NSNotificationCenter.defaultCenter().postNotificationName_object_
+        assert settings.keyEquivalent() == ""
+        post(AppKit.NSMenuDidBeginTrackingNotification, main)
+        assert settings.keyEquivalent() == ","
+        assert settings.keyEquivalentModifierMask() == AppKit.NSEventModifierFlagCommand
+        post(AppKit.NSMenuDidEndTrackingNotification, main)
+        assert settings.keyEquivalent() == ""
+    finally:
+        app.setMainMenu_(before)
 
 
 def test_the_watcher_defers_pruning_to_the_main_thread_and_its_selector_matches():

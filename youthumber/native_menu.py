@@ -3,8 +3,9 @@
 The page sends its finished menu (``nativeMenu.ts``); this module draws it after
 pywebview's application menu. A native item does nothing by itself: when chosen it hands
 ``{"id"}`` to ``run``, which sends it back to the page to be run by the same
-command the toolbar buttons and keyboard shortcuts use. Key hints are drawn in the title
-but not bound, so ``SHORTCUTS`` stays the single owner of the keys.
+command the toolbar buttons and keyboard shortcuts use. Its key is set only while a menu
+is open: macOS then draws it in the same column as its own, and ``SHORTCUTS`` stays the
+single owner of the keys (a bound ⌘Z would undo the project while the user types).
 
 pywebview's own Edit and View are dismantled: their Cut, Copy, Paste and Select All (a
 text field needs them) replace ours, and Enter Full Screen lands at the end of the View
@@ -37,8 +38,10 @@ _NATIVE_EDIT_ACTIONS = {
 }
 NATIVE_EDIT_IDS = frozenset(_NATIVE_EDIT_ACTIONS.values())
 
-#: Right edge of the key hint in a menu, in points.
-_HINT_TAB = 300.0
+#: Modifier signs in a key hint, as NSEvent modifier flags.
+_MODIFIERS = {"⌘": 1 << 20, "⌥": 1 << 19, "⌃": 1 << 18, "⇧": 1 << 17}
+#: Keys whose sign is not the character AppKit wants (NSDeleteFunctionKey, backspace, escape).
+_KEYS = {"⌦": "\uf728", "⌫": "\x08", "Esc": "\x1b"}
 
 #: Window menu items AppKit runs itself through the responder chain (target is nil):
 #: action and the proper keyEquivalent, no command back to the page. AppKit decides
@@ -53,6 +56,8 @@ _kept: dict[str, list[Any]] = {"edit": [], "view": []}
 #: Ids of the page's menus now on the bar.
 _drawn: set[str] = set()
 _target: Any = None
+#: Our items that have a key, with the key and its modifiers.
+_keyed: list[tuple[Any, str, int]] = []
 
 
 def _text(value: Any) -> str:
@@ -107,9 +112,20 @@ def normalize_spec(raw: Any) -> list[dict]:
     return menus
 
 
-def hint_suffix(keys: str) -> str:
-    """Key hint as text after the title, when the title cannot hold a tab stop."""
-    return f"  {keys}" if keys else ""
+def key_equivalent(keys: str) -> tuple[str, int]:
+    """A key hint ("⇧⌘Z") as AppKit's key and modifier flags."""
+    mask = 0
+    while len(keys) > 1 and keys[0] in _MODIFIERS:
+        mask |= _MODIFIERS[keys[0]]
+        keys = keys[1:]
+    return _KEYS.get(keys, keys.lower()), mask
+
+
+def show_keys(shown: bool) -> None:
+    """Gives our items their keys as a menu opens, and takes them away as it closes."""
+    for node, key, mask in _keyed:
+        node.setKeyEquivalentModifierMask_(mask)
+        node.setKeyEquivalent_(key if shown else "")
 
 
 def dispatch(target: Any, sender: Any) -> None:
@@ -136,27 +152,6 @@ def _make_target(appkit: Any, run: Callable[[dict], None]) -> Any:
     return _target
 
 
-def _titled(appkit: Any, title: str, keys: str) -> tuple[str, Any]:
-    """(plain title, attributed title or None): the hint right-aligned if AppKit can."""
-    if not keys:
-        return title, None
-    try:
-        style = appkit.NSMutableParagraphStyle.alloc().init()
-        stop = appkit.NSTextTab.alloc().initWithTextAlignment_location_options_(
-            appkit.NSTextAlignmentRight, _HINT_TAB, {}
-        )
-        style.setTabStops_([stop])
-        text = appkit.NSMutableAttributedString.alloc().initWithString_(
-            f"{title}\t{keys}"
-        )
-        text.addAttribute_value_range_(
-            appkit.NSParagraphStyleAttributeName, style, (0, len(title) + 1 + len(keys))
-        )
-        return title + hint_suffix(keys), text
-    except Exception:  # noqa: BLE001 - PyObjC attribute typos surface as many error types; a hint is optional
-        return title + hint_suffix(keys), None
-
-
 def _leaf(appkit: Any, entry: dict, target: Any) -> Any:
     if entry["id"] in OS_WINDOW_ACTIONS:
         action, key = OS_WINDOW_ACTIONS[entry["id"]]
@@ -165,12 +160,14 @@ def _leaf(appkit: Any, entry: dict, target: Any) -> Any:
         )
         node.setEnabled_(True)
         return node
-    plain, attributed = _titled(appkit, entry["label"], entry["keys"])
     node = appkit.NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
-        plain, "invoke:", ""
+        entry["label"], "invoke:", ""
     )
-    if attributed is not None:
-        node.setAttributedTitle_(attributed)
+    if entry["keys"]:
+        # The page matches the typed character, so macOS must not show another for the layout.
+        if hasattr(node, "setAllowsAutomaticKeyEquivalentLocalization_"):
+            node.setAllowsAutomaticKeyEquivalentLocalization_(False)
+        _keyed.append((node, *key_equivalent(entry["keys"])))
     node.setTarget_(target)
     node.setRepresentedObject_(json.dumps({"id": entry["id"]}))
     node.setEnabled_(entry["enabled"])
@@ -259,7 +256,8 @@ _watcher: Any = None  # the notification center holds observers weakly
 
 
 def _watch_for_duplicates(appkit: Any, main_thread: Callable) -> None:
-    """Prunes again whenever something adds a top-level menu to the bar. Once per process."""
+    """Prunes again whenever something adds a top-level menu to the bar, and shows our keys
+    while a menu is open. Once per process."""
     global _watcher
     center = getattr(appkit, "NSNotificationCenter", None)
     name = getattr(appkit, "NSMenuDidAddItemNotification", None)
@@ -275,10 +273,25 @@ def _watch_for_duplicates(appkit: Any, main_thread: Callable) -> None:
 
             main_thread(prune)
 
+        # Not deferred: AppKit posts these on the main thread, before the menu is laid out.
+        def menuOpened_(self, note):
+            show_keys(True)
+
+        def menuClosed_(self, note):
+            show_keys(False)
+
     _watcher = YouThumberMenuWatcher.alloc().init()
     center.defaultCenter().addObserver_selector_name_object_(
         _watcher, "menuChanged:", name, None
     )
+    for selector, event in (
+        ("menuOpened:", "NSMenuDidBeginTrackingNotification"),
+        ("menuClosed:", "NSMenuDidEndTrackingNotification"),
+    ):
+        if hasattr(appkit, event):
+            center.defaultCenter().addObserver_selector_name_object_(
+                _watcher, selector, getattr(appkit, event), None
+            )
 
 
 def _build(
@@ -306,6 +319,7 @@ def _build(
 def _remove_ours(main: Any) -> None:
     """Takes away what an earlier draw added: the menus, and the application menu's items."""
     _drawn.clear()
+    _keyed.clear()
     bar = list(main.itemArray())
     for menu in [main, *(i.submenu() for i in bar[:1] if i.submenu() is not None)]:
         for old in [i for i in menu.itemArray() if i.tag() == MENU_TAG]:
