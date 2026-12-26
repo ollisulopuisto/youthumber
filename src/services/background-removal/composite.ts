@@ -54,6 +54,55 @@ export function applyMaskToImageData(
 }
 
 /**
+ * Blurs a mask in place, close to a Gaussian whose standard deviation is `radius` pixels.
+ * Not ctx.filter: WebKit, the Mac app's window, ignores it. Beyond the photo's edges the
+ * mask goes on as it is there, so a person cut off by the frame does not fade out.
+ */
+export function featherMask(rgba: Uint8ClampedArray, width: number, height: number, radius: number): void {
+  const from = new Float32Array(width * height)
+  const to = new Float32Array(width * height)
+  for (let i = 0; i < from.length; i++) from[i] = rgba[i * 4]
+  // Three averages over a sliding window look like a Gaussian and cost the same at any
+  // radius. The window reaches `whole` pixels each way, and the next ones count in `part`:
+  // just enough for the three to spread as much as the Gaussian.
+  const spread = radius * radius
+  const whole = Math.floor((Math.sqrt(4 * spread + 1) - 1) / 2)
+  const part = ((2 * whole + 1) * (spread - whole * (whole + 1))) / (6 * (whole + 1) ** 2 - 2 * spread)
+  const scale = 1 / (2 * whole + 1 + 2 * part)
+  const sums = new Float32Array(width)
+  const row = (y: number) => Math.min(height - 1, Math.max(0, y)) * width
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < height; y++) {
+      const first = y * width
+      const last = first + width - 1
+      let sum = 0
+      for (let k = -whole; k <= whole; k++) sum += from[Math.min(last, Math.max(first, first + k))]
+      for (let i = first; i <= last; i++) {
+        const next = i + whole + 1
+        const after = from[next > last ? last : next]
+        const before = from[i - whole - 1 < first ? first : i - whole - 1]
+        to[i] = (sum + part * (before + after)) * scale
+        sum += after - from[i - whole < first ? first : i - whole]
+      }
+    }
+    // Down the columns, all of a row at a time.
+    sums.fill(0)
+    for (let k = -whole; k <= whole; k++) for (let x = 0, i = row(k); x < width; x++) sums[x] += to[i + x]
+    for (let y = 0; y < height; y++) {
+      const here = y * width
+      const before = row(y - whole - 1)
+      const leaving = row(y - whole)
+      const after = row(y + whole + 1)
+      for (let x = 0; x < width; x++) {
+        from[here + x] = (sums[x] + part * (to[before + x] + to[after + x])) * scale
+        sums[x] += to[after + x] - to[leaving + x]
+      }
+    }
+  }
+  for (let i = 0; i < from.length; i++) rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = from[i]
+}
+
+/**
  * Composites a source image and mask image element into a transparent canvas data URL
  */
 export async function compositeSourceWithMask(
@@ -81,12 +130,9 @@ export async function compositeSourceWithMask(
   const maskCtx = maskCanvas.getContext('2d')
   if (!maskCtx) throw new Error('Could not obtain mask 2D context')
 
-  if (options.feather && options.feather > 0) {
-    maskCtx.filter = `blur(${options.feather}px)`
-  }
-
   maskCtx.drawImage(maskImage as CanvasImageSource, 0, 0, width, height)
   const maskImageData = maskCtx.getImageData(0, 0, width, height)
+  if (options.feather && options.feather > 0) featherMask(maskImageData.data, width, height, options.feather)
 
   if (options.manualMask) {
     // Drawn without the blur so hand edits stay as crisp as the brush made them.

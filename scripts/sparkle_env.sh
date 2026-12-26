@@ -1,6 +1,6 @@
-# Sourced by the dmg workflow before build_dmg.sh turns the Sparkle private key
-# from the repository secret into SPARKLE_PUBLIC_KEY, which stage_bundle.py writes into
-# Info.plist, and drops the private key so nothing the build runs can see it.
+# Sourced by the release workflow before scripts/sign_app.py. Turns the Sparkle private key
+# from the repository secret into SPARKLE_PUBLIC_KEY, which sign_app.py writes into
+# Info.plist, and drops the private key so nothing after it can see it.
 if [ -n "${SPARKLE_ED_PRIVATE_KEY:-}" ]; then
   SPARKLE_PUBLIC_KEY="$(printf '%s' "$SPARKLE_ED_PRIVATE_KEY" \
     | python3 "$(dirname "${BASH_SOURCE[0]}")/sparkle_public_key.py")"

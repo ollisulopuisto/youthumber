@@ -63,23 +63,34 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
   const syncSteps = () =>
     setCanStep({ undo: historyRef.current.canUndo(), redo: historyRef.current.canRedo() })
 
-  const render = useCallback(() => {
+  /** Draws the preview: all of it, or while a stroke is drawn only `box` ({ x, y, w, h } in
+   * photo pixels), as redrawing it all takes longer than a frame. */
+  const render = useCallback((box) => {
     const w = workRef.current
     if (!w) return
-    const { pw, ph, editPrevCtx, edit, srcData, baseData, display } = w
-    editPrevCtx.clearRect(0, 0, pw, ph)
-    editPrevCtx.drawImage(edit, 0, 0, pw, ph)
-    const effective = applyManualEdits(baseData, editPrevCtx.getImageData(0, 0, pw, ph).data)
-    const out = display.createImageData(pw, ph)
+    const { W, H, pw, ph, editPrevCtx, edit, srcCtx, baseCtx, display } = w
+    const kx = pw / W
+    const ky = ph / H
+    // One pixel more on each side: shrinking the photo mixes neighbours.
+    const x = box ? Math.max(0, Math.floor(box.x * kx) - 1) : 0
+    const y = box ? Math.max(0, Math.floor(box.y * ky) - 1) : 0
+    const width = box ? Math.min(pw, Math.ceil((box.x + box.w) * kx) + 1) - x : pw
+    const height = box ? Math.min(ph, Math.ceil((box.y + box.h) * ky) + 1) - y : ph
+    if (width <= 0 || height <= 0) return // painted outside the photo
+    editPrevCtx.clearRect(x, y, width, height)
+    editPrevCtx.drawImage(edit, x / kx, y / ky, width / kx, height / ky, x, y, width, height)
+    const pixels = (ctx) => ctx.getImageData(x, y, width, height).data
+    const effective = applyManualEdits(pixels(baseCtx), pixels(editPrevCtx))
+    const out = srcCtx.getImageData(x, y, width, height)
     for (let i = 0; i < out.data.length; i += 4) {
       const cut = (1 - effective[i] / 255) * 0.65
       const keep = 1 - cut
-      out.data[i] = srcData[i] * keep + 255 * cut
-      out.data[i + 1] = srcData[i + 1] * keep
-      out.data[i + 2] = srcData[i + 2] * keep
+      out.data[i] = out.data[i] * keep + 255 * cut
+      out.data[i + 1] *= keep
+      out.data[i + 2] *= keep
       out.data[i + 3] = 255
     }
-    display.putImageData(out, 0, 0)
+    display.putImageData(out, x, y)
   }, [])
 
   const redrawEdit = useCallback(() => {
@@ -118,7 +129,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
           const c = canvasOf(pw, ph)
           const ctx = c.getContext('2d', { willReadFrequently: true })
           ctx.drawImage(img, 0, 0, pw, ph)
-          return ctx.getImageData(0, 0, pw, ph).data
+          return ctx
         }
         // Sized before the context is used: changing a canvas's size later would wipe it.
         displayRef.current.width = pw
@@ -133,8 +144,8 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
           editCtx: edit.getContext('2d'),
           editPrev,
           editPrevCtx: editPrev.getContext('2d', { willReadFrequently: true }),
-          srcData: small(src),
-          baseData: small(mask),
+          srcCtx: small(src),
+          baseCtx: small(mask),
           initial,
           display,
         }
@@ -173,6 +184,15 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
     return { x: (e.clientX - rect.left) * k, y: (e.clientY - rect.top) * k, k }
   }
 
+  /** Redraws what a brush of `width` covers on its way from `a` to `b`. */
+  const renderStroke = (a, b, width) =>
+    render({
+      x: Math.min(a.x, b.x) - width / 2,
+      y: Math.min(a.y, b.y) - width / 2,
+      w: Math.abs(a.x - b.x) + width,
+      h: Math.abs(a.y - b.y) + width,
+    })
+
   const onPointerDown = (e) => {
     if (!workRef.current || e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -180,7 +200,7 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
     liveRef.current = { mode, size: size * k, points: [{ x, y }], drawn: 0 }
     paintStroke(workRef.current.editCtx, liveRef.current)
     liveRef.current.drawn = 1
-    render()
+    renderStroke({ x, y }, { x, y }, size * k)
   }
 
   const onPointerMove = (e) => {
@@ -189,10 +209,12 @@ function MaskBrushModal({ speaker, onApply, onClose }) {
     setCursor({ x: e.clientX - rect.left, y: e.clientY - rect.top })
     if (!liveRef.current) return
     const { x, y } = toPhoto(e)
-    liveRef.current.points.push({ x, y })
-    paintStroke(workRef.current.editCtx, liveRef.current, liveRef.current.drawn)
-    liveRef.current.drawn = liveRef.current.points.length
-    render()
+    const stroke = liveRef.current
+    const from = stroke.points.at(-1)
+    stroke.points.push({ x, y })
+    paintStroke(workRef.current.editCtx, stroke, stroke.drawn)
+    stroke.drawn = stroke.points.length
+    renderStroke(from, { x, y }, stroke.size)
   }
 
   const endStroke = () => {

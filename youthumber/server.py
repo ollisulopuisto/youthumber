@@ -31,6 +31,7 @@ from .actions import (
 )
 from .appnap import hold as appnap_hold
 from .csp import policy
+from .diagnostics import app_version
 from .faces import HAS_FACES, detect_faces
 from .ffmpegframes import EXTRA_VIDEO_SUFFIXES
 from .matting import MATTER, MODEL, warm_up
@@ -318,7 +319,7 @@ def create_app(
         lifespan=lifespan,
         title="YouThumber",
         description="Local-first YouTube thumbnail editor API & Web Studio",
-        version="26.11.5.1",
+        version=app_version(),
     )
 
     content_security_policy = policy(desktop)
@@ -689,7 +690,7 @@ def create_app(
         return dict(job)
 
     @app.post("/grab-frame")
-    async def grab_frame(req: GrabFrameRequest) -> JSONResponse:
+    def grab_frame(req: GrabFrameRequest) -> JSONResponse:
         video_path = resolve_video_path(req.path)
         if not HAS_AVFOUNDATION:
             raise HTTPException(

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Fetch Sparkle, the Mac app updater, into a folder: Sparkle.framework (embedded
-# in YouThumber.app by scripts/build_binaries.py) and bin/sign_update (the release workflow signs each
+# in YouThumber.app by scripts/sign_app.py) and bin/sign_update (the release workflow signs each
 # .dmg with it).
 #
 #   scripts/fetch_sparkle.sh <folder>

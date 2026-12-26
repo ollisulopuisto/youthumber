@@ -34,10 +34,6 @@ export interface SpeakerState {
   manualMaskUrl?: string | null
   /** Missing means on. Lets the hand edits be compared against the plain automatic cutout. */
   manualMaskEnabled?: boolean
-  isProcessing: boolean
-  processingProgress: number
-  processingStatus?: string
-  error?: string | null
   visible: boolean
   transform: TransformState
   /** The user moved or resized this speaker, so auto-framing after a background removal leaves them be. */

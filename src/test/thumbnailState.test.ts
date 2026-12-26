@@ -106,7 +106,6 @@ describe('Thumbnail State Management', () => {
       cutoutUrl: 'cutout-url',
       maskUrl: 'mask-url',
       removerId: 'coreml-local',
-      isProcessing: false,
     })
   })
 

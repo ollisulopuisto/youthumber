@@ -7,7 +7,6 @@ executables / application bundles using PyInstaller.
 from __future__ import annotations
 
 import argparse
-import os
 import platform
 import plistlib
 import shutil
@@ -60,26 +59,7 @@ def project_version() -> str:
         return tomllib.load(f)["project"]["version"]
 
 
-FEED_URL = (
-    "https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml"
-)
-
-
-def sparkle_public_key() -> str:
-    """The key comes from the release secret (scripts/sparkle_env.sh); never committed."""
-    return os.environ.get("SPARKLE_PUBLIC_KEY", "").strip()
-
-
-def _sign(target: Path, identity: str | None, run) -> None:
-    cmd = ["codesign", "--force", "--options", "runtime"]
-    if identity:
-        cmd += ["--timestamp", "--sign", identity]
-    else:
-        cmd += ["--sign", "-"]
-    run([*cmd, str(target)], check=True)
-
-
-def slim(app: Path, identity: str | None, run=subprocess.run) -> None:
+def slim(app: Path, run=subprocess.run) -> None:
     """Takes out what the packaged app carries but never uses. Before the app is signed.
 
     Local symbols, which only a debugger reads, are a quarter of libtorch. Stripping
@@ -101,59 +81,14 @@ def slim(app: Path, identity: str | None, run=subprocess.run) -> None:
             if f.read(4) != _MACHO_64:
                 continue
         run(["strip", "-x", str(path)], check=True)
-        _sign(path, identity, run)
-
-
-def bundle_sparkle(
-    app: Path,
-    framework: Path | None,
-    public_key: str,
-    identity: str | None,
-    run=subprocess.run,
-) -> bool:
-    """Embeds Sparkle.framework and stamps the update settings into Info.plist.
-
-    Inert (returns False) without the framework or a public key. The framework goes
-    to Contents/Library/Frameworks, not Contents/Frameworks, where packagers sign in
-    parallel and race Sparkle's nested code. An app outside the sandbox needs no XPC
-    services. Nested code is signed inside-out, without --deep, before the caller signs
-    the outer app.
-    """
-    key = public_key.strip()
-    if not key or framework is None:
-        print("==> Sparkle skipped (no public key or framework): updates off.")
-        return False
-    target = app / "Contents" / "Library" / "Frameworks" / "Sparkle.framework"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    run(["ditto", str(framework), str(target)], check=True)
-    version = target / "Versions" / "B"
-    # The pinned distribution points the top-level XPCServices link at the
-    # versioned directory. Remove both so the signed app has no dangling link.
-    for xpc in (target / "XPCServices", version / "XPCServices"):
-        if xpc.is_symlink():
-            xpc.unlink()
-        elif xpc.exists():
-            shutil.rmtree(xpc)
-    for item in (version / "Autoupdate", version / "Updater.app", target):
-        _sign(item, identity, run)
-    run(["codesign", "--verify", "--deep", "--strict", str(target)], check=True)
-    licence = framework.parent / "LICENSE"
-    if licence.exists():
-        dest = app / "Contents" / "Resources" / "licenses" / "sparkle"
-        dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy(licence, dest / "LICENSE")
-    plist_path = app / "Contents" / "Info.plist"
-    info = plistlib.loads(plist_path.read_bytes())
-    info["SUFeedURL"] = FEED_URL
-    info["SUPublicEDKey"] = key
-    info["SUEnableAutomaticChecks"] = True
-    plist_path.write_bytes(plistlib.dumps(info))
-    print("✓ Sparkle bundled.")
-    return True
+        run(["codesign", "--force", "--sign", "-", str(path)], check=True)
 
 
 def stamp_version(app: Path) -> None:
-    """Puts the CalVer version and the languages in Info.plist, and restores the signature."""
+    """Puts the CalVer version and the languages in Info.plist, and restores the signature.
+
+    It is good for this Mac only. A release is signed on another machine, which has the
+    keys and runs no packages (scripts/sign_app.py)."""
     plist_path = app / "Contents" / "Info.plist"
     info = plistlib.loads(plist_path.read_bytes())
     info["CFBundleShortVersionString"] = project_version()
@@ -162,27 +97,7 @@ def stamp_version(app: Path) -> None:
     info["CFBundleDevelopmentRegion"] = "en"
     info["CFBundleLocalizations"] = ["en", "fi"]
     plist_path.write_bytes(plistlib.dumps(info))
-    identity = os.environ.get("APPLE_SIGNING_IDENTITY")
-    if identity:
-        # The collected binaries were signed by PyInstaller with this identity.
-        # Only the app bundle's outer signature needs to be refreshed here.
-        subprocess.run(
-            [
-                "codesign",
-                "--force",
-                "--options",
-                "runtime",
-                "--timestamp",
-                "--sign",
-                identity,
-                str(app),
-            ],
-            check=True,
-        )
-    else:
-        subprocess.run(
-            ["codesign", "--force", "--deep", "-s", "-", str(app)], check=True
-        )
+    subprocess.run(["codesign", "--force", "--deep", "-s", "-", str(app)], check=True)
 
 
 def pyinstaller_command() -> list:
@@ -272,9 +187,6 @@ def pyinstaller_command() -> list:
         cmd.extend(["--hidden-import", "transformers"])
         for module in MAC_UNUSED:
             cmd.extend(["--exclude-module", module])
-        identity = os.environ.get("APPLE_SIGNING_IDENTITY")
-        if identity:
-            cmd.extend(["--codesign-identity", identity])
     elif sys.platform == "win32":
         cmd.extend(
             [
@@ -307,14 +219,7 @@ def run_pyinstaller() -> None:
 
     if sys.platform == "darwin":
         app = RELEASE_DIR / "YouThumber.app"
-        slim(app, os.environ.get("APPLE_SIGNING_IDENTITY"))
-        env_fw = os.environ.get("SPARKLE_FRAMEWORK")
-        bundle_sparkle(
-            app,
-            Path(env_fw) if env_fw else None,
-            sparkle_public_key(),
-            os.environ.get("APPLE_SIGNING_IDENTITY"),
-        )
+        slim(app)
         stamp_version(app)
     print("✓ PyInstaller build complete.")
 

@@ -1,6 +1,7 @@
 import { memo, useRef } from 'react'
 import { useDesktopVideoScanAvailable } from '../../services/videoScan'
 import { positionLabels } from '../../modules/thumbnail/layouts'
+import { fitPhoto } from '../../modules/thumbnail/fitPhoto'
 import Icon from '../Icon'
 import MattingModelBanner from './MattingModelBanner'
 import { buttonText } from '../../modules/commands/buttonText'
@@ -29,11 +30,16 @@ function PhotoIcon({ className }) {
   )
 }
 
-function readFileAsDataUrl(e, callback) {
+/** Hands the chosen photo over as a data URL, no larger than a project needs. */
+function readPhoto(e, callback) {
   const file = e.target.files?.[0]
   if (!file) return
   const reader = new FileReader()
-  reader.onload = (event) => callback(event.target.result)
+  reader.onload = async ({ target: { result } }) => {
+    // One the browser cannot open goes on as it is, and shows as missing on the card.
+    const photo = await fitPhoto(result).catch(() => ({ url: result }))
+    callback(photo.url)
+  }
   reader.readAsDataURL(file)
   e.target.value = ''
 }
@@ -42,6 +48,7 @@ function readFileAsDataUrl(e, callback) {
 // so edits elsewhere in the project skip it.
 const SpeakerCard = memo(function SpeakerCard({
   speaker,
+  removal, // { progress, status } while the background is being removed
   index,
   count,
   videoScanAvailable,
@@ -176,16 +183,16 @@ const SpeakerCard = memo(function SpeakerCard({
             </div>
           </div>
 
-          {speaker.isProcessing ? (
+          {removal ? (
             <div className="flex flex-col gap-1 mt-1">
               <div className="flex justify-between text-xs text-accent-text font-medium">
-                <span>{speaker.processingStatus || t('speaker.removing')}</span>
-                <span>{speaker.processingProgress}%</span>
+                <span>{removal.status || t('speaker.removing')}</span>
+                <span>{removal.progress}%</span>
               </div>
               <div className="w-full bg-surface-active h-1.5 rounded-pill overflow-hidden">
                 <div
                   className="bg-accent h-full"
-                  style={{ width: `${speaker.processingProgress}%` }}
+                  style={{ width: `${removal.progress}%` }}
                 />
               </div>
             </div>
@@ -226,7 +233,7 @@ const SpeakerCard = memo(function SpeakerCard({
             </div>
           )}
 
-          {speaker.maskUrl && !speaker.isProcessing && (
+          {speaker.maskUrl && !removal && (
             <div className="flex flex-col gap-1.5">
               <button
                 onClick={() => onEditMask?.(speaker.id)}
@@ -255,7 +262,7 @@ const SpeakerCard = memo(function SpeakerCard({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         className="hidden"
-        onChange={(e) => readFileAsDataUrl(e, (dataUrl) => onUploadSpeakerSource(speaker.id, dataUrl))}
+        onChange={(e) => readPhoto(e, (dataUrl) => onUploadSpeakerSource(speaker.id, dataUrl))}
       />
     </div>
   )
@@ -263,6 +270,7 @@ const SpeakerCard = memo(function SpeakerCard({
 
 function SpeakerSlotsPanel({
   project,
+  removalOf = () => undefined,
   onUploadSpeakerSource,
   onTriggerRemoveBackground,
   onAutoFrameSpeaker,
@@ -310,6 +318,7 @@ function SpeakerSlotsPanel({
           <SpeakerCard
             key={speaker.id}
             speaker={speaker}
+            removal={removalOf(speaker)}
             index={index}
             count={project.speakers.length}
             videoScanAvailable={videoScanAvailable}
@@ -360,7 +369,7 @@ function SpeakerSlotsPanel({
             >
               <PhotoIcon className="w-6 h-6 text-ink-secondary" />
               <span className="text-sm font-medium text-ink-secondary">{buttonText(t('speaker.uploadBackground'))}</span>
-              <span className="text-xs text-ink-tertiary">{t('speaker.backgroundFits')}</span>
+              <span className="text-xs text-ink-tertiary">{t('speaker.backgroundFits', { size: `${project.canvas.width}×${project.canvas.height}` })}</span>
             </button>
           )}
 
@@ -369,7 +378,7 @@ function SpeakerSlotsPanel({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="hidden"
-            onChange={(e) => readFileAsDataUrl(e, onUploadBackgroundImage)}
+            onChange={(e) => readPhoto(e, onUploadBackgroundImage)}
           />
         </div>
       </div>

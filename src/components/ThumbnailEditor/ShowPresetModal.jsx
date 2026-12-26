@@ -186,7 +186,7 @@ function ShowPresetModal({ currentProject, onApplyShow, onClose }) {
                     {item.name}
                   </span>
                   <span className="text-xs px-1.5 py-0.5 rounded-sm bg-surface-raised text-ink-secondary tabular-nums border border-line">
-                    {item.speakerCount} {item.speakerCount === 1 ? 'speaker' : 'speakers'}
+                    {t('toolbar.speakerCount', { count: item.speakerCount })}
                   </span>
                 </div>
 

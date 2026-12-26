@@ -27,3 +27,17 @@ describe('session undo tree', () => {
     tree.undo(); expect(tree.value).toEqual({ image, text: 'old' })
   })
 })
+
+describe('a result that comes after its edit', () => {
+  it('changes the states made since the work began, and adds no step', () => {
+    const tree = new UndoTree(0)
+    tree.commit(1); tree.commit(2)
+    const since = tree.head
+    tree.commit(3)
+    tree.amend(since, (value: number, isHead: boolean) => (isHead ? value + 0.5 : value + 0.1))
+    expect(tree.value).toBe(3.5)
+    tree.undo(); expect(tree.value).toBe(2.1)
+    tree.undo(); expect(tree.value).toBe(1)
+    expect(tree.nodes.size).toBe(4)
+  })
+})

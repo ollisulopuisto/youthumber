@@ -60,10 +60,8 @@ def _bundle_version() -> str | None:
 
 
 def app_version() -> str:
-    """Best available version: packaged bundle, installed metadata, then the constant."""
-    from . import __version__
-
-    return _bundle_version() or _metadata_version() or __version__
+    """Best available version: packaged bundle, then installed metadata."""
+    return _bundle_version() or _metadata_version() or "unknown"
 
 
 def _log_base_dir() -> Path:

@@ -1,5 +1,6 @@
 /** Session-only undo. Nodes retain immutable project values with structural sharing.
- * No pruning or grouping: every accepted change has its own reachable node.
+ * No pruning or grouping: every accepted change has its own reachable node. What the app
+ * works out for a change (a cutout, a place) goes into that change's node: `amend`.
  */
 export class UndoTree {
   constructor(value) {
@@ -17,6 +18,12 @@ export class UndoTree {
     this.nodes.set(id, { id, parent: this.head, value })
     this.preferred.set(this.head, id)
     this.head = id
+  }
+  /** Runs `update(value, isHead)` on every state from node `since` on; adds no step. */
+  amend(since, update) {
+    for (const node of this.nodes.values()) {
+      if (node.id >= since) node.value = update(node.value, node.id === this.head)
+    }
   }
   undo() {
     const parent = this.nodes.get(this.head).parent

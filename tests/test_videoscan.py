@@ -218,6 +218,33 @@ def test_health_reports_video_scan_capability(client: TestClient) -> None:
     assert "hasVideoScan" in res.json()
 
 
+def test_the_app_answers_while_a_frame_is_being_picked(monkeypatch) -> None:
+    """Decoding and packing a 4K frame takes seconds, and nothing else got through."""
+    picking, answered = threading.Event(), threading.Event()
+    in_time = []
+
+    def slow_grab(*_args) -> str:
+        picking.set()
+        in_time.append(answered.wait(3))
+        return "data:,frame"
+
+    monkeypatch.setattr("youthumber.server.HAS_AVFOUNDATION", True)
+    monkeypatch.setattr("youthumber.server.resolve_video_path", Path)
+    monkeypatch.setattr("youthumber.server.grab_frame_at_time", slow_grab)
+    # One client for both, so that they share the server's event loop.
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+        body = {"path": "/tmp/a.mp4", "timestampSeconds": 0}
+        request = threading.Thread(
+            target=client.post, args=("/grab-frame",), kwargs={"json": body}
+        )
+        request.start()
+        assert picking.wait(3)
+        assert client.get("/health").status_code == 200
+        answered.set()
+        request.join()
+    assert in_time == [True]
+
+
 def test_grab_frame_rejects_missing_file(client: TestClient) -> None:
     res = client.post(
         "/grab-frame",
