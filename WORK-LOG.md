@@ -1,5 +1,14 @@
 # Work log
 
+## 2026-12-26: version 26.12.26.1, faster cutouts and Undo in whole steps
+
+Releases #229 and #230. The build with separate signing was tried by hand on the branch: 154
+libraries, Sparkle and the app signed by `scripts/sign_app.py`, notarized, and the app installed
+from the disk image passed Gatekeeper and its self-test. The `publish` job runs only for a tag, so
+this version is its first real run. If it fails, the signed disk image is still in the run's
+artifacts. Not yet tried by a person on a Mac: Feather in WebKit, Undo after a removal, and the
+new times. Tag `v26.12.26.1` is created by hand.
+
 ## 2026-12-25: faster cutouts, and Undo in whole steps
 
 Measured on Linux, so the seconds differ on a Mac: a whole `/remove` request went from 1.6 to

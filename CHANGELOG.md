@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.26.1] - 2026-12-26
+
 ### Changed
 
 - Removing a background is about four to six times faster after the person has been found, most of all with photos from a phone.
