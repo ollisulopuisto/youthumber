@@ -55,6 +55,27 @@ it('shows the choice even when the language stays the same', () => {
   }
 })
 
+it('offers test versions only where the app can update itself, and shows what the app says', async () => {
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull()
+  const api = { test_versions: vi.fn(async () => false), set_test_versions: vi.fn(async (on) => on) }
+  window.pywebview = { api }
+  try {
+    act(() => root.unmount())
+    root = createRoot(container)
+    await act(async () => root.render(h(SettingsView, { onClose })))
+    const box = container.querySelector('input[type="checkbox"]')
+    expect(box.checked).toBe(false)
+    await act(async () => box.click())
+    expect(api.set_test_versions).toHaveBeenCalledWith(true)
+    expect(box.checked).toBe(true)
+    api.set_test_versions.mockResolvedValue(true)
+    await act(async () => box.click())
+    expect(box.checked).toBe(true)
+  } finally {
+    delete window.pywebview
+  }
+})
+
 it('changes the density at once and remembers it', () => {
   act(() => byText('Appearance').click())
   expect(container.querySelector('h1').textContent).toBe('Appearance')

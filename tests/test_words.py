@@ -48,6 +48,8 @@ def test_the_app_declares_its_languages(tmp_path, monkeypatch):
     plist.parent.mkdir(parents=True)
     plist.write_bytes(plistlib.dumps({"CFBundleName": "YouThumber"}))
     monkeypatch.setattr(build_binaries.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setenv("YOUTHUMBER_BUILD", "26.12.26.1.57")
     build_binaries.stamp_version(tmp_path / "YouThumber.app")
     info = plistlib.loads(plist.read_bytes())
+    assert info["CFBundleVersion"] == "26.12.26.1.57"
     assert info["CFBundleLocalizations"] == sorted(words.WORDS)

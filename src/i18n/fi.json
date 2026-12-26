@@ -433,6 +433,8 @@
   "settings.language": "Kieli",
   "settings.languageSystem": "Sama kuin järjestelmässä",
   "settings.languageHelp": "Tekstit vaihtuvat heti. Sovellusvalikko seuraa järjestelmän kieltä.",
+  "settings.testVersions": "Asenna testiversiot",
+  "settings.testVersionsHelp": "Saat jokaisen muutoksen ennen julkaisua, eikä se välttämättä toimi. Uusimman saat heti sovellusvalikon kohdasta Tarkista päivitykset. Jos otat tämän pois, sovellus pysyy ennallaan seuraavaan julkaisuun asti.",
   "settings.density": "Tiheys",
   "settings.comfortable": "Väljä",
   "settings.compact": "Tiivis",

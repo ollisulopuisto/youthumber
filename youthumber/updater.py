@@ -10,6 +10,8 @@ own windows and replaces the app. This module only wires it up:
   nothing and says why;
 - it adds "Check for Updates…" to the application menu and starts Sparkle's own schedule
   of automatic checks;
+- test versions, built from every change to the app, are on the feed's ``beta`` channel,
+  which Sparkle reads only if the user asked for them in Settings;
 - it never raises and never stalls the window: any failure is logged and the app runs
   without updates.
 
@@ -33,6 +35,14 @@ FRAMEWORK = Path("Contents") / "Library" / "Frameworks" / "Sparkle.framework"
 
 #: Kept alive for the whole run: a collected controller stops checking.
 _controller: Any = None
+#: Sparkle does not keep its delegate alive; this does.
+_delegate: Any = None
+_appkit: Any = None
+_main_thread: Any = None
+
+#: The channel of the test versions (scripts/make_appcast.py), and the user's choice of them.
+CHANNEL = "beta"
+_DEFAULTS_KEY = "TestVersions"
 
 
 def configuration(info: Mapping[str, Any] | None) -> tuple[str, str] | None:
@@ -67,6 +77,39 @@ def _add_menu_item(appkit: Any, controller: Any) -> None:
     item.setTarget_(controller)
     # Right after "About", where Mac apps keep it.
     menu.insertItem_atIndex_(item, 1 if menu.numberOfItems() > 0 else 0)
+
+
+def _chosen(appkit: Any) -> bool:
+    return bool(appkit.NSUserDefaults.standardUserDefaults().boolForKey_(_DEFAULTS_KEY))
+
+
+def _make_delegate(appkit: Any) -> Any:
+    """What Sparkle asks for the channels it may read, on every check."""
+    global _delegate
+    if _delegate is None:
+
+        class YouThumberUpdaterDelegate(appkit.NSObject):
+            def allowedChannelsForUpdater_(self, updater):
+                return appkit.NSSet.setWithArray_([CHANNEL] if _chosen(appkit) else [])
+
+        _delegate = YouThumberUpdaterDelegate.alloc().init()
+    return _delegate
+
+
+def test_versions() -> bool | None:
+    """Whether the user takes test versions; None when this app does not update itself."""
+    return None if _controller is None or _delegate is None else _chosen(_appkit)
+
+
+def set_test_versions(on: bool) -> bool | None:
+    """Keeps the choice and lets Sparkle check anew with it. Returns what is now chosen."""
+    if _controller is None or _delegate is None:
+        return None
+    _appkit.NSUserDefaults.standardUserDefaults().setBool_forKey_(
+        on is True, _DEFAULTS_KEY
+    )
+    _main_thread(lambda: _controller.updater().resetUpdateCycle())
+    return _chosen(_appkit)
 
 
 def install(
@@ -116,15 +159,20 @@ def install(
     done = threading.Event()
 
     def work() -> None:
-        global _controller
+        global _controller, _appkit, _main_thread
         try:
             objc.loadBundle("Sparkle", {}, bundle_path=str(framework))
+            try:
+                _make_delegate(appkit)
+            except Exception as exc:  # noqa: BLE001 - releases must still reach the app
+                log.warning("No choice of test versions (%s).", exc)
             cls = objc.lookUpClass("SPUStandardUpdaterController")
             controller = (
                 cls.alloc().initWithStartingUpdater_updaterDelegate_userDriverDelegate_(
-                    True, None, None
+                    True, _delegate, None
                 )
             )
+            _appkit, _main_thread = appkit, main_thread
             _controller = controller
             result["state"] = "started"
             try:

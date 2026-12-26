@@ -43,7 +43,7 @@ def test_release_notes_come_from_the_changelog_not_generated() -> None:
     block = _job_block("publish")
     assert "body_path:" in block
     assert "generate_release_notes: true" not in block
-    assert "CHANGELOG.md" in block
+    assert "scripts/release_notes.py" in block
 
 
 def test_publishing_a_release_triggers_the_appcast_workflow() -> None:
@@ -87,7 +87,20 @@ def test_only_publishing_can_write_to_the_repository() -> None:
         name for name, block in _jobs().items() if re.search(r": write\b", block)
     ]
     assert writers == ["publish"]
-    assert "startsWith(github.ref, 'refs/tags/v')" in _job_block("publish")
+    condition = _job_block("publish").split("runs-on:")[0]
+    assert "startsWith(github.ref, 'refs/tags/v')" in condition
+    # Test versions come from main only: a build started by hand on a branch publishes nothing.
+    assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in condition
+
+
+def test_what_main_publishes_is_a_prerelease() -> None:
+    """Without the mark, GitHub calls it the latest release and Sparkle offers it to all."""
+    block = _job_block("publish")
+    assert "prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}" in block
+    assert "format('beta-{0}', needs.build-macos.outputs.build)" in block
+    # Only test versions are ever deleted.
+    assert 'startswith("beta-")' in block
+    assert block.index("gh release delete") < block.index("appcast.yml")
 
 
 def test_the_signed_app_is_started_before_it_is_published() -> None:

@@ -95,6 +95,8 @@ def test_the_page_reaches_what_it_uses(window):
         "save_image_to",
         "pick_video_file",
         "set_native_menu",
+        "test_versions",
+        "set_test_versions",
     }
 
 
