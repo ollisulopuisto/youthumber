@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+<channel>
+<title>YouThumber</title>
+<item>
+<title>YouThumber 26.12.26.1.322</title>
+<pubDate>Sat, 26 Dec 2026 14:55:17 +0000</pubDate>
+<sparkle:version>26.12.26.1.322</sparkle:version>
+<sparkle:shortVersionString>26.12.26.1.322</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<sparkle:channel>beta</sparkle:channel>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/beta-26.12.26.1.322</link>
+<description>&lt;p&gt;&lt;b&gt;Added&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Settings has Install test versions: with it the Mac app gets each change as an update before it is in a release. It is off until you turn it on.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The buttons beside the selected layer no longer show on top of Settings.&lt;/li&gt;&lt;li&gt;In the Mac menus every keyboard shortcut is in the same column at the right edge. Settings and the other commands of the app had theirs further left.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/beta-26.12.26.1.322/YouThumber-macOS-arm64.dmg" length="148198195" type="application/octet-stream" sparkle:edSignature="+KKQVfjyln3wPN1DQjmOE7MHKRJ7LVTq3+AGtCwj178fn0IerFZg8/ASGpvUDsrsFTByl7BTLkCJmNiJ250YBg=="/>
+</item>
+<item>
+<title>YouThumber 26.12.26.1</title>
+<pubDate>Sat, 26 Dec 2026 09:09:20 +0000</pubDate>
+<sparkle:version>26.12.26.1</sparkle:version>
+<sparkle:shortVersionString>26.12.26.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.26.1</link>
+<description>&lt;p&gt;&lt;b&gt;Changed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Removing a background is about four to six times faster after the person has been found, most of all with photos from a phone.&lt;/li&gt;&lt;li&gt;Taking a frame from a video is faster, and the rest of the app keeps working meanwhile.&lt;/li&gt;&lt;li&gt;The mask brush follows the pointer without lagging.&lt;/li&gt;&lt;li&gt;New photos, backgrounds and video frames over 2560 pixels are made smaller when they are added. Cutouts and mask sliders take about half the time, and projects are smaller. Pictures already in a project stay as they are.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Feather softens the edge of the cutout. In the Mac app it did nothing.&lt;/li&gt;&lt;li&gt;One Undo takes back a background removal, also where it placed the speaker. It used to go through every step of the progress bar, and could leave the speaker stuck at 100%.&lt;/li&gt;&lt;li&gt;One Undo takes back a step of a mask slider. It took two.&lt;/li&gt;&lt;li&gt;If you change the photo while its background is being removed, the new photo no longer gets the old one's cutout.&lt;/li&gt;&lt;li&gt;The list of shows gives the number of speakers in Finnish too, and a portrait project's background says 720 × 1280.&lt;/li&gt;&lt;li&gt;A project saved while a background was being removed no longer opens with the removal stuck.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.26.1/YouThumber-macOS-arm64.dmg" length="148066393" type="application/octet-stream" sparkle:edSignature="GC9vTrLkLwTDqp682toHx6z3RV4OSDE+orccCpZHx9s4hQPSax2KgO1t6MludBHBe5epHDEUr3UCpfwZzvzjAA=="/>
+</item>
+<item>
+<title>YouThumber 26.12.25.1</title>
+<pubDate>Fri, 25 Dec 2026 19:55:52 +0000</pubDate>
+<sparkle:version>26.12.25.1</sparkle:version>
+<sparkle:shortVersionString>26.12.25.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.25.1</link>
+<description>&lt;p&gt;&lt;b&gt;Changed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The Mac app and its disk image are smaller: parts of PyTorch and transformers that the app never uses are left out, and the image is packed more tightly.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Tab stays inside an open window (elements, mask brush, projects, shows, video frames). It used to go on to the editor behind it.&lt;/li&gt;&lt;li&gt;A layer you have renamed has its new name in the menus and in Check picture too, not only in the layers list.&lt;/li&gt;&lt;li&gt;The arrows in the layers list no longer put a layer below the background, where it could not be seen.&lt;/li&gt;&lt;li&gt;After the page reloads, dropping a video on the window still opens the scan.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Security&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Code in the app's page can write a file only where the Save panel said. It could have written anywhere the user can.&lt;/li&gt;&lt;li&gt;The app's own server answers only the app's own page, not pages of other programs on the same computer.&lt;/li&gt;&lt;li&gt;An imported project is checked: a broken file can no longer make the list of projects unusable, and pictures on the web are refused.&lt;/li&gt;&lt;li&gt;The background model's code runs from a folder of its own on every start, not from a cache shared with other programs.&lt;/li&gt;&lt;li&gt;Only JPG, PNG and WebP photos are decoded. Other kinds could start another program.&lt;/li&gt;&lt;li&gt;The updater, Sparkle, is version 2.11.1. The old one had known holes, one of them a way to administrator rights during an update.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.25.1/YouThumber-macOS-arm64.dmg" length="148083519" type="application/octet-stream" sparkle:edSignature="3yA4+rPjPapJ5uJUh/pVgtvBoaHCE8IdI7V3JQbSCx1UHFEt5TUTNTaxUWYJfjtUFd4TJ8tZbKlyM+mofEvcBQ=="/>
+</item>
+<item>
+<title>YouThumber 26.12.24.1</title>
+<pubDate>Thu, 24 Dec 2026 10:30:13 +0000</pubDate>
+<sparkle:version>26.12.24.1</sparkle:version>
+<sparkle:shortVersionString>26.12.24.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.24.1</link>
+<description>&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Exported pictures are exactly 1920×1080 or 1080×1920. They were one pixel too narrow.&lt;/li&gt;&lt;li&gt;With compact density the controls are as low as they should be, so more fits in the window.&lt;/li&gt;&lt;li&gt;Two different photos can no longer get the same cutout.&lt;/li&gt;&lt;li&gt;The headline always gets its own font. With a slow connection it could stay in the system's font, or be measured with it, until the next edit.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Security&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Other websites can no longer reach the app's own server while the app is open: not read or change show presets, take frames of a video, or start the model's download.&lt;/li&gt;&lt;li&gt;A file that only calls itself a video, such as a playlist, can no longer make ffmpeg fetch other addresses.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.24.1/YouThumber-macOS-arm64.dmg" length="280789122" type="application/octet-stream" sparkle:edSignature="MR9fkv8qn2CAScnCcDLS3Qh7irWRUuT3HcXsJjQKDsciNtNj8bf5AjV/Mm0Kn/6iETfdf+0tHM8sqlIXsmWZBw=="/>
+</item>
+<item>
+<title>YouThumber 26.12.23.3</title>
+<pubDate>Wed, 23 Dec 2026 13:55:42 +0000</pubDate>
+<sparkle:version>26.12.23.3</sparkle:version>
+<sparkle:shortVersionString>26.12.23.3</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.23.3</link>
+<description>&lt;p&gt;&lt;b&gt;Changed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The controls and the picture are told apart: the panels are one light surface, and their buttons have a fill instead of an outline.&lt;/li&gt;&lt;li&gt;A layer's buttons show when you point at it or select it. A hidden layer always shows its crossed-out eye, and an icon says what kind of layer each one is.&lt;/li&gt;&lt;li&gt;The outline and handles of the selected object are white with a dark edge, so they show on any photo.&lt;/li&gt;&lt;li&gt;The accent colour is kept for Export and for what is selected.&lt;/li&gt;&lt;li&gt;Settings has its panes in a toolbar at the top and opens on the one you used last. ⌘1 and ⌘2 choose a pane.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The small bar of commands no longer covers the handle that rotates the object.&lt;/li&gt;&lt;li&gt;A new text layer starts with a Finnish text when the app is in Finnish.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.23.3/YouThumber-macOS-arm64.dmg" length="280687866" type="application/octet-stream" sparkle:edSignature="9w+adWPOBqF+AeKEheb7qt1T0RPoBtQxx0nOcJwYfB+Sjhh1WzYM9C5wM0nA6Oncg4lmM9ER78fXC+AGOVuVBA=="/>
+</item>
+<item>
+<title>YouThumber 26.12.23.2</title>
+<pubDate>Wed, 23 Dec 2026 13:30:57 +0000</pubDate>
+<sparkle:version>26.12.23.2</sparkle:version>
+<sparkle:shortVersionString>26.12.23.2</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.23.2</link>
+<description>&lt;p&gt;&lt;b&gt;Added&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;YouThumber speaks Finnish. It follows the system's language, and Settings has a choice of its own.&lt;/li&gt;&lt;li&gt;Settings (⌘,): the language, and how roomy the window is. Compact shows more at once, with smaller text and controls.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Changed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Every command says what it does: in the tooltip of its button, under the list in the command palette, and in the keyboard shortcuts list. The palette also finds a command by the words of that sentence, and shows an icon for each.&lt;/li&gt;&lt;li&gt;On a Mac, buttons are written in Title Case in English, like the menus.&lt;/li&gt;&lt;li&gt;Buttons, fields and menus are larger and all of one height.&lt;/li&gt;&lt;li&gt;What the photo tools are doing, and what went wrong, is told in plain words.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;The small bar of commands sits above the selected object again, not on top of it.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.23.2/YouThumber-macOS-arm64.dmg" length="280805150" type="application/octet-stream" sparkle:edSignature="cF1766MmVUKtER1NG8Bl/SQQqnqIrsq9Yngr9fEdJlL9kYCZ5/MAuwHO0QI7AsihOiuorLEOvEH55LUGoF3QDA=="/>
+</item>
+<item>
+<title>YouThumber 26.12.22.1</title>
+<pubDate>Tue, 22 Dec 2026 19:01:57 +0000</pubDate>
+<sparkle:version>26.12.22.1</sparkle:version>
+<sparkle:shortVersionString>26.12.22.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.22.1</link>
+<description>&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Portrait phone photos no longer come out sideways when the background is removed, and "Match head sizes" measures them correctly.&lt;/li&gt;&lt;li&gt;A speaker you have moved or resized keeps that place and size when the remover runs again or the photo is replaced. "Auto-frame" still puts them back in their slot.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.22.1/YouThumber-macOS-arm64.dmg" length="293903988" type="application/octet-stream" sparkle:edSignature="654zAENNLSNDouuYekqEfPofY0p6Mbsi2iCM9kCf5L2OHZYekhqyGQibjpyFplRCUtXrCmo8oUpADffnMR5MBA=="/>
+</item>
+<item>
+<title>YouThumber 26.12.20.1</title>
+<pubDate>Sun, 20 Dec 2026 16:30:20 +0000</pubDate>
+<sparkle:version>26.12.20.1</sparkle:version>
+<sparkle:shortVersionString>26.12.20.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.20.1</link>
+<description>&lt;p&gt;&lt;b&gt;Added&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Match head sizes: scales every speaker so their heads are the same size on the canvas, each head staying where it is. Face sizes come from Apple Vision on the engine (macOS); the face on a speaker's cutout is theirs even when the photo holds several people. Button above the speaker cards, and in the command palette and View menu.&lt;/li&gt;&lt;li&gt;Layers can be renamed: double-click a layer's name or press F2. An empty name restores the default; a speaker layer edits the speaker's own name.&lt;/li&gt;&lt;li&gt;Clicking a speaker card under the canvas selects that speaker's layer for moving and adjusting.&lt;/li&gt;&lt;li&gt;The mask refinement ("Edit mask by hand…") moved to the speaker card, next to Re-run remover.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Fixed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Swapping one host's photo no longer re-frames the other hosts; only that host is placed again.&lt;/li&gt;&lt;li&gt;A layer's custom name is removed together with the layer.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.20.1/YouThumber-macOS-arm64.dmg" length="293919055" type="application/octet-stream" sparkle:edSignature="VMTUOgTo/aXNYW0oMFp7cveFNBBWkvrgM2LXHKt0AVAkVhB+Cw2XvY/odnYKLW1AocEbGD95fUW3V8qdQGTwDg=="/>
+</item>
+<item>
+<title>YouThumber 26.12.18.3</title>
+<pubDate>Sat, 19 Dec 2026 14:23:09 +0000</pubDate>
+<sparkle:version>26.12.18.3</sparkle:version>
+<sparkle:shortVersionString>26.12.18.3</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.18.3</link>
+<description>&lt;ul&gt;&lt;li&gt;The Mac installer image is built more reliably.&lt;/li&gt;&lt;li&gt;The update window shows these release notes, and the update feed refreshes itself after each release.&lt;/li&gt;&lt;/ul&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.18.3/YouThumber-macOS-arm64.dmg" length="293769936" type="application/octet-stream" sparkle:edSignature="9RkawA93/7VJCDJGgTPfR0y/kMlJyL9VR6nchH9Dkcgfr5YivxWH9ooqKpmA8kEQxpIUhU9NklFIfG/2JZq5AQ=="/>
+</item>
+<item>
+<title>YouThumber 26.12.18.1</title>
+<pubDate>Fri, 18 Dec 2026 20:04:08 +0000</pubDate>
+<sparkle:version>26.12.18.1</sparkle:version>
+<sparkle:shortVersionString>26.12.18.1</sparkle:shortVersionString>
+<sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+<link>https://github.com/ollisulopuisto/youthumber/releases/tag/v26.12.18.1</link>
+<description>&lt;p&gt;&lt;b&gt;What's Changed&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Blend hand-painted edits into the existing mask buffer by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/189&lt;/li&gt;&lt;li&gt;feat: Sparkle-päivitystuen perusta (passiivinen ilman avainta) by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/191&lt;/li&gt;&lt;li&gt;chore: bump version to 26.12.18.1 by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/192&lt;/li&gt;&lt;li&gt;Fix strict macOS signing after Sparkle bundling by @ollisulopuisto in https://github.com/ollisulopuisto/youthumber/pull/194&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;b&gt;Full Changelog&lt;/b&gt;: https://github.com/ollisulopuisto/youthumber/compare/v26.12.16.1...v26.12.18.1&lt;/p&gt;</description>
+<enclosure url="https://github.com/ollisulopuisto/youthumber/releases/download/v26.12.18.1/YouThumber-macOS-arm64.dmg" length="293895101" type="application/octet-stream" sparkle:edSignature="88fyvd1CIaKcmWbboxk5AZ459Xi34LqoRNvHgZKPXSssBqLeOcMuunCcFwWmHyGjqwprhefMe1Y+gPdt4h28AA=="/>
+</item>
+</channel>
+</rss>
