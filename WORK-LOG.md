@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-27: version 26.12.27.1
+
+Releases #233 to #238. On a real Mac an installed test version (322) updated itself over the beta
+channel, once its feed address was pointed at GitHub Pages with `defaults write`; before that GitHub
+answered 429 again. Installed 26.12.26.1 still reads the old address, so a check there can fail and
+has to be tried again. Tag `v26.12.27.1` is created by hand.
+
 ## 2026-12-27: Person 1, not Host and Guest
 
 The default names guessed who hosts, and were saved in the project in the language of that day.

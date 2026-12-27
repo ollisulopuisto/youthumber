@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.27.1] - 2026-12-27
+
 ### Added
 
 - Settings has Install test versions: with it the Mac app gets each change as an update before it is in a release. It is off until you turn it on.
