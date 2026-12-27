@@ -1,6 +1,6 @@
-// Which part of a cutout the layers list shows: the head, or the row says nothing.
-import { describe, expect, it } from 'vitest'
-import { headSquare } from '../modules/thumbnail/layerPicture'
+// What the layers list shows of a layer: all of a photo, and all of what was cut out of one.
+import { expect, it } from 'vitest'
+import { contentBox } from '../modules/thumbnail/layerPicture'
 
 const W = 100
 const H = 60
@@ -11,35 +11,14 @@ const alpha = (...boxes) => {
     for (let row = y; row < y + h; row++) map.fill(255, row * W + x, row * W + x + w)
   return map
 }
-const holds = ({ x, y, size }, [bx, by, bw, bh]) => x <= bx && y <= by && x + size >= bx + bw && y + size >= by + bh
 
-describe('the square shown of a cutout', () => {
-  it('holds the head and leaves most of the body out', () => {
-    const head = [70, 10, 10, 12]
-    const square = headSquare(alpha(head, [60, 22, 30, 38]), W, H)
-    expect(holds(square, head)).toBe(true)
-    expect(square.size).toBeLessThan(30)
-  })
-  it('follows the person who reaches highest when two are in the photo', () => {
-    const tall = [15, 8, 10, 12]
-    const square = headSquare(alpha(tall, [8, 20, 26, 40], [75, 12, 10, 12], [66, 24, 28, 36]), W, H)
-    expect(holds(square, tall)).toBe(true)
-    expect(square.x + square.size).toBeLessThan(66)
-  })
-  it('is not led away by a stray pixel above the head', () => {
-    const head = [70, 10, 10, 12]
-    const square = headSquare(alpha([3, 0, 1, 1], head, [60, 22, 30, 38]), W, H)
-    expect(holds(square, head)).toBe(true)
-  })
-  it('stays inside the photo', () => {
-    const { x, y, size } = headSquare(alpha([0, 0, 8, 10], [0, 10, 20, 50]), W, H)
-    expect(x).toBeGreaterThanOrEqual(0)
-    expect(y).toBeGreaterThanOrEqual(0)
-    expect(x + size).toBeLessThanOrEqual(W)
-  })
-  it('is the middle of a photo with nothing cut out, and of an empty one', () => {
-    const middle = { x: 20, y: 0, size: 60 }
-    expect(headSquare(alpha([0, 0, W, H]), W, H)).toEqual(middle)
-    expect(headSquare(alpha(), W, H)).toEqual(middle)
-  })
+it('is the whole of a photo with nothing cut out, and of an empty one', () => {
+  const whole = { x: 0, y: 0, width: W, height: H }
+  expect(contentBox(alpha([0, 0, W, H]), W, H)).toEqual(whole)
+  expect(contentBox(alpha(), W, H)).toEqual(whole)
+})
+it('is everything that was cut out, without the empty edges', () => {
+  expect(contentBox(alpha([70, 10, 10, 12], [60, 22, 30, 30]), W, H)).toEqual({ x: 60, y: 10, width: 30, height: 42 })
+  // Two people in one cutout are both in the layer, so both are shown.
+  expect(contentBox(alpha([15, 8, 20, 52], [75, 12, 10, 48]), W, H)).toEqual({ x: 15, y: 8, width: 70, height: 52 })
 })

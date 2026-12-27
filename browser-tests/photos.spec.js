@@ -83,14 +83,12 @@ test('a layer with a photo shows it in the layers list, without making the row t
   await upload(editor, 0, Buffer.from(person, 'base64'), 'image/png')
   const small = row.locator('[data-layer-picture="picture"] img')
   await expect(small).toBeVisible()
-  const { width, middle } = await small.evaluate(async (img) => {
+  // All of the person and nothing around them: 400 × 700 of the photo, 64 pixels high.
+  const size = await small.evaluate(async (img) => {
     await img.decode()
-    const canvas = Object.assign(document.createElement('canvas'), { width: 80, height: 80 })
-    const ctx = canvas.getContext('2d')
-    ctx.drawImage(img, 0, 0)
-    return { width: img.naturalWidth, middle: [...ctx.getImageData(40, 30, 1, 1).data] }
+    return [img.naturalWidth, img.naturalHeight]
   })
-  expect(width).toBe(80)
-  expect(middle).toEqual([255, 0, 0, 255])
+  expect(size[1]).toBe(64)
+  expect(Math.abs(size[0] - 37)).toBeLessThanOrEqual(1)
   expect((await row.boundingBox()).height).toBe(before.height)
 })
