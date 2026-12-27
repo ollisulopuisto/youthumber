@@ -91,6 +91,37 @@ test('a new text is ready to be written over', async ({ editor }) => {
   await expect(layer(editor, 'Part 3')).toHaveCount(1)
 })
 
+const addText = (page) => page.getByRole('button', { name: /Text$/ }).first().click()
+const barPlace = async (page) => { const { x, y } = await selectionBar(page).boundingBox(); return { x: Math.round(x), y: Math.round(y) } }
+
+test('a new text can be moved, nudged and deleted before anything is written', async ({ editor }) => {
+  await addText(editor)
+  await expect(layer(editor, 'New text')).toHaveAttribute('aria-selected', 'true')
+  const box = await picture(editor).boundingBox()
+  const at = { x: box.x + box.width / 2, y: box.y + box.height * 0.82 }
+  const first = await barPlace(editor)
+  await drag(editor, at, { x: at.x - 60, y: at.y - 120 })
+  await expect.poll(async () => first.y - (await barPlace(editor)).y).toBeGreaterThan(80)
+  const second = await barPlace(editor)
+  await editor.keyboard.press('Shift+ArrowUp')
+  await expect.poll(async () => (await barPlace(editor)).y).toBeLessThan(second.y)
+  await editor.keyboard.press('Delete')
+  await expect(layer(editor, 'New text')).toHaveCount(0)
+})
+
+test('using a control beside the picture ends the writing, and the text can be moved again', async ({ editor }) => {
+  await addText(editor)
+  await editor.keyboard.type('Part 2', { delay: 20 })
+  await editor.getByRole('button', { name: 'Bold', exact: true }).click()
+  await expect(layer(editor, 'Part 2')).toHaveAttribute('aria-selected', 'true')
+  const before = await barPlace(editor)
+  const box = await picture(editor).boundingBox()
+  const at = { x: box.x + box.width / 2, y: box.y + box.height * 0.82 }
+  await drag(editor, at, { x: at.x, y: at.y - 120 })
+  await expect.poll(async () => before.y - (await barPlace(editor)).y).toBeGreaterThan(80)
+  await expect(words(editor)).toHaveValue('Part 2')
+})
+
 test('the selection bar goes away while the object is dragged', async ({ editor }) => {
   const text = await textMiddle(editor)
   await editor.mouse.move(text.x, text.y)

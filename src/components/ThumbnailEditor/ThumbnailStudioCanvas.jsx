@@ -230,6 +230,17 @@ function ThumbnailStudioCanvas(
     const upperCanvasEl = canvas.upperCanvasEl
     upperCanvasEl.addEventListener('contextmenu', handleContextMenu)
 
+    // A press anywhere else on the page ends the writing. Fabric keeps a text locked in its place
+    // while it is written, and the keys would go nowhere once the focus had moved.
+    const endWriting = (e) => {
+      const active = canvas.getActiveObject()
+      if (active?.isEditing && !canvas.wrapperEl.contains(e.target)) {
+        active.exitEditing()
+        canvas.requestRenderAll()
+      }
+    }
+    document.addEventListener('pointerdown', endWriting, true)
+
     // Transform modification listeners
     canvas.on('object:modified', (e) => {
       if (isUpdatingFromStateRef.current) return
@@ -333,6 +344,7 @@ function ThumbnailStudioCanvas(
       window.removeEventListener('scroll', reportSelection, true)
       window.removeEventListener('resize', reportSelection)
       upperCanvasEl.removeEventListener('contextmenu', handleContextMenu)
+      document.removeEventListener('pointerdown', endWriting, true)
       reportSelectionRef.current = () => {}
       callbacksRef.current.onSelectionRectChange?.(null)
       resizeObserver.disconnect()
