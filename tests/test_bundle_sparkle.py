@@ -121,10 +121,10 @@ def test_xpc_services_are_dropped_and_verified(tmp_path) -> None:
     assert run.calls[-1][:4] == ["codesign", "--verify", "--deep", "--strict"]
 
 
-def test_feed_is_the_appcast_branch(tmp_path) -> None:
-    module = _load()
-    assert module.FEED_URL == (
-        "https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml"
+def test_feed_is_served_by_github_pages() -> None:
+    # raw.githubusercontent.com answers 429 to a network that has fetched much from it.
+    assert _load().FEED_URL == (
+        "https://ollisulopuisto.github.io/youthumber/appcast.xml"
     )
 
 

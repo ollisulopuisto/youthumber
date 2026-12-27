@@ -119,6 +119,17 @@ def test_no_checkout_leaves_the_token_where_packages_can_read_it() -> None:
                 assert "persist-credentials: false" in step, path.name
 
 
+def test_the_appcast_job_asks_pages_to_publish_the_feed() -> None:
+    """A push made with GITHUB_TOKEN starts no Pages build: without the request the
+    installed apps would read the same old feed for ever, and nothing would be red."""
+    text = (WORKFLOWS / "appcast.yml").read_text()
+    assert re.search(r"^  pages: write\b", text, re.MULTILINE)
+    push = text.index("git push --force origin HEAD:appcast")
+    ask = text.index('gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"')
+    served = text.index("https://ollisulopuisto.github.io/youthumber/appcast.xml", ask)
+    assert push < ask < served
+
+
 def test_what_the_build_runs_is_written_down() -> None:
     """The next steps sign the app: a new release of a build tool must not get there
     before anyone has seen it in a pull request."""

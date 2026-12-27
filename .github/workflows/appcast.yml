@@ -2,7 +2,9 @@ name: appcast
 
 # Sparkle's update feed (youthumber/updater.py): appcast.xml on the `appcast`
 # branch, read by every installed YouThumber once a day at
-# https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml.
+# https://ollisulopuisto.github.io/youthumber/appcast.xml (GitHub Pages, from that branch).
+# Versions up to 26.12.26.1 read the branch from raw.githubusercontent.com, which answers
+# 429 to a network that has fetched much from it.
 # Rewritten from the releases whenever one is published, edited, unpublished or deleted,
 # so a draft never reaches users. A release is in the feed when it carries the
 # sparkle.json its build wrote (build-binaries.yml: "Sign the update for Sparkle").
@@ -13,7 +15,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # pushes the appcast branch; nothing else is written
+  contents: write   # pushes the appcast branch
+  pages: write      # asks Pages to publish it
 
 concurrency:
   group: appcast
@@ -45,3 +48,21 @@ jobs:
           git add appcast.xml
           git commit -qm "appcast: $(grep -c '<item>' appcast.xml) releases"
           git push --force origin HEAD:appcast
+      # A push made with the workflow token starts no Pages build, so ask for one, and
+      # wait until the new feed is what the apps get.
+      - name: Publish it on GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          for attempt in $(seq 30); do
+            if curl -fsSL "https://ollisulopuisto.github.io/youthumber/appcast.xml?run=$GITHUB_RUN_ID-$attempt" \
+              | cmp -s - appcast.xml; then
+              echo "The feed is live."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Pages does not serve the new appcast.xml."
+          exit 1

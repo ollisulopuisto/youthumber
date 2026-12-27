@@ -18,9 +18,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-FEED_URL = (
-    "https://raw.githubusercontent.com/ollisulopuisto/youthumber/appcast/appcast.xml"
-)
+#: The `appcast` branch, served by GitHub Pages. Versions up to 26.12.26.1 read the same
+#: file from raw.githubusercontent.com, so the branch must stay.
+FEED_URL = "https://ollisulopuisto.github.io/youthumber/appcast.xml"
 _MACHO_64 = b"\xcf\xfa\xed\xfe"
 _MACHO_FAT = b"\xca\xfe\xba\xbe"
 _MH_OBJECT = 1  # a compiler's intermediate file: never loaded, and cannot be signed
