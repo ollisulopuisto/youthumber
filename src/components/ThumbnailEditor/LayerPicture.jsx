@@ -42,7 +42,7 @@ function LayerPicture({ layerId, project }) {
 
   let picture = null
   let fill
-  if (small) picture = <img src={small} alt="" className="w-full h-full" />
+  if (small) picture = <img src={small} alt="" className="w-full h-full object-contain" />
   else if (bug) picture = <img src={bug.imageUrl} alt="" className="w-full h-full object-contain" />
   else if (sticker) picture = <ElementPreview elementId={sticker.elementId} colors={sticker.colors} text={sticker.text} />
   else if (background?.type === 'solid') fill = background.color
@@ -54,7 +54,7 @@ function LayerPicture({ layerId, project }) {
       data-layer-picture={framed ? 'picture' : 'icon'}
       aria-hidden="true"
       style={fill ? { background: fill } : undefined}
-      className={`w-(--control-h) h-(--control-h) shrink-0 flex items-center justify-center overflow-hidden rounded-sm ${
+      className={`w-12 h-(--control-h) shrink-0 flex items-center justify-center overflow-hidden rounded-sm ${
         framed ? 'border border-line-subtle bg-surface-sunken' : ''
       }`}
     >
