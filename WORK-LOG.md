@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-28: a text wider than its box in the Mac app
+
+After a change of font, letters measured before it had arrived kept the fallback's widths. In WebKit
+`document.fonts.check()` says yes while the font is still loading, and Fabric's own measuring starts
+the load, so nothing measured them again. `webFonts.js` now remembers itself which fonts have come.
+Seen and checked in WebKitGTK; Chromium's `check()` waits, so the browser tests could not see it.
+
 ## 2026-12-27: a new text was locked in its place
 
 The change below began the writing as soon as a text was added. Fabric locks a text while it is
