@@ -59,6 +59,38 @@ for (const late of ['font', 'list']) {
   })
 }
 
+const words = (page) => page.getByRole('textbox', { name: /^(Text|Headline) content$/ })
+
+test('text can be written straight in the picture, for as long as it takes', async ({ editor }) => {
+  const box = await picture(editor).boundingBox()
+  const middle = await textMiddle(editor)
+  await editor.mouse.dblclick(middle.x, middle.y)
+  await editor.keyboard.press('ControlOrMeta+a')
+  await editor.keyboard.type('Written here', { delay: 20 })
+  await expect(words(editor)).toHaveValue('Written here')
+  // Emptied and begun again.
+  await editor.keyboard.press('ControlOrMeta+a')
+  await editor.keyboard.press('Backspace')
+  await editor.keyboard.type('Again', { delay: 20 })
+  await expect(words(editor)).toHaveValue('Again')
+  await editor.mouse.click(box.x + 8, box.y + box.height - 8)
+  // Leaving the text adds no step of its own: one Undo takes the last letter.
+  await editor.keyboard.press('ControlOrMeta+z')
+  await layer(editor, 'Headline text').click()
+  await expect(words(editor)).toHaveValue('Agai')
+})
+
+test('a new text is ready to be written over', async ({ editor }) => {
+  await editor.getByRole('button', { name: /Text$/ }).first().click()
+  await expect(selectionBar(editor)).toBeVisible()
+  await editor.keyboard.type('Part 2', { delay: 20 })
+  await expect(words(editor)).toHaveValue('Part 2')
+  // The field beside the picture takes over when it is used.
+  await words(editor).fill('Part 3')
+  await expect(words(editor)).toBeFocused()
+  await expect(layer(editor, 'Part 3')).toHaveCount(1)
+})
+
 test('the selection bar goes away while the object is dragged', async ({ editor }) => {
   const text = await textMiddle(editor)
   await editor.mouse.move(text.x, text.y)

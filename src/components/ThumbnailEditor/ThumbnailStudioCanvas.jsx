@@ -271,6 +271,8 @@ function ThumbnailStudioCanvas(
           flipX: !!obj.flipX,
         })
       } else if (isTextLayer(layerId)) {
+        // Leaving a text that was written says "modified" too; its place is what it was.
+        if (!e.transform) return
         onUpdateTextLayer?.(
           {
             transform: {
@@ -512,8 +514,11 @@ function ThumbnailStudioCanvas(
 
     if (existing) {
       existing.data.lastState = textState
+      // Written somewhere else meanwhile (the panel, Undo): the text in the picture lets go.
+      if (existing.isEditing && existing.text !== textState.text) existing.exitEditing()
       existing.set({
-        text: textState.text || ' ',
+        // An empty text still has a place to click, but not a space in the way of the writer.
+        text: textState.text || (existing.isEditing ? '' : ' '),
         fontFamily: textState.fontFamily || 'Montserrat',
         fontSize: textState.fontSize || 64,
         lineHeight: textState.lineHeight ?? 1.16,
@@ -563,6 +568,9 @@ function ThumbnailStudioCanvas(
       // Update text in project state on inline edit
       textObj.on('changed', () => {
         onUpdateTextLayer?.({ text: textObj.text }, layerId)
+      })
+      textObj.on('editing:exited', () => {
+        if (!textObj.text) textObj.set({ text: ' ' })
       })
 
       canvas.add(textObj)
@@ -769,7 +777,8 @@ function ThumbnailStudioCanvas(
     // Handle active selection sync. Deselecting (Esc), or picking a layer with nothing to
     // grab on the canvas (the background), drops the canvas selection too.
     const targetObj = selectedLayer && findObj(selectedLayer)
-    if (targetObj?.selectable) {
+    // Fabric makes a text unselectable while it is being written; it stays selected all the same.
+    if (targetObj?.selectable || targetObj?.isEditing) {
       if (canvas.getActiveObject() !== targetObj) canvas.setActiveObject(targetObj)
     } else if (canvas.getActiveObject()) {
       canvas.discardActiveObject()
@@ -815,6 +824,12 @@ function ThumbnailStudioCanvas(
         height: text.getScaledHeight(),
         rotation: text.angle || 0,
       }
+    },
+    /** Starts writing a text in the picture, all of it chosen, so the first key replaces it. */
+    writeText: (layerId) => {
+      const text = fabricCanvasRef.current?.getObjects().find((o) => o.data?.layerId === layerId)
+      text?.enterEditing()
+      text?.selectAll()
     },
     /** What pictureCheck.js needs to know, and the picture itself, twice as wide as it is listed. */
     measurePicture: () => {

@@ -1,3 +1,4 @@
+import Select from './Select'
 import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES, setLanguagePreference, t, useLanguage, useLanguagePreference } from '../i18n/i18n'
 import { buttonText } from '../modules/commands/buttonText'
@@ -28,11 +29,11 @@ function GeneralPane() {
   return (
     <>
       <Row label={t('settings.language')} id="settings-language" help={t('settings.languageHelp')}>
-        <select
+        <Select
           id="settings-language"
           value={preference}
           onChange={(e) => setLanguagePreference(e.target.value)}
-          className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-md"
+          className="text-md"
         >
           <option value="system">{t('settings.languageSystem')}</option>
           {LANGUAGES.map(({ id, name }) => (
@@ -40,7 +41,7 @@ function GeneralPane() {
               {name}
             </option>
           ))}
-        </select>
+        </Select>
       </Row>
       {testing !== null && (
         <Row label={t('settings.testVersions')} id="settings-test-versions" help={t('settings.testVersionsHelp')}>

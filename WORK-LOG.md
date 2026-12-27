@@ -1,5 +1,19 @@
 # Work log
 
+## 2026-12-27: writing in the picture
+
+Fabric sets `selectable = false` on a text while it is being written. The sync after each change
+took that for a layer with nothing to grab and dropped the selection, which ended the writing at the
+first key. Two more things came to light behind it: an emptied text was given a space in the middle
+of the writing, and leaving a text counted as moving it, which made an extra undo step.
+
+## 2026-12-27: drop-down lists drawn by the app
+
+WebKit on a Mac draws a `<select>` in the system's look and passes over `min-height`, so the lists
+were lower than the controls beside them. The browser tests run in Chromium, which honours it, and
+saw nothing. Every list now goes through `components/Select.jsx` with `appearance: none`; the test
+asks for that, since it cannot see the height a Mac gives.
+
 ## 2026-12-27: Undo shows what it did
 
 From Selkeä's Motion and Messages. `stepChange` compares the two states and gives the words and the
