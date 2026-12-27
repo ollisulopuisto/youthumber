@@ -68,7 +68,7 @@ test('a background photo is made smaller too', async ({ editor }) => {
 })
 
 test('a layer with a photo shows it in the layers list, without making the row taller', async ({ editor }) => {
-  const row = layer(editor, 'Left · Host')
+  const row = layer(editor, 'Left · Person 1')
   const before = await row.boundingBox()
   // A person cut out: a red head on the left, a blue body under it, nothing around them.
   const person = await editor.evaluate(() => {

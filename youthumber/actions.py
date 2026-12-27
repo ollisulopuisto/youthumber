@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 CANVAS_WIDTH = 1280
 CANVAS_HEIGHT = 720
-PROJECT_VERSION = 2
+PROJECT_VERSION = 3
 
 # The landscape layouts in src/modules/thumbnail/layouts.ts
 LAYOUT_IDS = (
@@ -70,9 +70,8 @@ def create_default_project(
     layout_id = DEFAULT_LAYOUT_FOR_COUNT.get(count, "side-by-side")
 
     speakers = []
-    default_names = ["Host", "Guest", "Guest 2", "Guest 3"]
     for i in range(count):
-        speakers.append(create_default_speaker(default_names[i]))
+        speakers.append(create_default_speaker(f"Person {i + 1}"))
 
     layer_order = ["background", "decor", *[s["id"] for s in speakers], "text"]
 
@@ -343,11 +342,10 @@ def handle_set_speaker_count(
         return proj
 
     kept = current[:target_count]
-    default_names = ["Host", "Guest", "Guest 2", "Guest 3"]
-    added = [
-        create_default_speaker(default_names[len(kept) + i])
-        for i in range(target_count - len(kept))
-    ]
+    taken = {s.get("name") for s in kept}
+    names = [f"Person {i + 1}" for i in range(target_count)]
+    free = [name for name in names if name not in taken]
+    added = [create_default_speaker(n) for n in free[: target_count - len(kept)]]
     speakers = kept + added
     proj["speakers"] = speakers
     proj["layoutId"] = DEFAULT_LAYOUT_FOR_COUNT.get(target_count, "side-by-side")

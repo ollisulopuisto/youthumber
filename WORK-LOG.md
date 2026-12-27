@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-27: Person 1, not Host and Guest
+
+The default names guessed who hosts, and were saved in the project in the language of that day.
+Projects are now version 3: opening an older one renames Host, Guest and their Finnish names once,
+and "Person n" follows the app's language. A show preset has no version, so those role names in one
+are always passed over; someone who wants "Host" in every episode has to use another word.
+
 ## 2026-12-27: small pictures in the layers list
 
 A row starts with what the layer looks like. Of a cutout it is the head and shoulders of the person

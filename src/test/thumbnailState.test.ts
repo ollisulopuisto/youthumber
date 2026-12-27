@@ -67,8 +67,8 @@ describe('Thumbnail State Management', () => {
     expect(project.speakers).toHaveLength(2)
     expect(project.layoutId).toBe(getDefaultLayout(2).id)
     expect(project.layerOrder).toEqual(['background', 'decor', host.id, guest.id, 'text'])
-    expect(host.name).toBe('Host')
-    expect(guest.name).toBe('Guest')
+    expect(host.name).toBe('Person 1')
+    expect(guest.name).toBe('Person 2')
     expect(host.id).not.toBe(guest.id)
   })
 
@@ -161,8 +161,8 @@ describe('Thumbnail State Management', () => {
 
     expect(project.speakers.map((s) => speakerLabel(project, s.id))).toEqual([
       'Left · Olli',
-      'Centre · Guest',
-      'Right · Guest 2',
+      'Centre · Person 2',
+      'Right · Person 3',
     ])
   })
 
@@ -174,6 +174,13 @@ describe('Thumbnail State Management', () => {
   })
 
   describe('setSpeakerCount', () => {
+    it('never gives two people the same number', () => {
+      const project = createDefaultProject()
+      const swapped = { ...project, speakers: [...project.speakers].reverse() }
+      const again = setSpeakerCount(setSpeakerCount(swapped, 1), 3)
+      expect(again.speakers.map((s) => s.name)).toEqual(['Person 2', 'Person 1', 'Person 3'])
+    })
+
     it('adds speakers on the right, keeps existing images, and switches to that count’s layout', () => {
       let project = createDefaultProject()
       const [host, guest] = project.speakers
@@ -185,7 +192,7 @@ describe('Thumbnail State Management', () => {
       expect(three.speakers).toHaveLength(3)
       expect(three.speakers[0].sourceImageUrl).toBe('host-photo')
       expect(three.speakers[1].sourceImageUrl).toBe('guest-photo')
-      expect(three.speakers[2].name).toBe('Guest 2')
+      expect(three.speakers[2].name).toBe('Person 3')
       expect(three.layoutId).toBe(getDefaultLayout(3).id)
       expect(three.speakers.map((s) => s.transform.x)).toEqual(
         getDefaultLayout(3).slots.map((slot) => slot.transform.x)

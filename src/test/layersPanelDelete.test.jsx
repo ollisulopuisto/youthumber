@@ -96,11 +96,11 @@ describe('LayersPanel delete affordance', () => {
     await setup(project)
     const [host, guest] = project.speakers
     const hostRow = [...container.querySelectorAll('[role="option"]')].find((r) =>
-      r.textContent.includes('Host')
+      r.textContent.includes('Person 1')
     )
     expect(hostRow.querySelector('button[aria-label^="Delete "]')).toBeTruthy()
     const guestRow = [...container.querySelectorAll('[role="option"]')].find(
-      (r) => r.textContent.includes('Guest') && !r.textContent.includes('Host')
+      (r) => r.textContent.includes('Person 2')
     )
     expect(guestRow.querySelector('button[aria-label^="Delete "]')).toBeNull()
     expect(host.id).not.toBe(guest.id)

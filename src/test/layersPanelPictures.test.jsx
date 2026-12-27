@@ -25,7 +25,7 @@ function pictures(changes) {
 
 it('keeps the icon for text, Graphics and a speaker without a photo', () => {
   const rows = pictures({})
-  for (const name of ['Headline text', 'Graphics', 'Left · Host']) {
+  for (const name of ['Headline text', 'Graphics', 'Left · Person 1']) {
     expect(rows[name].dataset.layerPicture, name).toBe('icon')
     expect(rows[name].querySelector('svg'), name).not.toBeNull()
   }
