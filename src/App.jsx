@@ -23,7 +23,7 @@ import { fitElementToBox, goesBehindText, newSticker } from './modules/thumbnail
 import { applyShowPresetToProject } from './modules/shows/showPreferences'
 import { createExportFilename } from './modules/thumbnail/exportFilename'
 import { SEEN_KEY, currentVersion, shippedEntries, unseenEntries } from './modules/whatsnew/whatsnew'
-import { matchShortcut } from './modules/shortcuts/shortcuts'
+import { isTypingTarget, matchShortcut } from './modules/shortcuts/shortcuts'
 import { stepChange } from './modules/thumbnail/stepChange'
 import { barCommands, commandForId, commandForShortcut, isCommandEnabled, layerLabel } from './modules/commands/commands'
 import { installNativeMenusWhenReady } from './services/nativeMenu'
@@ -659,8 +659,6 @@ function Editor({ initialProject }) {
     const layer = createTextLayer(project)
     setProject((prev) => addTextLayer(prev, layer))
     setSelectedLayer(layer.id)
-    // Once it is in the picture.
-    requestAnimationFrame(() => canvasRef.current?.writeText(layer.id))
   }
 
   const handleDuplicateText = (layerId) => {
@@ -1013,6 +1011,13 @@ function Editor({ initialProject }) {
     if (anyModalOpen || showPalette || contextMenu || event.defaultPrevented) return
     // Dialogs opened further down the tree (the video scan) say so on the page.
     if (document.querySelector('[aria-modal="true"]')) return
+    // A new text is written over by typing: the writing begins here, and the key goes to it.
+    // Until then the text can be moved and deleted like any other layer.
+    const letter = event.key.length === 1 && !event.metaKey && !event.ctrlKey && !isTypingTarget(event.target)
+    if (letter && project.textLayers?.some((layer) => layer.id === selectedLayer && layer.visible && layer.text === t('new.text'))) {
+      canvasRef.current?.writeText(selectedLayer)
+      return
+    }
     const id = matchShortcut(event)
     if (!id) return
     const ran = runCommand(commandForShortcut(id), selectedLayer, event.key)

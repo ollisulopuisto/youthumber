@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-27: a new text was locked in its place
+
+The change below began the writing as soon as a text was added. Fabric locks a text while it is
+written, and arrows and Delete go to the letters, so the new text could not be moved or deleted. Now
+the first letter begins the writing. A press outside the picture ends it: before, the text stayed
+locked with the focus elsewhere. Also tried in WebKitGTK through its WebDriver, not only Chromium.
+
 ## 2026-12-27: writing in the picture
 
 Fabric sets `selectable = false` on a text while it is being written. The sync after each change

@@ -15,7 +15,7 @@ All notable changes to YouThumber will be documented in this file.
 
 ### Fixed
 
-- A text can be written straight in the picture. It used to stop listening after the first key. A new text is ready to be written over as soon as it is added.
+- A text can be written straight in the picture. It used to stop listening after the first key. A new text can be moved, deleted or written over as soon as it is added, and using a control beside the picture ends the writing.
 - In the Mac app the drop-down lists are as high as the other controls, and the names over the controls are in line.
 
 ## [26.12.27.1] - 2026-12-27
