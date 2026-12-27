@@ -62,10 +62,10 @@ describe('marks on a layer', () => {
     render(project, null)
     expect(atRest(rows()[0]).map((b) => b.getAttribute('aria-label'))).toEqual(['Show Headline text'])
   })
-  it('says what a layer is with an icon, not a letter', () => {
+  it('says what a layer is with an icon or a picture, not a letter', () => {
     render(createDefaultProject('T', 2), null)
     for (const row of rows()) {
-      expect(row.querySelector('svg')).not.toBeNull()
+      expect(row.querySelector('svg, [data-layer-picture="picture"]')).not.toBeNull()
       expect(row.textContent).not.toMatch(/^[A-Z0-9](?=[A-Z])/)
     }
   })
