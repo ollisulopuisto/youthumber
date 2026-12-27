@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Icon from './Icon'
 import { dismissToast, getToasts, subscribeToasts } from '../services/toasts'
 import { t } from '../i18n/i18n'
@@ -6,7 +6,21 @@ import { t } from '../i18n/i18n'
 /** Long enough to read and to reach Undo. */
 const SHOWN_MS = 8000
 
+/** A closed toast is gone from the page at once; a picture of it fades where it was. */
+function fadeOut(node) {
+  const { left, top, width } = node.getBoundingClientRect()
+  const ghost = node.cloneNode(true)
+  ghost.removeAttribute('data-toast')
+  ghost.setAttribute('aria-hidden', 'true')
+  ghost.inert = true
+  ghost.classList.add('toast-leaving')
+  Object.assign(ghost.style, { left: `${left}px`, top: `${top}px`, width: `${width}px` })
+  ghost.addEventListener('animationend', () => ghost.remove())
+  document.body.append(ghost)
+}
+
 function Toast({ toast }) {
+  const nodeRef = useRef(null)
   const [held, setHeld] = useState(false)
   const isError = toast.kind === 'error'
 
@@ -15,16 +29,24 @@ function Toast({ toast }) {
     if (held || isError) return undefined
     const timer = setTimeout(() => dismissToast(toast.id), SHOWN_MS)
     return () => clearTimeout(timer)
-  }, [held, isError, toast.id])
+  }, [held, isError, toast])
+
+  useLayoutEffect(() => {
+    const node = nodeRef.current
+    return () => {
+      if (!getToasts().some((other) => other.id === toast.id)) fadeOut(node)
+    }
+  }, [toast.id])
 
   return (
     <div
+      ref={nodeRef}
       data-toast
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
-      className="pointer-events-auto flex items-center gap-3 max-w-xl px-3 py-2 rounded-md bg-surface-raised text-ink text-sm shadow-raised"
+      className="toast-arriving pointer-events-auto flex items-center gap-3 max-w-xl px-3 py-2 rounded-md bg-surface-raised text-ink text-sm shadow-raised"
     >
       {isError && <span className="text-danger-text shrink-0"><Icon name="alert" /></span>}
       <span className="min-w-0 break-words select-text">{toast.message}</span>

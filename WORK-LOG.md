@@ -1,5 +1,14 @@
 # Work log
 
+## 2026-12-27: Undo shows what it did
+
+From Selkeä's Motion and Messages. `stepChange` compares the two states and gives the words and the
+layers; the flash is drawn over the canvas on the page, so it can never be in an exported file. The
+Undo or Redo in a message is the plain command, so the message goes at the next change: it would
+take back something else then. Left out: Selkeä's coloured strip over a deleted row (made for long
+lists; here the layer is also seen to leave the picture) and an animation setting of our own (the
+app follows the system's Reduce motion).
+
 ## 2026-12-27: version 26.12.27.1
 
 Releases #233 to #238. On a real Mac an installed test version (322) updated itself over the beta

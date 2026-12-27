@@ -2,13 +2,13 @@ import Icon from '../Icon'
 import LayerPicture from './LayerPicture'
 import { withDecorLayer } from '../../modules/thumbnail/decor'
 import { COMMANDS, layerLabel, stepLayerOrder } from '../../modules/commands/commands'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
 import { quietUnless } from './quiet'
 import { t } from '../../i18n/i18n'
 
-function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer }) {
+function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer, flash }) {
   const bugInput = useRef(null)
   const [editing, setEditing] = useState(null) // { id, draft } while a name is being edited
   const editDone = useRef(false)
@@ -40,6 +40,27 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
   // Older projects don't list the Graphics layer; show it where the canvas draws it.
   // Top of the stack first.
   const displayOrder = [...withDecorLayer(project.layerOrder)].reverse()
+
+  // A row that changes its place slides there from where it was.
+  const listRef = useRef(null)
+  const placesRef = useRef({ project: null, tops: new Map() })
+  const orderKey = displayOrder.join(' ')
+  useLayoutEffect(() => {
+    const old = placesRef.current
+    const tops = new Map()
+    for (const row of listRef.current.children) {
+      const { layer } = row.dataset
+      tops.set(layer, row.offsetTop - listRef.current.offsetTop)
+      delete row.dataset.moved
+      if (old.project !== project.id || !old.tops.has(layer)) continue
+      const from = old.tops.get(layer) - tops.get(layer)
+      if (!from) continue
+      row.style.setProperty('--moved-from', `${from}px`)
+      void row.offsetWidth // starts the slide again when the row was already on its way
+      row.dataset.moved = ''
+    }
+    placesRef.current = { project: project.id, tops }
+  }, [orderKey, project.id])
 
   const isVisible = (layerId) => {
     if (layerId === 'text') return project.text.visible
@@ -96,7 +117,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
         </div>
       </div>
 
-      <div role="listbox" aria-label={t('layers.title')} className="flex flex-col gap-(--list-gap)">
+      <div ref={listRef} role="listbox" aria-label={t('layers.title')} className="flex flex-col gap-(--list-gap)">
         {displayOrder.map((layerId) => {
           const name = layerLabel(layerId, project) || layerId
           const isSelected = selectedLayer === layerId
@@ -109,6 +130,7 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
             <div
               key={layerId}
               role="option"
+              data-layer={layerId}
               aria-selected={isSelected}
               tabIndex={0}
               onClick={() => onSelectLayer(layerId)}
@@ -123,12 +145,15 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   startRename(layerId, name)
                 }
               }}
-              className={`flex items-center justify-between px-2.5 py-(--list-pad-y) rounded-md text-sm cursor-pointer border transition-colors select-none group ${
+              className={`relative flex items-center justify-between px-2.5 py-(--list-pad-y) rounded-md text-sm cursor-pointer border transition-colors select-none group ${
                 isSelected
                   ? 'bg-accent-subtle border-accent/55 text-ink'
                   : 'border-transparent hover:bg-surface-hover hover:border-line text-ink'
               }`}
             >
+              {flash?.layers.includes(layerId) && (
+                <span key={flash.step} data-flash className="flash absolute -inset-px rounded-md bg-accent/25 outline-2 outline-accent" />
+              )}
               <div className="flex items-center gap-2.5 min-w-0">
                 <LayerPicture layerId={layerId} project={project} />
                 {editing?.id === layerId ? (

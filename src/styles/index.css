@@ -72,6 +72,8 @@
   --shadow-raised: var(--shadow-raised);
   --shadow-dialog: var(--shadow-dialog);
   --ease-standard: var(--ease-standard);
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease-standard);
 }
 
 html {
@@ -245,6 +247,39 @@ body {
   cursor: default;
 }
 
+/* Selkeä, Motion: toasts, a layer that changes its place, and what Undo or Redo changed. */
+.toast-arriving {
+  animation: toast-in var(--dur-base) var(--ease-standard);
+}
+.toast-leaving {
+  position: fixed;
+  z-index: 80;
+  margin: 0;
+  max-width: none;
+  pointer-events: none;
+  animation: toast-out var(--dur-base) var(--ease-exit) forwards;
+}
+[data-moved] {
+  animation: row-moved var(--dur-base) var(--ease-standard);
+}
+.flash {
+  opacity: 0;
+  pointer-events: none;
+  animation: flash var(--dur-flash) var(--ease-standard);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(8px); }
+}
+@keyframes row-moved {
+  from { transform: translateY(var(--moved-from)); }
+}
+@keyframes flash {
+  0%, 30% { opacity: 1; }
+}
+
 /* Overlay-style scrollbars: thin, neutral, hidden until needed. */
 * {
   scrollbar-width: thin;
@@ -280,6 +315,10 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* The same information without movement: the outline stands still, then is gone. */
+  .flash {
+    animation: flash 1.2s step-end !important;
   }
 }
 
