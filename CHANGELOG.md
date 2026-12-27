@@ -4,6 +4,15 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Undo and Redo say what they changed, and it flashes once in the picture and in the layers list.
+- Deleting a text, logo, element or a speaker's photo shows a message with Undo.
+
+### Changed
+
+- Messages ease in and out, and a layer slides to its new place in the list. With Reduce motion on in System Settings nothing moves.
+
 ## [26.12.27.1] - 2026-12-27
 
 ### Added

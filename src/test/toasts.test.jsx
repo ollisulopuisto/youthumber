@@ -66,3 +66,14 @@ it('shows the same message once, and three at most', () => {
   expect(text().match(/Two/g)).toHaveLength(1)
   for (const message of ['Three', 'Four']) expect(text()).toContain(message)
 })
+
+it('puts a message of the same kind in the place of the one before, and starts its time over', () => {
+  act(() => showToast('Undid: one', { key: 'step' }))
+  act(() => showToast('Exported'))
+  wait(7000)
+  act(() => showToast('Undid: two', { key: 'step' }))
+  expect(text()).toMatch(/^Undid: two.*Exported/)
+  expect(text()).not.toContain('one')
+  wait(7000)
+  expect(text()).toBe('Undid: two')
+})

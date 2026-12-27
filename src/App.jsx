@@ -4,7 +4,7 @@ import { useStableCallback } from './hooks/useStableCallback'
 import { useAutosaveProject } from './hooks/useAutosaveProject'
 import { describeSaveError, flushAndStartNewProject } from './modules/thumbnail/newProject'
 import Toasts from './components/Toasts'
-import { showError, showToast } from './services/toasts'
+import { showError, showToast, dismissToast } from './services/toasts'
 import Toolbar from './components/ThumbnailEditor/Toolbar'
 import ThumbnailStudioCanvas from './components/ThumbnailEditor/ThumbnailStudioCanvas'
 import LayersPanel from './components/ThumbnailEditor/LayersPanel'
@@ -24,6 +24,7 @@ import { applyShowPresetToProject } from './modules/shows/showPreferences'
 import { createExportFilename } from './modules/thumbnail/exportFilename'
 import { SEEN_KEY, currentVersion, shippedEntries, unseenEntries } from './modules/whatsnew/whatsnew'
 import { matchShortcut } from './modules/shortcuts/shortcuts'
+import { stepChange } from './modules/thumbnail/stepChange'
 import { barCommands, commandForId, commandForShortcut, isCommandEnabled, layerLabel } from './modules/commands/commands'
 import { installNativeMenusWhenReady } from './services/nativeMenu'
 import { isDesktopVideoScanAvailable } from './services/videoScan'
@@ -250,6 +251,43 @@ function Editor({ initialProject }) {
     reframeSpeakers(next, speakerId ? reframeTargets(project, next, speakerId) : undefined)
   }
 
+  // Undo, Redo and a deletion say what they did, with the way back in the message. The offer
+  // stands until the next change: after that, Undo would take back something else.
+  const [flash, setFlash] = useState(null) // { step, layers }: what Undo or Redo just changed
+  const stepOfferRef = useRef(null)
+  const moment = `${project.id} ${historyHead}`
+  useEffect(() => {
+    const offer = stepOfferRef.current
+    if (!offer) return
+    if (!offer.moment) offer.moment = moment
+    else if (offer.moment !== moment) {
+      dismissToast(offer.toast)
+      stepOfferRef.current = null
+    }
+  }, [moment])
+  const offerStep = (message, action) => {
+    stepOfferRef.current = { toast: showToast(message, { action, key: 'step' }) }
+  }
+
+  const takeStep = (move, isUndo) => {
+    const from = getProject()
+    move()
+    const to = getProject()
+    if (from === to) return
+    const { what, layers } = isUndo ? stepChange(to, from) : stepChange(from, to)
+    setFlash((last) => ({ step: (last?.step ?? 0) + 1, layers }))
+    if (isUndo) offerStep(t('app.undid', { what }), { label: t('cmd.redo'), run: handleRedo })
+    else offerStep(t('app.redid', { what }), { label: t('common.undo'), run: handleUndo })
+  }
+  function handleUndo() {
+    takeStep(undo, true)
+  }
+  function handleRedo() {
+    takeStep(redo, false)
+  }
+  const offerDeleted = (message) => offerStep(message, { label: t('common.undo'), run: handleUndo })
+  const deletedLayer = (layerId) => offerDeleted(t('common.deleted', { name: layerLabel(layerId, project) }))
+
   const handleSelectLayout = (layout) => {
     applyAndReframe((prev) => applyLayout(prev, layout))
   }
@@ -267,7 +305,8 @@ function Editor({ initialProject }) {
       // Back to the moment before, whatever auto-frame has moved since; later edits stay in
       // their own branch of the history.
       const back = { label: t('common.undo'), run: () => gotoHistory(before) }
-      showToast(t('app.speakersRemoved', { names: dropped.map((s) => s.name).join(', ') }), { action: back })
+      showToast(t('app.speakersRemoved', { names: dropped.map((s) => s.name).join(', ') }), { action: back, key: 'step' })
+      stepOfferRef.current = null
     }
   }
 
@@ -494,6 +533,7 @@ function Editor({ initialProject }) {
 
   const handleRemoveSpeaker = (slotId) => {
     setProject((prev) => clearSpeakerImage(prev, slotId))
+    offerDeleted(t('app.photoDeleted', { name: getSpeaker(project, slotId)?.name }))
   }
 
   const handleUpdateSpeakerTransform = useCallback((slotId, transform) => {
@@ -629,6 +669,7 @@ function Editor({ initialProject }) {
 
   const handleRemoveText = (layerId) => {
     setProject((prev) => removeTextLayer(prev, layerId))
+    deletedLayer(layerId)
     setSelectedLayer(null)
   }
 
@@ -650,6 +691,7 @@ function Editor({ initialProject }) {
 
   const handleRemoveBug = (bugId) => {
     setProject((prev) => removeBug(prev, bugId))
+    deletedLayer(bugId)
     setSelectedLayer(null)
   }
 
@@ -688,6 +730,7 @@ function Editor({ initialProject }) {
 
   const handleRemoveSticker = (stickerId) => {
     setProject((prev) => removeSticker(prev, stickerId))
+    deletedLayer(stickerId)
     setSelectedLayer(null)
   }
 
@@ -908,8 +951,8 @@ function Editor({ initialProject }) {
     canRedo,
     isRemoving,
     key,
-    undo,
-    redo,
+    undo: handleUndo,
+    redo: handleRedo,
     newProject: () => {
       // Save before switching: the switch cancels the pending autosave.
       void flushAndStartNewProject({
@@ -1012,8 +1055,8 @@ function Editor({ initialProject }) {
         onApplyShowPreset={handleApplyShowPreset}
         onOpenShows={() => setShowShowsModal(true)}
         onSaveProject={handleSaveProject}
-        onUndo={undo}
-        onRedo={redo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
         canUndo={canUndo}
         canRedo={canRedo}
         historyHead={historyHead}
@@ -1053,6 +1096,7 @@ function Editor({ initialProject }) {
               onSelectionRectChange={setSelectionRect}
               onContextMenu={setContextMenu}
               safeAreas={safeAreas}
+              flash={flash}
             />
           </div>
           <SelectionActionBar
@@ -1111,6 +1155,7 @@ function Editor({ initialProject }) {
             onAddText={handleAddText}
             onAddBug={handleAddBug}
             onDeleteLayer={handleDeleteSelected}
+            flash={flash}
           />
 
           {/* Properties Panel */}

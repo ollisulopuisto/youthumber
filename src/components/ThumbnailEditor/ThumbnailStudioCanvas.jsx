@@ -98,6 +98,7 @@ function ThumbnailStudioCanvas(
     onSelectionRectChange,
     onContextMenu,
     safeAreas = false,
+    flash,
   }
 ) {
   const fitRef = useRef(null)
@@ -105,6 +106,7 @@ function ThumbnailStudioCanvas(
   const backgroundFillKeyRef = useRef(null)
   const latestBackgroundRef = useRef(project.background)
   const containerRef = useRef(null)
+  const flashRef = useRef(null)
   const canvasElRef = useRef(null)
   const fabricCanvasRef = useRef(null)
   const isUpdatingFromStateRef = useRef(false)
@@ -779,6 +781,27 @@ function ThumbnailStudioCanvas(
     reportSelectionRef.current()
   }, [project, selectedLayer])
 
+  // What Undo or Redo changed flashes once, where it is now. The boxes lie on the page, never in
+  // the picture. After the sync above, so the objects are in their new places.
+  useEffect(() => {
+    const boxes = (flash?.layers ?? []).flatMap((id) => {
+      if (id === 'background') return [{ left: 0, top: 0, right: canvasWidth, bottom: canvasHeight }]
+      const object = fabricCanvasRef.current?.getObjects().find((o) => o.data?.layerId === id && o.visible)
+      if (!object) return []
+      const { left, top, width, height } = object.getBoundingRect()
+      return [{ left: Math.max(0, left), top: Math.max(0, top), right: Math.min(canvasWidth, left + width), bottom: Math.min(canvasHeight, top + height) }]
+    })
+    flashRef.current.replaceChildren(...boxes.filter((b) => b.right > b.left && b.bottom > b.top).map((b) => {
+      const box = document.createElement('div')
+      box.className = 'flash absolute border-2 border-on-image outline-1 outline-(--on-image-halo)'
+      box.style.inset = [b.top / canvasHeight, 1 - b.right / canvasWidth, 1 - b.bottom / canvasHeight, b.left / canvasWidth].map((share) => `${share * 100}%`).join(' ')
+      box.addEventListener('animationend', () => box.remove())
+      return box
+    }))
+    // Only a new flash; the picture's size is read as it is then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flash])
+
   // Expose imperative API for exact project-sized export.
   useImperativeHandle(ref, () => ({
     /** The headline's box in canvas px (centre, size, rotation), or null when it's hidden. */
@@ -863,6 +886,7 @@ function ThumbnailStudioCanvas(
           style={{ aspectRatio, maxHeight: '100%', maxWidth: '100%' }}
         >
           <canvas ref={canvasElRef} />
+          <div ref={flashRef} data-flashes className="absolute inset-0 z-10 pointer-events-none" />
           {/* Lies on the page, over the canvas, so it is never in the exported file. */}
           {safeAreas && coveredAreas({ width: canvasWidth, height: canvasHeight }).map((area) => (
             <div

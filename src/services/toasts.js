@@ -19,12 +19,18 @@ export function subscribeToasts(listener) {
 
 /**
  * Shows `message`. `kind: 'error'` stays until closed; anything else leaves by itself.
- * `action` is one button, `{ label, run }`. Returns the toast's id.
+ * `action` is one button, `{ label, run }`. A message with the `key` of one that is up takes
+ * its place. Returns the toast's id.
  */
-export function showToast(message, { kind = 'info', action } = {}) {
+export function showToast(message, { kind = 'info', action, key } = {}) {
+  const old = key && toasts.find((t) => t.key === key)
+  if (old) {
+    set(toasts.map((t) => (t === old ? { id: old.id, message, kind, action, key } : t)))
+    return old.id
+  }
   const id = nextId++
   // The same message again replaces the first; three at most, the oldest leaves.
-  set([...toasts.filter((t) => t.message !== message), { id, message, kind, action }].slice(-3))
+  set([...toasts.filter((t) => t.message !== message), { id, message, kind, action, key }].slice(-3))
   return id
 }
 
