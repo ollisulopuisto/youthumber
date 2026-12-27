@@ -13,6 +13,11 @@ All notable changes to YouThumber will be documented in this file.
 
 - Messages ease in and out, and a layer slides to its new place in the list. With Reduce motion on in System Settings nothing moves.
 
+### Fixed
+
+- A text can be written straight in the picture. It used to stop listening after the first key. A new text is ready to be written over as soon as it is added.
+- In the Mac app the drop-down lists are as high as the other controls, and the names over the controls are in line.
+
 ## [26.12.27.1] - 2026-12-27
 
 ### Added

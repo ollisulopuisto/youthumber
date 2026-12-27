@@ -1,3 +1,4 @@
+import Select from '../Select'
 import { useState, useEffect } from 'react'
 import { MAX_SPEAKERS, getLayoutsForCount } from '../../modules/thumbnail/layouts'
 import { backgroundRemover } from '../../services/background-removal'
@@ -186,7 +187,7 @@ function Toolbar({
         id="toolbar-step-panel"
         role="tabpanel"
         aria-labelledby={`toolbar-tab-${tab}`}
-        className="flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-line-subtle pt-2 text-sm"
+        className="flex flex-wrap items-start gap-x-6 gap-y-2 border-t border-line-subtle pt-2 text-sm"
       >
         {tab === 'setup' && (
           <>
@@ -210,14 +211,14 @@ function Toolbar({
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.show')}</span>
               <div className="flex items-center gap-1.5">
-                <select
+                <Select
                   onChange={(e) => {
                     const show = showPresets.find((p) => p.id === e.target.value)
                     if (show) onApplyShowPreset(show)
                   }}
                   defaultValue=""
                   aria-label={t('toolbar.showPreset')}
-                  className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-sm hover:bg-surface-hover"
+                  className="text-sm"
                   title={t('toolbar.showPresetHint')}
                 >
                   <option value="" disabled>
@@ -228,7 +229,7 @@ function Toolbar({
                       {s.name} ({t('toolbar.speakerCount', { count: s.speakerCount })})
                     </option>
                   ))}
-                </select>
+                </Select>
                 <button
                   onClick={onOpenShows}
                   className="px-2 text-sm font-medium button-soft"
@@ -241,13 +242,13 @@ function Toolbar({
 
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.layout')}</span>
-              <select
+              <Select
                 value={project.layoutId}
                 onChange={(e) => {
                   const layout = layouts.find((l) => l.id === e.target.value)
                   if (layout) onSelectLayout(layout)
                 }}
-                className="bg-surface-sunken text-ink border border-line rounded-sm px-2 text-sm hover:bg-surface-hover"
+                className="text-sm"
                 title={t('toolbar.layoutsFor', { count: speakerCount })}
                 aria-label={t('toolbar.layout')}
               >
@@ -256,7 +257,7 @@ function Toolbar({
                     {l.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="flex flex-col gap-1">
@@ -312,15 +313,15 @@ function Toolbar({
           <>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.history')}</span>
-              <select
+              <Select
                 aria-label={t('toolbar.branches')}
                 title={t('toolbar.branchesHint')}
-                className="max-w-40 bg-surface-raised text-sm rounded-sm border border-line p-1"
+                className="max-w-40 text-sm"
                 value={historyHead}
                 onChange={(event) => onGotoHistory(event.target.value)}
               >
                 {historyTips.map((node) => <option key={node.id} value={node.id}>{t(node.id === historyHead ? 'toolbar.branchCurrent' : 'toolbar.branchOther', { name: node.id ? t('history.edit', { n: node.id }) : t('history.start') })}</option>)}
-              </select>
+              </Select>
             </div>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.help')}</span>
@@ -345,28 +346,28 @@ function Toolbar({
           <>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.format')}</span>
-              <select
+              <Select
                 value={exportSettings.format}
                 onChange={(e) => onChangeExportSettings({ format: e.target.value })}
                 aria-label={t('toolbar.exportFormat')}
-                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 text-sm tabular-nums"
+                className="text-sm tabular-nums"
               >
                 <option value="jpeg">JPG</option>
                 <option value="png">PNG</option>
-              </select>
+              </Select>
             </div>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('common.size')}</span>
-              <select
+              <Select
                 value={exportSettings.resolution}
                 onChange={(e) => onChangeExportSettings({ resolution: e.target.value })}
                 aria-label={t('toolbar.exportResolution')}
-                className="bg-surface-sunken text-ink border border-line rounded-sm px-1.5 text-sm tabular-nums"
+                className="text-sm tabular-nums"
                 title={t('toolbar.exportResolution')}
               >
                 <option value="hd">{hdDimensions}</option>
                 <option value="fullhd">{fullHdDimensions}</option>
-              </select>
+              </Select>
             </div>
             <div className="flex flex-col gap-1">
               <span className={labelClass}>{t('toolbar.beforeExport')}</span>

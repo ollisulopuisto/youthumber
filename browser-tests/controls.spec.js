@@ -69,6 +69,21 @@ for (const [density, heights] of Object.entries(HEIGHTS)) {
   })
 }
 
+// macOS draws a menulist its own way and passes over min-height; Chromium does not, so the look
+// itself is asked for here.
+test('a drop-down list is drawn by the app, and the names over the controls are in line', async ({ editor }) => {
+  for (const step of ['Setup', 'Edit', 'Export']) {
+    await editor.getByRole('tab', { name: step }).click()
+    const panel = editor.getByRole('tabpanel')
+    const lists = await panel.locator('select').evaluateAll((all) =>
+      all.map((list) => ({ look: getComputedStyle(list).appearance, arrow: !!list.parentElement.querySelector('svg') })))
+    expect(lists.length).toBeGreaterThan(0)
+    for (const list of lists) expect(list).toEqual({ look: 'none', arrow: true })
+    const tops = await panel.evaluate((node) => [...node.children].map((group) => group.firstElementChild.getBoundingClientRect().top))
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.5)
+  }
+})
+
 test('a saved project is there after a reload', async ({ editor }) => {
   await editor.getByLabel('Project name').fill('Kept')
   await editor.getByRole('button', { name: 'Save', exact: true }).click()

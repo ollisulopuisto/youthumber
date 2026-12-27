@@ -659,6 +659,8 @@ function Editor({ initialProject }) {
     const layer = createTextLayer(project)
     setProject((prev) => addTextLayer(prev, layer))
     setSelectedLayer(layer.id)
+    // Once it is in the picture.
+    requestAnimationFrame(() => canvasRef.current?.writeText(layer.id))
   }
 
   const handleDuplicateText = (layerId) => {

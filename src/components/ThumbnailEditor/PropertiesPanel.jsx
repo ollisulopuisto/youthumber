@@ -221,6 +221,7 @@ function PropertiesPanel({
           <label className="block text-sm font-medium text-ink-secondary mb-1">{extraText ? t('props.textContent') : t('props.headlineContent')}</label>
           <textarea
             rows={2}
+            aria-label={extraText ? t('props.textContent') : t('props.headlineContent')}
             value={textState.text}
             onChange={(e) => onUpdateText({ text: e.target.value })}
             className="w-full bg-surface-sunken border border-line rounded-sm p-2 text-ink font-medium resize-none text-sm"
