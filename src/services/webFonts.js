@@ -53,6 +53,9 @@ export function requestWebFonts() {
   document.head.append(link)
 }
 
+/** The fonts that are known to be here. */
+const arrived = new Set()
+
 /**
  * Null when `font` (as in CSS, "bold 64px Anton") can be drawn now. Otherwise a promise that
  * settles once it can, or once it is clear that it never will.
@@ -60,8 +63,9 @@ export function requestWebFonts() {
 export function webFontArrival(font) {
   if (!document.fonts) return null
   // Offline, a font that is in the list still fails to load; the system's font then stays.
-  const load = () => document.fonts.load(font).catch(() => {})
-  // Without the list, check() says yes to every font: it knows of none that is missing.
+  const load = () => document.fonts.load(font).then(() => arrived.add(font), () => {})
   if (pendingList) return pendingList.then(load)
-  return document.fonts.check(font) ? null : load()
+  // Not document.fonts.check(): in WebKit it says yes while the font is still on its way, and
+  // measuring a text is enough to send for it. The widths of the fallback then stayed for good.
+  return arrived.has(font) ? null : load()
 }
