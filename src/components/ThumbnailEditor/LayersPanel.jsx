@@ -1,13 +1,12 @@
 import Icon from '../Icon'
+import LayerPicture from './LayerPicture'
 import { withDecorLayer } from '../../modules/thumbnail/decor'
-import { COMMANDS, layerKind, layerLabel, stepLayerOrder } from '../../modules/commands/commands'
+import { COMMANDS, layerLabel, stepLayerOrder } from '../../modules/commands/commands'
 import { useRef, useState } from 'react'
 import { buttonText } from '../../modules/commands/buttonText'
 import { commandProps } from '../../modules/commands/commandProps'
 import { quietUnless } from './quiet'
 import { t } from '../../i18n/i18n'
-
-const LAYER_ICONS = { speaker: 'user', headline: 'type', text: 'type', bug: 'badge', background: 'image' }
 
 function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, onToggleVisibility, onAddElement, onAddText, onAddBug, onDeleteLayer, onRenameLayer }) {
   const bugInput = useRef(null)
@@ -100,7 +99,6 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
       <div role="listbox" aria-label={t('layers.title')} className="flex flex-col gap-(--list-gap)">
         {displayOrder.map((layerId) => {
           const name = layerLabel(layerId, project) || layerId
-          const icon = LAYER_ICONS[layerKind(layerId, project)] ?? 'shapes'
           const isSelected = selectedLayer === layerId
           const visible = isVisible(layerId)
           const quiet = quietUnless(isSelected)
@@ -131,8 +129,8 @@ function LayersPanel({ project, selectedLayer, onSelectLayer, onReorderLayers, o
                   : 'border-transparent hover:bg-surface-hover hover:border-line text-ink'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <Icon name={icon} />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <LayerPicture layerId={layerId} project={project} />
                 {editing?.id === layerId ? (
                   <input
                     type="text"

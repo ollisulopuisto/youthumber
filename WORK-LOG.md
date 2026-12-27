@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-27: small pictures in the layers list
+
+A row starts with what the layer looks like. Of a cutout it is the head and shoulders of the person
+who reaches highest (`headSquare`), found from the alpha alone, so it works without the Mac's face
+detection. The picture is drawn once at 80 pixels, not a 2560-pixel photo per row. Text layers and
+Graphics keep their icon: a white headline in 32 pixels says less than its name.
+
 ## 2026-12-27: the update feed is on GitHub Pages
 
 A check for updates failed on a real Mac: raw.githubusercontent.com answered 429 (too many

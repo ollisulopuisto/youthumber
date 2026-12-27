@@ -1,6 +1,6 @@
 // Pictures on their way into a project. The largest export is 1920 pixels, so what is much
 // larger only makes every later step slower.
-import { expect, test } from './app.js'
+import { expect, layer, test } from './app.js'
 
 /** A picture made in the page: the left half red, the right half blue or `right`. */
 const picture = (page, width, height, type, right = '#00f') =>
@@ -65,4 +65,32 @@ test('a background photo is made smaller too', async ({ editor }) => {
   const inputs = await editor.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').count()
   await upload(editor, inputs - 1, await picture(editor, 4000, 2000, 'image/jpeg'), 'image/jpeg')
   expect(await look(editor.getByAltText('Background', { exact: true }))).toMatchObject({ width: 2560, height: 1280 })
+})
+
+test('a layer with a photo shows it in the layers list, without making the row taller', async ({ editor }) => {
+  const row = layer(editor, 'Left · Host')
+  const before = await row.boundingBox()
+  // A person cut out: a red head on the left, a blue body under it, nothing around them.
+  const person = await editor.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1600, height: 900 })
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#f00'
+    ctx.fillRect(300, 200, 160, 200)
+    ctx.fillStyle = '#00f'
+    ctx.fillRect(180, 400, 400, 500)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await upload(editor, 0, Buffer.from(person, 'base64'), 'image/png')
+  const small = row.locator('[data-layer-picture="picture"] img')
+  await expect(small).toBeVisible()
+  const { width, middle } = await small.evaluate(async (img) => {
+    await img.decode()
+    const canvas = Object.assign(document.createElement('canvas'), { width: 80, height: 80 })
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    return { width: img.naturalWidth, middle: [...ctx.getImageData(40, 30, 1, 1).data] }
+  })
+  expect(width).toBe(80)
+  expect(middle).toEqual([255, 0, 0, 255])
+  expect((await row.boundingBox()).height).toBe(before.height)
 })
