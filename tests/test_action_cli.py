@@ -220,7 +220,7 @@ def test_exact_input_and_action_limits_are_accepted():
     assert len(raw.encode("utf-8")) == 67108864
     result = run_cli("--run-actions", "-", stdin=raw)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["version"] == 2
+    assert json.loads(result.stdout)["version"] == 3
 
 
 @pytest.mark.parametrize("source", ["file", "inline"])
@@ -263,7 +263,7 @@ def test_process_substitution_batch():
         timeout=10,
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["version"] == 2
+    assert json.loads(result.stdout)["version"] == 3
 
 
 def test_embedded_photo_project_can_continue_above_one_mib():
@@ -308,7 +308,7 @@ def test_directory_does_not_shadow_inline_batch(tmp_path):
     (tmp_path / "[]").mkdir()
     result = run_cli("--run-actions", "[]", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["version"] == 2
+    assert json.loads(result.stdout)["version"] == 3
 
 
 def test_windows_invalid_filename_probe_falls_back_to_inline(monkeypatch, capsys):

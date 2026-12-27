@@ -142,6 +142,12 @@ describe('Per-Show Saved Preferences', () => {
     expect(applied.background).toMatchObject({ imageBlur: 16, imageDarken: 0.35, vignette: 0.5 })
   })
 
+  it('takes the names of a show, but not the host and guest an older one was saved with', () => {
+    const project = createDefaultProject('Live', 3)
+    const preset = { ...createShowPresetFromProject('Friday', project), speakerNames: ['Olli', 'Guest', 'Vieras 2'] }
+    expect(applyShowPresetToProject(project, preset).speakers.map((s) => s.name)).toEqual(['Olli', 'Person 2', 'Person 3'])
+  })
+
   it('creates a show preset from a project, including count and names', () => {
     let project = createDefaultProject('Custom Live', 3)
     project = renameSpeaker(project, project.speakers[0].id, 'Olli')
@@ -150,7 +156,7 @@ describe('Per-Show Saved Preferences', () => {
     const preset = createShowPresetFromProject('Friday Live', project)
 
     expect(preset.speakerCount).toBe(3)
-    expect(preset.speakerNames).toEqual(['Olli', 'Guest', 'Guest 2'])
+    expect(preset.speakerNames).toEqual(['Olli', 'Person 2', 'Person 3'])
     expect(preset.speakerTransforms).toHaveLength(3)
     expect(preset.text.fontFamily).toBe('Anton')
   })

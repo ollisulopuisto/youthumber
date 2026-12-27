@@ -1,6 +1,6 @@
 import type { ShowPreferences, ShowSpeakerTransform } from '../../types/showPreset'
 import type { ThumbnailProject } from '../../types/thumbnail'
-import { newBugId, newTextLayerId, setSpeakerCount } from '../thumbnail/thumbnailState'
+import { newBugId, newTextLayerId, renewSpeakerName, setSpeakerCount } from '../thumbnail/thumbnailState'
 import { translated } from '../../i18n/i18n'
 import { resolveBaseUrl, parseErrorResponse } from '../../services/backend'
 
@@ -222,7 +222,7 @@ export function applyShowPresetToProject(
       return {
         ...speaker,
         visible: true,
-        name: preset.speakerNames?.[i] || speaker.name,
+        name: renewSpeakerName(preset.speakerNames?.[i] || speaker.name, true),
         transform: t
           ? {
               ...speaker.transform,

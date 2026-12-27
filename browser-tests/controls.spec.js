@@ -32,7 +32,7 @@ test('Tab shows the focus ring on every control it reaches, none of it cut off',
 })
 
 test('a layer shows its buttons when pointed at or reached by keyboard, not before', async ({ editor }) => {
-  const row = layer(editor, 'Left · Host')
+  const row = layer(editor, 'Left · Person 1')
   const button = row.getByRole('button').first()
   const opacity = () => button.evaluate((e) => getComputedStyle(e).opacity)
   await editor.mouse.move(5, 5)

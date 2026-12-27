@@ -9,6 +9,10 @@ All notable changes to YouThumber will be documented in this file.
 - Settings has Install test versions: with it the Mac app gets each change as an update before it is in a release. It is off until you turn it on.
 - The layers list shows a small picture of each speaker, background, logo and element.
 
+### Changed
+
+- Speakers are called Person 1, Person 2 and so on until you name them. The app called the first one Host and the others Guest, also when that was wrong. Names you have given stay.
+
 ### Fixed
 
 - Checking for updates no longer fails now and then with "An error occurred in retrieving update information".

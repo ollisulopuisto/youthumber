@@ -20,7 +20,7 @@ import { t } from '../../i18n/i18n'
 
 export { CANVAS_WIDTH, CANVAS_HEIGHT }
 
-export const PROJECT_VERSION = 2
+export const PROJECT_VERSION = 3
 
 const NON_SPEAKER_LAYERS = new Set(['background', 'decor', 'text'])
 
@@ -65,11 +65,21 @@ export function newSpeakerId(): string {
   return `spk_${Math.random().toString(36).slice(2, 9)}`
 }
 
-/** Default names by position: Host, Guest, Guest 2, Guest 3. */
+/** A name that doesn't guess who hosts: Person 1, Person 2 … */
 export function defaultSpeakerName(index: number): string {
-  if (index === 0) return t('speaker.host')
-  if (index === 1) return t('speaker.guest')
-  return t('speaker.guestN', { n: index })
+  return t('speaker.person', { n: index + 1 })
+}
+
+const PERSON = /^(?:Person|Henkilö) (\d+)$/
+const ROLE = /^(?:(Host|Juontaja)|(?:Guest|Vieras)(?: ([23]))?)$/
+
+/** A name the app once gave, in either language, as it gives it now; any other name as it is. */
+export function renewSpeakerName(name: string, roles = false): string {
+  const person = PERSON.exec(name)
+  if (person) return defaultSpeakerName(Number(person[1]) - 1)
+  const role = roles && ROLE.exec(name)
+  if (!role) return name
+  return defaultSpeakerName(role[1] ? 0 : Number(role[2] ?? 1))
 }
 
 export function createDefaultSpeaker(name: string, id = newSpeakerId()): SpeakerState {
@@ -382,9 +392,9 @@ export function setSpeakerCount(project: ThumbnailProject, count: number): Thumb
   if (target === current.length) return project
 
   const kept = current.slice(0, target)
-  const added = Array.from({ length: target - kept.length }, (_, i) =>
-    createDefaultSpeaker(defaultSpeakerName(kept.length + i))
-  )
+  const taken = new Set(kept.map((s) => s.name))
+  const free = Array.from({ length: target }, (_, i) => defaultSpeakerName(i)).filter((name) => !taken.has(name))
+  const added = free.slice(0, target - kept.length).map((name) => createDefaultSpeaker(name))
   const layout = getDefaultLayout(target, project.canvas.height > project.canvas.width)
   const speakers = placeInSlots([...kept, ...added], layout)
 

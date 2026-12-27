@@ -129,15 +129,36 @@ describe('Thumbnail Storage & Serialization', () => {
     expect(file({ background: { ...project.background, imageUrl: 'data:image/png;base64,AA==' } })).not.toThrow()
   })
 
+  describe('names given by the app', () => {
+    const named = (names: string[], version: number) => {
+      const project = createDefaultProject('Old', names.length)
+      return { ...project, version, speakers: project.speakers.map((s, i) => ({ ...s, name: names[i] })) }
+    }
+    const names = (raw: unknown) => migrateProject(raw).speakers.map((s) => s.name)
+
+    it('do not say who is a host or a guest in an older project, in either language', () => {
+      expect(names(named(['Host', 'Guest', 'Guest 2', 'Guest 3'], 2))).toEqual(['Person 1', 'Person 2', 'Person 3', 'Person 4'])
+      expect(names(named(['Juontaja', 'Vieras', 'Vieras 2'], 2))).toEqual(['Person 1', 'Person 2', 'Person 3'])
+      // Someone moved to the left keeps their number, and a name the user gave is theirs.
+      expect(names(named(['Guest', 'Host', 'Olli'], 2))).toEqual(['Person 2', 'Person 1', 'Olli'])
+    })
+    it('are left alone once the user has named someone Host in a newer project', () => {
+      expect(names(named(['Host', 'Guest'], PROJECT_VERSION))).toEqual(['Host', 'Guest'])
+    })
+    it('follow the language of the app', () => {
+      expect(names(named(['Henkilö 1', 'Henkilö 2'], PROJECT_VERSION))).toEqual(['Person 1', 'Person 2'])
+    })
+  })
+
   describe('migrating v1 (speaker1/speaker2) projects', () => {
     it('turns both speakers into a two-speaker list, keeping photos and transforms', () => {
       const migrated = migrateProject(v1Project({ sourceImageUrl: 'guest-photo' }))
 
       expect(migrated.version).toBe(PROJECT_VERSION)
       expect(migrated.speakers).toHaveLength(2)
-      expect(migrated.speakers[0]).toMatchObject({ name: 'Host', sourceImageUrl: 'host-photo', cutoutUrl: 'host-cutout' })
+      expect(migrated.speakers[0]).toMatchObject({ name: 'Person 1', sourceImageUrl: 'host-photo', cutoutUrl: 'host-cutout' })
       expect(migrated.speakers[0].transform.x).toBe(350)
-      expect(migrated.speakers[1]).toMatchObject({ name: 'Guest', sourceImageUrl: 'guest-photo' })
+      expect(migrated.speakers[1]).toMatchObject({ name: 'Person 2', sourceImageUrl: 'guest-photo' })
       expect(migrated.layoutId).toBe(getDefaultLayout(2).id)
       expect('speaker1' in migrated).toBe(false)
     })

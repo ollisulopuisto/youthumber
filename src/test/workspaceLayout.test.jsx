@@ -75,7 +75,7 @@ describe('export defaults', () => {
     const match = [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Match head sizes')
     await act(async () => match.click())
     expect(finish).toHaveLength(2)
-    const hide = [...host.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Hide Left · Host')
+    const hide = [...host.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Hide Left · Person 1')
     expect(hide).toBeTruthy()
     await act(async () => hide.click())
     expect(currentCanvas().project.speakers.find((s) => s.id === target).visible).toBe(false)

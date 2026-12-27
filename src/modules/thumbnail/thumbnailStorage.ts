@@ -1,6 +1,6 @@
 import type { SpeakerState, ThumbnailProject } from '../../types/thumbnail'
 import { getDefaultLayout } from './layouts'
-import { PROJECT_VERSION, defaultSpeakerName, newSpeakerId } from './thumbnailState'
+import { PROJECT_VERSION, defaultSpeakerName, newSpeakerId, renewSpeakerName } from './thumbnailState'
 import { t } from '../../i18n/i18n'
 
 const STORAGE_KEY_PREFIX = 'yt_thumb_proj_'
@@ -10,11 +10,19 @@ const V1_SPEAKER_KEYS = ['speaker1', 'speaker2']
 /**
  * Brings a stored project up to the current format. v1 had exactly two fixed speakers,
  * `speaker1`/`speaker2`, and faked single-speaker mode by hiding `speaker2`; v2 has a
- * left-to-right `speakers` list and a `layoutId`.
+ * left-to-right `speakers` list and a `layoutId`. Until v3 the app named speakers Host and
+ * Guest; after it, whoever is called that was named so by the user.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function migrateProject(raw: any): ThumbnailProject {
-  if (raw.version >= PROJECT_VERSION && Array.isArray(raw.speakers)) return raw as ThumbnailProject
+  if (raw.version >= 2 && Array.isArray(raw.speakers)) {
+    const speakers = raw.speakers.map((s: SpeakerState) =>
+      s.name === undefined ? s : { ...s, name: renewSpeakerName(s.name, raw.version < 3) }
+    )
+    const same = speakers.every((s: SpeakerState, i: number) => s.name === raw.speakers[i].name)
+    if (raw.version >= PROJECT_VERSION && same) return raw as ThumbnailProject
+    return { ...raw, version: Math.max(raw.version, PROJECT_VERSION), speakers }
+  }
 
   const idFor: Record<string, string> = {}
   const speakers: SpeakerState[] = []
