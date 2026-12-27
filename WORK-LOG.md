@@ -1,5 +1,15 @@
 # Work log
 
+## 2026-12-27: the update feed is on GitHub Pages
+
+A check for updates failed on a real Mac: raw.githubusercontent.com answered 429 (too many
+requests from that network). The feed is now https://ollisulopuisto.github.io/youthumber/appcast.xml,
+served from the same `appcast` branch. Versions up to 26.12.26.1 and test version 322 still read
+the raw address, so the branch stays. A push with the workflow token starts no Pages build:
+`appcast.yml` asks for one and fails if the new feed is not live in about five minutes.
+The first test version from main (26.12.26.1.322) was published and is in the feed on the beta
+channel only. Not yet run: the Pages step, and an update from one test version to the next.
+
 ## 2026-12-26: test versions as in-app updates
 
 Every green Mac build of main is published as a prerelease (`beta-26.12.26.1.<run number>`), and the
