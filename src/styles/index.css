@@ -77,6 +77,8 @@
 }
 
 html {
+  /* Between a form's two columns (Selkeä, Forms); it has no token there. */
+  --form-gap: 12px;
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
@@ -103,6 +105,7 @@ html[data-density="compact"] {
   --pad-panel: var(--pad-panel-compact);
   --row-gap: var(--row-gap-compact);
   --form-label-w: var(--form-label-w-compact);
+  --form-gap: 8px;
   --list-gap: var(--list-gap-compact);
   --list-pad-y: var(--list-pad-y-compact);
 }

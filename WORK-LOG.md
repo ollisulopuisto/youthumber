@@ -1,5 +1,12 @@
 # Work log
 
+## 2026-12-28: Settings on the grid of Selkeä
+
+The rows now follow Settings and Forms in Selkeä: a setting's words beside its box, help in the
+smallest text, 12 px (compact 8 px) between the columns, a thin rule between subjects, a sun for
+Appearance (from Lucide, as Selkeä has none) and names above their fields under 520 px. The search
+field is left out on purpose while there are three settings: all of them show at a glance.
+
 ## 2026-12-28: version 26.12.28.1
 
 Releases #240 to #243, #245 and #246. On a real Mac the owner approved the flash after Undo (test

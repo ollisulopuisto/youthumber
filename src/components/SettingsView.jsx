@@ -7,20 +7,31 @@ import { isMacPlatform } from '../modules/shortcuts/shortcuts'
 import { setTestVersions, testVersions } from '../services/updates'
 import Icon from './Icon'
 
-/** One setting: the label in the right-aligned column, its control and a line of help beside it. */
-function Row({ label, id, help, children }) {
+/** One setting on the grid of Selkeä's forms: its name in the right-aligned column, its control and
+ *  a line of help beside it. Without `htmlFor` the name is for a group, which points at it. */
+function Row({ label, id, htmlFor, help, children }) {
+  const Name = htmlFor ? 'label' : 'span'
   return (
-    <div className="grid grid-cols-[var(--form-label-w)_minmax(0,1fr)] gap-x-4 items-start">
-      <label id={`${id}-label`} htmlFor={id} className="text-right text-md text-ink-secondary pt-1.5">
+    <div className="grid grid-cols-[var(--form-label-w)_minmax(0,1fr)] gap-x-(--form-gap) gap-y-1.5 items-start max-[519px]:grid-cols-1">
+      <Name
+        id={`${id}-label`}
+        htmlFor={htmlFor}
+        className="text-right text-md text-ink-secondary pt-1.5 max-[519px]:text-left max-[519px]:pt-0"
+      >
         {label}
-      </label>
+      </Name>
       <div className="flex flex-col gap-1.5 items-start">
         {children}
-        <p className="text-sm text-ink-tertiary max-w-md">{help}</p>
+        <p id={`${id}-help`} className="text-xs text-ink-tertiary max-w-md">
+          {help}
+        </p>
       </div>
     </div>
   )
 }
+
+/** Between two subjects in a pane. */
+const Rule = () => <hr className="w-full border-0 border-t border-line-subtle" />
 
 function GeneralPane() {
   const preference = useLanguagePreference()
@@ -28,9 +39,15 @@ function GeneralPane() {
   useEffect(() => void testVersions().then(setTesting), [])
   return (
     <>
-      <Row label={t('settings.language')} id="settings-language" help={t('settings.languageHelp')}>
+      <Row
+        label={t('settings.language')}
+        id="settings-language"
+        htmlFor="settings-language"
+        help={t('settings.languageHelp')}
+      >
         <Select
           id="settings-language"
+          aria-describedby="settings-language-help"
           value={preference}
           onChange={(e) => setLanguagePreference(e.target.value)}
           className="text-md"
@@ -44,15 +61,23 @@ function GeneralPane() {
         </Select>
       </Row>
       {testing !== null && (
-        <Row label={t('settings.testVersions')} id="settings-test-versions" help={t('settings.testVersionsHelp')}>
-          <input
-            id="settings-test-versions"
-            type="checkbox"
-            checked={testing}
-            onChange={async (e) => setTesting(await setTestVersions(e.target.checked))}
-            className="accent-accent mt-2.5"
-          />
-        </Row>
+        <>
+          <Rule />
+          <Row label={t('settings.updates')} id="settings-updates" help={t('settings.testVersionsHelp')}>
+            <div role="group" aria-labelledby="settings-updates-label">
+              <label className="flex items-center gap-2 min-h-(--control-h) text-md text-ink">
+                <input
+                  type="checkbox"
+                  aria-describedby="settings-updates-help"
+                  checked={testing}
+                  onChange={async (e) => setTesting(await setTestVersions(e.target.checked))}
+                  className="accent-accent"
+                />
+                {t('settings.testVersions')}
+              </label>
+            </div>
+          </Row>
+        </>
       )}
     </>
   )
@@ -62,7 +87,12 @@ function AppearancePane() {
   const density = useDensity()
   return (
     <Row label={t('settings.density')} id="settings-density" help={t('settings.densityHelp')}>
-      <div id="settings-density" role="radiogroup" aria-labelledby="settings-density-label" className="flex flex-col">
+      <div
+        role="radiogroup"
+        aria-labelledby="settings-density-label"
+        aria-describedby="settings-density-help"
+        className="flex flex-col"
+      >
         {['comfortable', 'compact'].map((id) => (
           <label key={id} className="flex items-center gap-2 min-h-(--control-h) text-md text-ink">
             <input
@@ -83,7 +113,7 @@ function AppearancePane() {
 
 const PANES = [
   { id: 'general', icon: 'settings', Pane: GeneralPane },
-  { id: 'appearance', icon: 'theme', Pane: AppearancePane },
+  { id: 'appearance', icon: 'sun', Pane: AppearancePane },
 ]
 const PANE_KEY = 'settings-pane'
 
@@ -175,7 +205,7 @@ function SettingsView({ onClose }) {
         </div>
       </header>
       <div id="settings-pane" role="tabpanel" aria-labelledby={`settings-tab-${paneId}`} className="flex-1 overflow-y-auto p-8">
-        <div className="w-full max-w-[660px] mx-auto flex flex-col gap-6">
+        <div className="w-full max-w-[660px] mx-auto flex flex-col gap-4">
           <h1 className="text-lg font-semibold">{t(`settings.${paneId}`)}</h1>
           <Pane />
         </div>
