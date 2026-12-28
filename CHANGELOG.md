@@ -4,6 +4,8 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+## [26.12.28.1] - 2026-12-28
+
 ### Added
 
 - Undo and Redo say what they changed, and it flashes once in the picture and in the layers list.
