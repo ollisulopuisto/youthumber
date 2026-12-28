@@ -4,6 +4,10 @@ All notable changes to YouThumber will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Settings: Install test versions is now called Offer test versions too, beside its box and under Updates. The names go above their settings in a narrow window.
+
 ## [26.12.28.1] - 2026-12-28
 
 ### Added
