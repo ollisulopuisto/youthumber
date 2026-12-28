@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-28: version 26.12.28.1
+
+Releases #240 to #243, #245 and #246. On a real Mac the owner approved the flash after Undo (test
+version 329), writing in the picture (331) and the width of a text's box (332). The dependency
+updates came after 332 and are in test version 334. Tag `v26.12.28.1` is created by hand.
+
 ## 2026-12-28: a text wider than its box in the Mac app
 
 After a change of font, letters measured before it had arrived kept the fallback's widths. In WebKit
